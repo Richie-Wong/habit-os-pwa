@@ -470,9 +470,11 @@
     }
     .tier-row.done { color: var(--text); border-left: 2px solid var(--green); background: rgba(52,211,153,0.08); }
     .tier-row.cur { color: var(--text); border-left: 2px solid var(--accent); background: rgba(0,212,255,0.1); }
-    .tier-chip-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+    .tier-chip-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
     .tier-chip {
-      font-size: 0.66rem; padding: 2px 6px; border-radius: 5px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      white-space: nowrap; text-align: center;
+      font-size: 0.68rem; padding: 4px 6px; border-radius: 6px;
       background: rgba(148,163,184,0.1); border: 1px solid rgba(148,163,184,0.22);
       color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
@@ -614,25 +616,62 @@
     .revo-step-val { font-size: 12px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
     .revo-step-val strong { color: #38bdf8; font-weight: 700; }
     .revo-step-row.met .revo-step-val strong { color: #34d399; }
-    .revo-step-btns { display: grid; grid-template-columns: 36px 36px 62px; gap: 6px; flex: 0 0 auto; }
+    .revo-step-btns { display: grid; grid-template-columns: 34px 34px 74px; gap: 6px; flex: 0 0 auto; }
     .revo-sbtn {
       height: 34px; border-radius: 10px; border: 1px solid rgba(148, 163, 184, 0.24);
       background: rgba(18, 30, 56, 0.92); color: var(--text); font-size: 14px; font-weight: 700;
-      cursor: pointer; display: grid; place-items: center; transition: transform 0.1s ease;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      white-space: nowrap; line-height: 1; padding: 0 4px; transition: transform 0.1s ease;
     }
     .revo-sbtn:active { transform: scale(0.92); }
     .revo-sbtn.plus { border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc; }
     .revo-sbtn.revo-goal-btn {
-      font-size: 11px; border-color: rgba(245, 196, 81, 0.38);
+      font-size: 11px; letter-spacing: 0.01em; border-color: rgba(245, 196, 81, 0.38);
       background: rgba(245, 196, 81, 0.1); color: #f5c451;
     }
     .revo-step-row.met .revo-sbtn.revo-goal-btn {
       border-color: rgba(52, 211, 153, 0.5); background: rgba(52, 211, 153, 0.16); color: #34d399;
     }
-    .revo-meal-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
-    .revo-meal-grid .meal-chip { width: 100%; justify-content: center; text-align: center; padding: 8px 4px !important; border-radius: 10px !important; }
-    .revo-prot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
+    .revo-prot-inline {
+      margin-bottom: 10px; padding: 10px; border-radius: 12px;
+      background: rgba(10, 18, 36, 0.72); border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .revo-meal-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 6px; }
+    .revo-meal-grid .meal-chip {
+      width: 100%; display: inline-flex; align-items: center; justify-content: center;
+      text-align: center; white-space: nowrap; line-height: 1;
+      padding: 8px 4px !important; border-radius: 10px !important; margin: 0;
+    }
+    .revo-prot-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
     .revo-chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .revo-group-stack { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .revo-group-block { display: flex; flex-direction: column; gap: 5px; }
+    .revo-group-label { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); }
+    .revo-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .revo-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .revo-grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+    .revo-grid-2 .quick-chip, .revo-grid-3 .quick-chip, .revo-grid-5 .quick-chip {
+      width: 100%; min-width: 0; display: inline-flex; align-items: center; justify-content: center;
+      text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      line-height: 1.15; padding: 8px 4px !important; border-radius: 10px !important;
+      font-size: 11.5px; margin: 0;
+    }
+    .revo-grid-5 .quick-chip { font-size: 10.5px; padding: 8px 2px !important; }
+    #liveTargetBar.live-bar {
+      display: flex; flex-direction: column; gap: 6px; margin-top: 12px;
+      padding: 10px; border-radius: 12px;
+      background: rgba(6, 12, 26, 0.72); border: 1px solid rgba(56, 189, 248, 0.16);
+    }
+    .revo-live-row { display: grid; gap: 6px; width: 100%; }
+    .revo-live-row.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .revo-live-row.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #liveTargetBar .live-pill {
+      width: 100%; min-width: 0; display: inline-flex; align-items: center; justify-content: center;
+      text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      padding: 6px 4px; font-size: 10.8px; line-height: 1.1; border-radius: 9px; margin: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    #liveTargetBar .live-pill.freeze { width: 100%; }
     .revo-drawer-btn {
       width: 100%; display: flex; align-items: center; justify-content: space-between;
       background: rgba(8, 15, 30, 0.86); color: var(--muted);
@@ -738,6 +777,13 @@
       main { padding-bottom: calc(142px + env(safe-area-inset-bottom, 0px)) !important; }
       .toast { bottom: calc(132px + env(safe-area-inset-bottom, 0px)) !important; }
       input, select, textarea { font-size: 16px !important; }
+      /* iOS Safari date/time overflow fix */
+      .field { min-width: 0; max-width: 100%; overflow: hidden; }
+      input[type="date"], input[type="time"] {
+        -webkit-appearance: none; appearance: none; display: block;
+        width: 100% !important; max-width: 100% !important; min-width: 0 !important;
+        box-sizing: border-box !important;
+      }
     }
   </style>
 </head>
@@ -920,13 +966,32 @@
             <div class="revo-sec-head" style="margin-bottom:6px;"><span class="revo-sec-title" style="font-size:12px;">記錄日期</span><span class="revo-sec-hint">切換日期自動載入</span></div>
             <input type="date" id="d_date" required onchange="loadDayIntoForm(this.value)" />
           </div>
+          <div class="revo-prot-inline">
+            <div class="revo-sec-head" style="margin-bottom:8px;">
+              <span class="revo-sec-title" style="font-size:13px;">🥩 餐次與蛋白質</span>
+              <span class="revo-sec-hint" id="revoProtSummary">目標 110 g</span>
+            </div>
+            <div class="revo-meal-grid">
+              <button type="button" class="quick-chip meal-chip on" onclick="selectProteinMeal('d_breakfast', this)">早餐</button>
+              <button type="button" class="quick-chip meal-chip" onclick="selectProteinMeal('d_lunch', this)">午餐</button>
+              <button type="button" class="quick-chip meal-chip" onclick="selectProteinMeal('d_dinner', this)">晚餐</button>
+              <button type="button" class="quick-chip meal-chip" onclick="selectProteinMeal('d_shake', this)">蛋白粉</button>
+            </div>
+            <div class="revo-prot-grid">
+              <button type="button" class="revo-sbtn" onclick="addProtein(-5)">−5g</button>
+              <button type="button" class="revo-sbtn plus" onclick="addProtein(10)">+10g</button>
+              <button type="button" class="revo-sbtn plus" onclick="addProtein(25)">+25g</button>
+              <button type="button" class="revo-sbtn revo-goal-btn" onclick="addProtein(30)">+30g</button>
+            </div>
+          </div>
+
           <div class="revo-stepper-list">
             <div class="revo-step-row" id="rs-water">
-              <div class="revo-step-info"><div class="revo-step-name">💧 飲水</div><div class="revo-step-val" id="rv-water">進度 <strong>0 / 3.5L</strong></div></div>
+              <div class="revo-step-info"><div class="revo-step-name">💧 飲水</div><div class="revo-step-val" id="rv-water">進度 <strong>0 / 3.0L</strong></div></div>
               <div class="revo-step-btns">
                 <button type="button" class="revo-sbtn" onclick="revoStep('d_water', -0.25, 2)">−</button>
                 <button type="button" class="revo-sbtn plus" onclick="revoStep('d_water', 0.25, 2)">＋</button>
-                <button type="button" class="revo-sbtn revo-goal-btn" onclick="revoGoal('d_water', 3.5, 'rs-water')">🎯 達標</button>
+                <button type="button" class="revo-sbtn revo-goal-btn" onclick="revoGoal('d_water', 3.0, 'rs-water')">🎯 達標</button>
               </div>
             </div>
             <div class="revo-step-row" id="rs-dw">
@@ -946,11 +1011,11 @@
               </div>
             </div>
             <div class="revo-step-row" id="rs-sport">
-              <div class="revo-step-info"><div class="revo-step-name">🏃 運動</div><div class="revo-step-val" id="rv-sport">進度 <strong>0 / 1.5hr</strong></div></div>
+              <div class="revo-step-info"><div class="revo-step-name">🏃 運動</div><div class="revo-step-val" id="rv-sport">進度 <strong>0 / 1.0hr</strong></div></div>
               <div class="revo-step-btns">
                 <button type="button" class="revo-sbtn" onclick="revoStep('d_sport', -0.25, 2)">−</button>
                 <button type="button" class="revo-sbtn plus" onclick="revoStep('d_sport', 0.25, 2)">＋</button>
-                <button type="button" class="revo-sbtn revo-goal-btn" onclick="revoGoal('d_sport', 1.5, 'rs-sport')">🎯 達標</button>
+                <button type="button" class="revo-sbtn revo-goal-btn" onclick="revoGoal('d_sport', 1.0, 'rs-sport')">🎯 達標</button>
               </div>
             </div>
             <div class="revo-step-row" id="rs-med">
@@ -975,39 +1040,37 @@
 
         <div class="card">
           <div class="revo-sec-head">
-            <span class="revo-sec-title">🥩 餐次與蛋白質</span>
-            <span class="revo-sec-hint" id="revoProtSummary">目標 120 g</span>
-          </div>
-          <div class="revo-meal-grid">
-            <button type="button" class="quick-chip meal-chip on" onclick="selectProteinMeal('d_breakfast', this)">早餐</button>
-            <button type="button" class="quick-chip meal-chip" onclick="selectProteinMeal('d_lunch', this)">午餐</button>
-            <button type="button" class="quick-chip meal-chip" onclick="selectProteinMeal('d_dinner', this)">晚餐</button>
-            <button type="button" class="quick-chip meal-chip" onclick="selectProteinMeal('d_shake', this)">蛋白粉</button>
-          </div>
-          <div class="revo-prot-grid">
-            <button type="button" class="revo-sbtn" onclick="addProtein(-5)">−5g</button>
-            <button type="button" class="revo-sbtn plus" onclick="addProtein(10)">+10g</button>
-            <button type="button" class="revo-sbtn plus" onclick="addProtein(25)">+25g</button>
-            <button type="button" class="revo-sbtn revo-goal-btn" onclick="addProtein(30)">+30g</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="revo-sec-head">
             <span class="revo-sec-title">反思分類</span>
-            <span class="revo-sec-hint">支援多選</span>
+            <span class="revo-sec-hint">按智・心・體分組</span>
           </div>
-          <div class="revo-chip-wrap">
-            <button type="button" class="quick-chip cat-chip" data-cat="AI" onclick="toggleCategory('AI')">AI</button>
-            <button type="button" class="quick-chip cat-chip" data-cat="Engineering" onclick="toggleCategory('Engineering')">Engineering</button>
-            <button type="button" class="quick-chip cat-chip" data-cat="Investment" onclick="toggleCategory('Investment')">Investment</button>
-            <button type="button" class="quick-chip cat-chip" data-cat="German" onclick="toggleCategory('German')">German</button>
-            <button type="button" class="quick-chip cat-chip" data-cat="Reading" onclick="toggleCategory('Reading')">Reading</button>
-            <button type="button" class="quick-chip cat-chip" data-cat="Self-Reflection" onclick="toggleCategory('Self-Reflection')">Self-Reflection</button>
-            <button type="button" class="quick-chip cat-chip" data-cat="Philosophy" onclick="toggleCategory('Philosophy')">Philosophy</button>
-            <button type="button" class="quick-chip cat-chip" data-cat="Social" onclick="toggleCategory('Social')">Social</button>
-            <button type="button" class="quick-chip cat-chip" data-cat="Health" onclick="toggleCategory('Health')">Health</button>
-            <button type="button" class="quick-chip cat-chip" data-cat="Sport" onclick="toggleCategory('Sport')">Sport</button>
+          <div class="revo-group-stack">
+            <div class="revo-group-block">
+              <span class="revo-group-label">智 · INTELLECT</span>
+              <div class="revo-grid-3">
+                <button type="button" class="quick-chip cat-chip" data-cat="AI" onclick="toggleCategory('AI')">AI</button>
+                <button type="button" class="quick-chip cat-chip" data-cat="Engineering" onclick="toggleCategory('Engineering')">Engineering</button>
+                <button type="button" class="quick-chip cat-chip" data-cat="Investment" onclick="toggleCategory('Investment')">Investment</button>
+              </div>
+              <div class="revo-grid-2">
+                <button type="button" class="quick-chip cat-chip" data-cat="German" onclick="toggleCategory('German')">German</button>
+                <button type="button" class="quick-chip cat-chip" data-cat="Reading" onclick="toggleCategory('Reading')">Reading</button>
+              </div>
+            </div>
+            <div class="revo-group-block">
+              <span class="revo-group-label">心 · SPIRITUAL</span>
+              <div class="revo-grid-3">
+                <button type="button" class="quick-chip cat-chip" data-cat="Self-Reflection" onclick="toggleCategory('Self-Reflection')">Self-Reflection</button>
+                <button type="button" class="quick-chip cat-chip" data-cat="Philosophy" onclick="toggleCategory('Philosophy')">Philosophy</button>
+                <button type="button" class="quick-chip cat-chip" data-cat="Social" onclick="toggleCategory('Social')">Social</button>
+              </div>
+            </div>
+            <div class="revo-group-block">
+              <span class="revo-group-label">體 · BODY</span>
+              <div class="revo-grid-2">
+                <button type="button" class="quick-chip cat-chip" data-cat="Health" onclick="toggleCategory('Health')">Health</button>
+                <button type="button" class="quick-chip cat-chip" data-cat="Sport" onclick="toggleCategory('Sport')">Sport</button>
+              </div>
+            </div>
           </div>
           <div class="field" style="margin-bottom:14px;"><input type="text" id="d_category" placeholder="已選分類（例：AI; Social）" /></div>
 
@@ -1023,12 +1086,12 @@
             <span class="revo-sec-title">備註與保連勝</span>
             <span class="revo-sec-hint">點選標籤自動保連勝</span>
           </div>
-          <div class="revo-chip-wrap">
+          <div class="revo-grid-5" style="margin-bottom:10px;">
             <button type="button" class="quick-chip freeze-chip" data-tag="SICK" onclick="toggleFreezeTag('SICK')">🤒 病假</button>
             <button type="button" class="quick-chip freeze-chip" data-tag="INJURY" onclick="toggleFreezeTag('INJURY')">🩹 受傷</button>
-            <button type="button" class="quick-chip freeze-chip" data-tag="MENTAL" onclick="toggleFreezeTag('MENTAL')">🔋 精神透支</button>
-            <button type="button" class="quick-chip freeze-chip" data-tag="EMERGENCY" onclick="toggleFreezeTag('EMERGENCY')">🚨 緊急事故</button>
-            <button type="button" class="quick-chip freeze-chip" data-tag="TRAVEL" onclick="toggleFreezeTag('TRAVEL')">✈️ 出差/旅行</button>
+            <button type="button" class="quick-chip freeze-chip" data-tag="MENTAL" onclick="toggleFreezeTag('MENTAL')">🔋 透支</button>
+            <button type="button" class="quick-chip freeze-chip" data-tag="EMERGENCY" onclick="toggleFreezeTag('EMERGENCY')">🚨 緊急</button>
+            <button type="button" class="quick-chip freeze-chip" data-tag="TRAVEL" onclick="toggleFreezeTag('TRAVEL')">✈️ 出差</button>
           </div>
           <div class="field"><input type="text" id="d_remarks" placeholder="可選填補充說明（休養或行程備註）" /></div>
         </div>
@@ -1039,26 +1102,30 @@
             <span id="revoDrawerArrow">展開 ▾</span>
           </button>
           <div class="revo-drawer-body" id="revoManualDrawer">
-            <div class="revo-chip-wrap">
-              <button type="button" class="quick-chip preset" onclick="setVal('d_bed', '23:00');revoFeedback('plus')">23:00 睡</button>
-              <button type="button" class="quick-chip preset" onclick="setVal('d_bed', '23:30');revoFeedback('plus')">23:30 睡</button>
-              <button type="button" class="quick-chip preset" onclick="setVal('d_bed', '00:00');revoFeedback('plus')">00:00 睡</button>
-              <button type="button" class="quick-chip" onclick="setVal('d_wake', '07:00');revoFeedback('plus')">07:00 起</button>
-              <button type="button" class="quick-chip preset" onclick="setVal('d_wake', '07:30');revoFeedback('plus')">07:30 起</button>
-              <button type="button" class="quick-chip" onclick="setVal('d_wake', '08:00');revoFeedback('plus')">08:00 起</button>
+            <div class="revo-group-stack">
+              <div class="revo-grid-3">
+                <button type="button" class="quick-chip preset" onclick="setVal('d_bed', '23:00');revoFeedback('plus')">23:00 睡</button>
+                <button type="button" class="quick-chip preset" onclick="setVal('d_bed', '23:30');revoFeedback('plus')">23:30 睡</button>
+                <button type="button" class="quick-chip preset" onclick="setVal('d_bed', '00:00');revoFeedback('plus')">00:00 睡</button>
+              </div>
+              <div class="revo-grid-3">
+                <button type="button" class="quick-chip" onclick="setVal('d_wake', '07:00');revoFeedback('plus')">07:00 起</button>
+                <button type="button" class="quick-chip preset" onclick="setVal('d_wake', '07:30');revoFeedback('plus')">07:30 起</button>
+                <button type="button" class="quick-chip" onclick="setVal('d_wake', '08:00');revoFeedback('plus')">08:00 起</button>
+              </div>
             </div>
             <div class="form-grid">
               <div class="field"><label id="lbl_bed">入睡時間（≤00:00）</label><input type="time" id="d_bed" /></div>
               <div class="field"><label id="lbl_wake">起床時間（07:30）</label><input type="time" id="d_wake" /></div>
-              <div class="field"><label>飲水 (L)</label><input type="number" step="0.01" id="d_water" placeholder="3.5" /></div>
+              <div class="field"><label>飲水 (L)</label><input type="number" step="0.01" id="d_water" placeholder="3.0" /></div>
               <div class="field"><label>早餐蛋白質 (g)</label><input type="number" step="1" id="d_breakfast" placeholder="30" /></div>
-              <div class="field"><label>午餐蛋白質 (g)</label><input type="number" step="1" id="d_lunch" placeholder="40" /></div>
-              <div class="field"><label>晚餐蛋白質 (g)</label><input type="number" step="1" id="d_dinner" placeholder="40" /></div>
+              <div class="field"><label>午餐蛋白質 (g)</label><input type="number" step="1" id="d_lunch" placeholder="35" /></div>
+              <div class="field"><label>晚餐蛋白質 (g)</label><input type="number" step="1" id="d_dinner" placeholder="35" /></div>
               <div class="field"><label>蛋白粉 (g)</label><input type="number" step="1" id="d_shake" placeholder="25" /></div>
               <div class="field"><label>知識輸入 (hr)</label><input type="number" step="0.01" id="d_read" placeholder="0.5" /></div>
               <div class="field"><label>深度工作 (hr)</label><input type="number" step="0.01" id="d_deep_work" placeholder="1.0" /></div>
               <div class="field"><label>冥想 (min)</label><input type="number" step="1" id="d_meditation" placeholder="10" /></div>
-              <div class="field"><label>運動 (hr)</label><input type="number" step="0.01" id="d_sport" placeholder="1.5" /></div>
+              <div class="field"><label>運動 (hr)</label><input type="number" step="0.01" id="d_sport" placeholder="1.0" /></div>
               <div class="field"><label>德文 (min)</label><input type="number" step="1" id="d_german" placeholder="10" /></div>
             </div>
           </div>
@@ -1766,8 +1833,8 @@
         mkActive('early', '午夜守望者', '規律睡眠（00:00 前入睡）', '午夜光環', 'sleep', curEarly, maxEarly, false),
         mkActive('prot', '肌核鍛造師', '每日蛋白質達標', '金核脈動', 'protein', curProt, maxProt, false),
         mkActive('water', '蔚藍水脈', '每日飲水達標', '水波光環', 'water', curWater, maxWater, false),
-        mkActive('mind', '靜水深流', '每日冥想／知識輸入／德文／洞察', '', 'deep_work', curMind, maxMind, false),
-        mkActive('sport_wk', '疾風獵手', '每週運動 Sport（含 Gym）≥4 日', '', 'sport', curSportWks, maxSportWks, true),
+        mkActive('mind', '靜水深流', '每日冥想／知識輸入／德文／洞察', '靜謐星流', 'deep_work', curMind, maxMind, false),
+        mkActive('sport_wk', '疾風獵手', '每週運動 Sport（含 Gym）≥4 日', '疾風電弧', 'sport', curSportWks, maxSportWks, true),
         mkPerm('holistic_m', '滿月統御者', '單月 ≥22 日三柱主動全人達標', maxMonthCore, 22, '日'),
         mkPerm('holistic_acc', '百日築基', '累積 ≥100 日三柱主動全人達標', totalCoreDays, 100, '日'),
         mkPerm('mind_m', '明鏡止水', '單月 ≥20 日冥想/知識輸入/德文/洞察', maxMonthMind, 20, '日'),
@@ -3058,7 +3125,7 @@
       const bar = document.getElementById('liveTargetBar');
       if (!bar) return;
       syncQuickChipsUI();
-      const t = (STATE && STATE.targets) || { water: 3.5, protein: 120, deep_work: 1.0, meditation_min: 10, sleep_min: 7, sleep_max: 9, german_min: 10 };
+      const t = (STATE && STATE.targets) || { water: 3.0, protein: 110, activity: 1.0, deep_work: 1.0, meditation_min: 10, sleep_min: 7, sleep_max: 9, german_min: 10 };
       const n = id => { const v = parseFloat(document.getElementById(id)?.value); return isNaN(v) ? 0 : v; };
       const prot = Math.round(n('d_breakfast') + n('d_lunch') + n('d_dinner') + n('d_shake'));
       const water = Math.round(n('d_water') * 100) / 100;
@@ -3072,12 +3139,15 @@
       const remarks = document.getElementById('d_remarks')?.value || '';
       const sleep = calcSleepHrs(bed, wake);
 
-      const protHit = prot >= t.protein;
-      const waterHit = water >= t.water;
+      const protTarget = t.protein || 110;
+      const waterTarget = t.water || 3.0;
+      const sportTarget = t.activity || 1.0;
+      const protHit = prot >= protTarget;
+      const waterHit = water >= waterTarget;
       const dwHit = dw >= (t.deep_work || 1.0);
       const medHit = med >= (t.meditation_min || 10);
       const readHit = read >= 0.16;
-      const sportHit = sport > 0;
+      const sportHit = sport >= sportTarget;
       const sleepHit = sleep != null && sleep >= t.sleep_min && sleep <= t.sleep_max;
       const earlyHit = isBeforeMidnight(bed);
       const germanHit = german >= (t.german_min || 10);
@@ -3085,14 +3155,20 @@
       const hrWithMin = hr => formatDurationSmart(hr);
 
       bar.innerHTML = `
-        <span class="live-pill ${protHit ? 'hit' : (prot > 0 ? 'part' : '')}">🥩 蛋白質：${prot} / ${t.protein}g ${protHit ? '✅' : `(差 ${Math.max(0, t.protein - prot)}g)`}</span>
-        <span class="live-pill ${waterHit ? 'hit' : (water > 0 ? 'part' : '')}">💧 飲水：${water} / ${t.water}L ${waterHit ? '✅' : ''}</span>
-        <span class="live-pill ${dwHit ? 'hit' : (dw > 0 ? 'part' : '')}">💻 深度工作：${hrWithMin(dw)} ${dwHit ? '✅' : ''}</span>
-        <span class="live-pill ${medHit ? 'hit' : (med > 0 ? 'part' : '')}">🧘 冥想：${med} / ${t.meditation_min || 10}m ${medHit ? '✅' : ''}</span>
-        <span class="live-pill ${readHit ? 'hit' : (read > 0 ? 'part' : '')}">📚 知識輸入：${hrWithMin(read)} ${readHit ? '✅' : ''}</span>
-        <span class="live-pill ${sportHit ? 'hit' : ''}">🏃 運動：${hrWithMin(sport)} ${sportHit ? '✅' : ''}</span>
-        <span class="live-pill ${sleepHit ? 'hit' : (sleep != null ? 'part' : '')}">🌙 睡眠：${sleep != null ? sleep + 'hr' : '—'}${sleepHit ? ' ✅' : ''}${earlyHit ? ' · 早睡⭐' : ''}</span>
-        <span class="live-pill ${germanHit ? 'hit' : (german > 0 ? 'part' : '')}">🇩🇪 德文：${german} / ${t.german_min || 10}m ${germanHit ? '✅' : ''}</span>
+        <div class="revo-live-row cols-3">
+          <span class="live-pill ${protHit ? 'hit' : (prot > 0 ? 'part' : '')}">🥩 蛋白 ${prot}/${protTarget}g${protHit ? ' ✅' : ''}</span>
+          <span class="live-pill ${waterHit ? 'hit' : (water > 0 ? 'part' : '')}">💧 飲水 ${water}/${waterTarget}L${waterHit ? ' ✅' : ''}</span>
+          <span class="live-pill ${sportHit ? 'hit' : (sport > 0 ? 'part' : '')}">🏃 運動 ${hrWithMin(sport)}${sportHit ? ' ✅' : ''}</span>
+        </div>
+        <div class="revo-live-row cols-3">
+          <span class="live-pill ${dwHit ? 'hit' : (dw > 0 ? 'part' : '')}">💻 深度 ${hrWithMin(dw)}${dwHit ? ' ✅' : ''}</span>
+          <span class="live-pill ${readHit ? 'hit' : (read > 0 ? 'part' : '')}">📚 知識 ${hrWithMin(read)}${readHit ? ' ✅' : ''}</span>
+          <span class="live-pill ${germanHit ? 'hit' : (german > 0 ? 'part' : '')}">🇩🇪 德文 ${german}/${t.german_min || 10}m${germanHit ? ' ✅' : ''}</span>
+        </div>
+        <div class="revo-live-row cols-2">
+          <span class="live-pill ${medHit ? 'hit' : (med > 0 ? 'part' : '')}">🧘 冥想 ${med}/${t.meditation_min || 10}m${medHit ? ' ✅' : ''}</span>
+          <span class="live-pill ${sleepHit ? 'hit' : (sleep != null ? 'part' : '')}">🌙 睡眠 ${sleep != null ? sleep + 'hr' : '—'}${sleepHit ? ' ✅' : ''}${earlyHit ? ' ⭐' : ''}</span>
+        </div>
         ${freezeOn ? '<span class="live-pill freeze">🛡️ 連勝保護啟用（今日不斷鏈）</span>' : ''}
       `;
     }

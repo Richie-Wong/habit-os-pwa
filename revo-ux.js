@@ -207,7 +207,20 @@ function revoGoal(inputId, targetVal, rowId) {
   }
 }
 
+function revoGetTargets() {
+  const st = (typeof STATE !== 'undefined' && STATE && STATE.targets) || {};
+  return {
+    water: st.water || 3.0,
+    protein: st.protein || 110,
+    activity: st.activity || 1.0,
+    deep_work: st.deep_work || 1.0,
+    meditation_min: st.meditation_min || 10,
+    german_min: st.german_min || 10
+  };
+}
+
 function revoEstimateDailyXp() {
+  const t = revoGetTargets();
   const w = _revoNum('d_water');
   const p = _revoNum('d_breakfast') + _revoNum('d_lunch') + _revoNum('d_dinner') + _revoNum('d_shake');
   const dw = _revoNum('d_deep_work');
@@ -218,25 +231,26 @@ function revoEstimateDailyXp() {
   const ins = (document.getElementById('d_insight')?.value || '').trim().length > 0 ? 15 : 0;
 
   const xp =
-    Math.round(Math.min(1.2, w / 3.5) * 30) +
-    Math.round(Math.min(1.15, p / 120) * 35) +
-    Math.round(Math.min(1.5, dw / 1.0) * 35) +
+    Math.round(Math.min(1.2, w / t.water) * 30) +
+    Math.round(Math.min(1.15, p / t.protein) * 35) +
+    Math.round(Math.min(1.5, dw / t.deep_work) * 35) +
     Math.round(Math.min(1.5, rd / 0.5) * 25) +
-    Math.round(Math.min(1.5, sp / 1.5) * 35) +
-    Math.round(Math.min(1.2, md / 10) * 20) +
-    Math.round(Math.min(1.2, de / 10) * 20) +
+    Math.round(Math.min(1.5, sp / t.activity) * 35) +
+    Math.round(Math.min(1.2, md / t.meditation_min) * 20) +
+    Math.round(Math.min(1.2, de / t.german_min) * 20) +
     ins;
   return xp;
 }
 
 function revoSyncStepperUI() {
+  const t = revoGetTargets();
   const rows = [
-    { id: 'd_water', row: 'rs-water', val: 'rv-water', goal: 3.5, unit: 'L', dec: 2 },
-    { id: 'd_deep_work', row: 'rs-dw', val: 'rv-dw', goal: 1.0, unit: 'hr', dec: 2 },
+    { id: 'd_water', row: 'rs-water', val: 'rv-water', goal: t.water, unit: 'L', dec: 2 },
+    { id: 'd_deep_work', row: 'rs-dw', val: 'rv-dw', goal: t.deep_work, unit: 'hr', dec: 2 },
     { id: 'd_read', row: 'rs-read', val: 'rv-read', goal: 0.5, unit: 'hr', dec: 2 },
-    { id: 'd_sport', row: 'rs-sport', val: 'rv-sport', goal: 1.5, unit: 'hr', dec: 2 },
-    { id: 'd_meditation', row: 'rs-med', val: 'rv-med', goal: 10, unit: 'm', dec: 0 },
-    { id: 'd_german', row: 'rs-de', val: 'rv-de', goal: 10, unit: 'm', dec: 0 }
+    { id: 'd_sport', row: 'rs-sport', val: 'rv-sport', goal: t.activity, unit: 'hr', dec: 2 },
+    { id: 'd_meditation', row: 'rs-med', val: 'rv-med', goal: t.meditation_min, unit: 'm', dec: 0 },
+    { id: 'd_german', row: 'rs-de', val: 'rv-de', goal: t.german_min, unit: 'm', dec: 0 }
   ];
 
   rows.forEach(r => {
@@ -258,7 +272,7 @@ function revoSyncStepperUI() {
   const bf = _revoNum('d_breakfast'), ln = _revoNum('d_lunch'), dn = _revoNum('d_dinner'), sk = _revoNum('d_shake');
   const pTot = Math.round(bf + ln + dn + sk);
   const pSum = document.getElementById('revoProtSummary');
-  if (pSum) pSum.textContent = `目前 ${pTot} / 120 g（早${Math.round(bf)} 午${Math.round(ln)} 晚${Math.round(dn)} 粉${Math.round(sk)}）`;
+  if (pSum) pSum.textContent = `目前 ${pTot} / ${t.protein} g（早${Math.round(bf)} 午${Math.round(ln)} 晚${Math.round(dn)} 粉${Math.round(sk)}）`;
 
   const estXp = revoEstimateDailyXp();
   const label = `⚡ 注入今日進化數據（+${estXp} XP）`;
