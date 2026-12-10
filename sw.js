@@ -1,12 +1,12 @@
-const CACHE_NAME = 'habit-os-pwa-v5-4-0';
+const CACHE_NAME = 'r-evo-pwa-v5-5-0';
 const APP_SHELL = [
   './',
   './index.html',
   './pwa-sync.js',
+  './revo-ux.js',
   './manifest.json',
   './icons/icon-180.png',
   './icons/icon-512.png',
-  './icons/icon.svg',
   'https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js'
 ];
 

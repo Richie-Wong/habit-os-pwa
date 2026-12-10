@@ -1,13 +1,13 @@
 {
-  "name": "Habit OS // SYSTEM",
-  "short_name": "Habit OS",
-  "description": "Personal Habit OS & Gym Analytics PWA with Offline Sync Queue",
+  "name": "R.EVO // SYSTEM",
+  "short_name": "R.EVO",
+  "description": "R.EVO — Personal Evolution & Gym Analytics PWA with Offline Sync Queue",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#050811",
-  "theme_color": "#050811",
+  "background_color": "#040814",
+  "theme_color": "#040814",
   "icons": [
     {
       "src": "./icons/icon-180.png",
