@@ -1,0 +1,2900 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Habit OS" />
+  <meta name="theme-color" content="#050811" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <title>Habit OS // SYSTEM — R. Silver</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #050811;
+      --bg-grid: rgba(0, 212, 255, 0.045);
+      --card: rgba(13, 21, 38, 0.9);
+      --card-2: rgba(22, 34, 58, 0.88);
+      --border: rgba(56, 189, 248, 0.28);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #00d4ff;
+      --accent-glow: rgba(0, 212, 255, 0.35);
+      --green: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --purple: #a855f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang HK", "Noto Sans TC", sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% 10%, var(--accent-glow), transparent 38%),
+        linear-gradient(var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px, 28px 28px;
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow-x: hidden;
+    }
+    #fxCanvas {
+      position: fixed; inset: 0; width: 100vw; height: 100vh;
+      pointer-events: none; z-index: 0; opacity: 0.52;
+    }
+    header, .role-bar, .tabs, #loadingBox, main { position: relative; z-index: 1; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 14px; padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand h1 {
+      font-size: 1.25rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
+      color: var(--accent); text-shadow: 0 0 16px var(--accent-glow);
+    }
+    .brand p { font-size: 0.8rem; color: var(--muted); }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .badge {
+      font-size: 0.76rem; color: var(--muted); background: var(--card);
+      border: 1px solid var(--border); padding: 6px 10px; border-radius: 999px;
+    }
+    button {
+      cursor: pointer; border: none; border-radius: 10px; font-weight: 600;
+      font-size: 0.85rem; padding: 8px 14px; transition: all 0.16s ease;
+    }
+    button:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); color: #050a14; box-shadow: 0 0 14px var(--accent-glow); }
+    .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+
+    /* 4-Identity Role Switcher Cards */
+    .role-bar {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px;
+    }
+    @media (max-width: 820px) { .role-bar { grid-template-columns: repeat(2, 1fr); } }
+    .role-card {
+      background: var(--card); border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px; padding: 10px 12px; cursor: pointer;
+      transition: all 0.18s ease; text-align: left; color: var(--text);
+    }
+    .role-card:hover { border-color: var(--accent); }
+    .role-card.active {
+      border-color: var(--accent); background: rgba(0, 212, 255, 0.1);
+      box-shadow: 0 0 16px var(--accent-glow);
+    }
+    .role-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; font-weight: 800; }
+    .role-lv { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.74rem; color: var(--accent); }
+    .role-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 16px; padding-bottom: 4px; }
+    .tab {
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      white-space: nowrap; padding: 8px 14px; border-radius: 10px;
+    }
+    .tab.active {
+      background: var(--accent); color: #050a14; border-color: var(--accent);
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes scanline { 0% { transform: translateY(-100%); } 100% { transform: translateY(350%); } }
+    @keyframes pulseAura {
+      0%, 100% { filter: drop-shadow(0 0 10px var(--accent-glow)); transform: translateY(0); }
+      50% { filter: drop-shadow(0 0 22px var(--accent)); transform: translateY(-4px); }
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; margin-bottom: 16px; backdrop-filter: blur(10px);
+    }
+    .sys-window {
+      border: 1px solid var(--accent);
+      box-shadow: 0 0 24px var(--accent-glow), inset 0 0 20px rgba(0, 212, 255, 0.06);
+      position: relative; overflow: hidden;
+    }
+    .sys-window::after {
+      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 26%;
+      background: linear-gradient(180deg, transparent, rgba(255,255,255,0.03), transparent);
+      pointer-events: none; animation: scanline 6s linear infinite;
+    }
+    .sys-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem; letter-spacing: 0.12em; color: var(--accent);
+      text-transform: uppercase; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .hud-grid { display: grid; grid-template-columns: 235px 1.25fr 1fr; gap: 16px; align-items: center; }
+    @media (max-width: 920px) { .hud-grid { grid-template-columns: 1fr; } }
+    .avatar-stage {
+      background: radial-gradient(circle at 50% 60%, var(--accent-glow), rgba(5, 8, 17, 0.88) 72%);
+      border: 1px solid var(--border); border-radius: 14px; padding: 10px; text-align: center;
+    }
+    .avatar-svg-wrap { height: 205px; display: flex; align-items: center; justify-content: center; animation: pulseAura 3.4s ease-in-out infinite; }
+    .avatar-caption { font-size: 0.72rem; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-top: 2px; }
+    .equipped-mini { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .eq-chip {
+      font-size: 0.7rem; padding: 2px 7px; border-radius: 999px;
+      border: 1px solid var(--accent); background: rgba(0, 212, 255, 0.12); color: var(--text);
+    }
+    .player-name { font-size: 1.4rem; font-weight: 800; letter-spacing: 0.02em; display: inline-block; }
+    .player-name.streak-fire {
+      padding: 2px 10px; border-radius: 10px;
+      border: 1px solid var(--amber);
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
+      background: rgba(251, 191, 36, 0.1);
+    }
+    .rank-pill {
+      display: inline-block; margin-top: 6px; padding: 4px 13px; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 800; border: 1px solid var(--accent);
+      color: var(--accent); background: rgba(0, 212, 255, 0.1); box-shadow: 0 0 12px var(--accent-glow);
+      position: relative; overflow: hidden;
+    }
+    .rank-pill.rank-s2 {
+      background: linear-gradient(90deg, rgba(0,212,255,0.14), rgba(255,255,255,0.14), rgba(0,212,255,0.14));
+      border-color: var(--accent); color: #f8fafc;
+      text-shadow: 0 0 10px var(--accent);
+      box-shadow: 0 0 18px var(--accent-glow);
+    }
+    @keyframes shimmerSweep { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+    .rank-pill.rank-s4 {
+      border-color: var(--amber);
+      background: linear-gradient(110deg, rgba(251,191,36,0.18) 25%, rgba(255,255,255,0.34) 50%, rgba(251,191,36,0.18) 75%);
+      background-size: 200% 100%; animation: shimmerSweep 3.2s linear infinite;
+      color: #fef08a; text-shadow: 0 0 12px rgba(251,191,36,0.75);
+      box-shadow: 0 0 20px rgba(251,191,36,0.42);
+    }
+    .rank-pill.rank-apex {
+      border-color: #e879f9;
+      background: linear-gradient(110deg, rgba(168,85,247,0.32) 20%, rgba(251,191,36,0.38) 50%, rgba(168,85,247,0.32) 80%);
+      background-size: 200% 100%; animation: shimmerSweep 2.2s linear infinite;
+      color: #fff; text-shadow: 0 0 14px #f0abfc, 0 0 6px #fbbf24;
+      box-shadow: 0 0 22px rgba(232,121,249,0.55), inset 0 0 10px rgba(251,191,36,0.35);
+    }
+    .passive-bar {
+      margin-top: 7px; font-size: 0.75rem; color: var(--amber);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .goal-box {
+      margin-top: 9px; padding: 8px 11px; border-radius: 10px;
+      background: rgba(255,255,255,0.035); border-left: 3px solid var(--accent); font-size: 0.8rem;
+    }
+    .goal-box span { color: var(--muted); display: block; font-size: 0.72rem; }
+    .level-box { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .level-num {
+      font-size: 1.9rem; font-weight: 900; color: var(--accent);
+      text-shadow: 0 0 14px var(--accent-glow); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .xp-bar-bg {
+      width: 100%; height: 11px; background: rgba(148, 163, 184, 0.18);
+      border-radius: 999px; overflow: hidden; margin-top: 8px; border: 1px solid rgba(255,255,255,0.08);
+    }
+    .xp-bar-fill {
+      height: 100%; background: linear-gradient(90deg, var(--accent), #ffffff);
+      box-shadow: 0 0 12px var(--accent); border-radius: 999px; transition: width 0.55s ease;
+    }
+    .xp-meta {
+      display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--muted);
+      margin-top: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .delta-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 14px; }
+    .delta-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.82rem; }
+    .delta-box strong { display: block; font-size: 0.9rem; margin-top: 2px; }
+    .two-col { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    @media (max-width: 820px) { .two-col { grid-template-columns: 1fr; } }
+    .quest-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 12px; border-radius: 10px; background: var(--card-2);
+      border: 1px solid rgba(148, 163, 184, 0.16); margin-bottom: 8px; font-size: 0.86rem;
+    }
+    .quest-item.done { border-color: rgba(52, 211, 153, 0.48); background: rgba(52, 211, 153, 0.09); }
+    .buff-tag {
+      font-size: 0.7rem; padding: 1px 6px; border-radius: 6px;
+      background: rgba(251, 191, 36, 0.18); color: var(--amber);
+      border: 1px solid rgba(251, 191, 36, 0.4); margin-left: 6px;
+    }
+    .quest-banner {
+      padding: 9px 12px; border-radius: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem; font-weight: 700; margin-top: 10px; text-align: center;
+    }
+    .quest-cleared { background: rgba(52, 211, 153, 0.16); border: 1px solid var(--green); color: var(--green); }
+    .quest-progress { background: rgba(0, 212, 255, 0.1); border: 1px solid var(--accent); color: var(--accent); }
+    .titles-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 9px; }
+    .title-badge {
+      padding: 9px 11px; border-radius: 10px; background: var(--card-2);
+      border: 1px solid rgba(148, 163, 184, 0.18); opacity: 0.45;
+    }
+    .title-badge.unlocked { opacity: 1; border-color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .title-badge.lost { opacity: 0.75; border-color: rgba(251, 113, 133, 0.55); background: rgba(251, 113, 133, 0.07); }
+    .title-badge strong { display: block; font-size: 0.85rem; color: var(--text); }
+    .title-badge span { font-size: 0.73rem; color: var(--muted); display: block; }
+    .title-buff-line { font-size: 0.71rem; color: var(--amber); margin-top: 2px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .title-type { font-size: 0.65rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; padding: 1px 5px; border-radius: 4px; float: right; }
+    .type-active { background: rgba(0, 212, 255, 0.15); color: var(--accent); }
+    .type-lost { background: rgba(251, 113, 133, 0.2); color: var(--rose); }
+    .type-perm { background: rgba(251, 191, 36, 0.18); color: var(--amber); }
+
+    /* Transmog Wardrobe + Armory */
+    .transmog-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 12px 14px; border-radius: 12px;
+      background: var(--card-2); border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .transmog-select {
+      background: #091020; color: var(--text); border: 1px solid var(--accent);
+      border-radius: 8px; padding: 6px 10px; font-size: 0.82rem; font-weight: 600;
+    }
+    .weapons-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 12px; }
+    .weapon-card {
+      background: var(--card-2); border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px; padding: 13px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .weapon-card.equipped { border-color: var(--accent); box-shadow: 0 0 16px var(--accent-glow); background: rgba(0, 212, 255, 0.09); }
+    .weapon-card.locked { opacity: 0.48; }
+    .weapon-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.9rem; }
+    .weapon-stars { color: var(--amber); font-size: 0.82rem; letter-spacing: 1px; margin-top: 3px; }
+    .weapon-desc { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
+    .mini-bar { height: 6px; background: rgba(148,163,184,0.18); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .mini-bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+
+    /* Auto Audit */
+    .audit-item { padding: 9px 12px; border-radius: 10px; margin-bottom: 8px; font-size: 0.84rem; border-left: 3px solid var(--accent); background: var(--card-2); }
+    .audit-warn { border-left-color: var(--amber); }
+    .audit-bad { border-left-color: var(--rose); }
+    .audit-ok { border-left-color: var(--green); }
+
+    /* Weekly Report Accordion Cards (Minimalist Executive Brief + Collapsible Tabs) */
+    .rep-acc { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 14px; overflow: hidden; }
+    .rep-acc summary {
+      cursor: pointer; list-style: none; padding: 14px 18px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.02); font-weight: 700;
+    }
+    .rep-acc summary::-webkit-details-marker { display: none; }
+    .rep-title { color: var(--accent); font-size: 1rem; letter-spacing: 0.01em; }
+    .rep-meta { font-size: 0.75rem; color: var(--muted); font-weight: 500; }
+    .rep-body {
+      padding: 18px 20px; border-top: 1px solid rgba(148,163,184,0.14);
+      display: flex; flex-direction: column; gap: 20px;
+    }
+    .rep-sec-hdr {
+      font-size: 0.74rem; font-weight: 700; color: var(--muted); letter-spacing: 0.06em;
+      text-transform: uppercase; margin-bottom: 10px;
+    }
+    .rep-kpi-row {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px;
+      padding-bottom: 16px; border-bottom: 1px solid rgba(148,163,184,0.12);
+    }
+    .rep-kpi-item { display: flex; flex-direction: column; gap: 3px; }
+    .rep-kpi-lbl { font-size: 0.75rem; color: var(--muted); }
+    .rep-kpi-val { font-size: 1.25rem; font-weight: 800; color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .rep-kpi-badge { font-size: 0.73rem; font-weight: 600; color: var(--muted); }
+    .rep-kpi-badge.ok { color: var(--green); }
+    .rep-kpi-badge.warn { color: var(--amber); }
+    .rep-kpi-badge.bad { color: var(--rose); }
+    .rep-focus-item { padding-left: 12px; border-left: 3px solid var(--accent); }
+    .rep-focus-item.bad { border-left-color: var(--rose); }
+    .rep-focus-title { font-size: 0.78rem; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+    .rep-bullets { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+    .rep-bullets li {
+      display: flex; align-items: flex-start; gap: 9px; font-size: 0.85rem; color: #cbd5e1; line-height: 1.65;
+    }
+    .rep-row-ico { min-width: 22px; text-align: center; font-size: 0.95rem; line-height: 1.55; flex-shrink: 0; }
+    .rep-row-txt { flex: 1; }
+    .rep-row-txt strong { color: var(--text); font-weight: 700; }
+    .rep-sec-hdr-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+    .rep-sec-sub { font-size: 0.73rem; color: var(--amber); font-weight: 600; }
+    .rep-quest-list { display: flex; flex-direction: column; }
+    .rep-quest-item {
+      display: flex; align-items: flex-start; gap: 12px; padding: 11px 0;
+      border-bottom: 1px solid rgba(148,163,184,0.12);
+    }
+    .rep-quest-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .rep-q-num {
+      min-width: 22px; height: 22px; border-radius: 999px; background: rgba(0,212,255,0.15);
+      color: var(--accent); font-weight: 800; font-size: 0.75rem;
+      display: flex; align-items: center; justify-content: center; margin-top: 2px;
+    }
+    .rep-q-content { flex: 1; font-size: 0.86rem; color: var(--text); line-height: 1.6; }
+    .rep-q-tag {
+      display: inline-block; font-size: 0.69rem; font-weight: 700; padding: 1px 6px;
+      border-radius: 5px; margin-right: 6px; vertical-align: 1px;
+      background: rgba(0,212,255,0.14); color: var(--accent);
+    }
+    .rep-q-tag.done { background: rgba(52,211,153,0.16); color: var(--green); }
+    .rep-q-tag.top { background: rgba(251,191,36,0.16); color: var(--amber); }
+    .rep-q-xp {
+      display: inline-block; font-size: 0.69rem; font-weight: 700; padding: 1px 7px;
+      border-radius: 5px; margin-left: 6px; vertical-align: 1px;
+      background: rgba(148,163,184,0.14); color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .rep-q-xp.earned { background: rgba(52,211,153,0.18); color: var(--green); }
+    .rep-q-tgt { display: block; margin-top: 4px; font-size: 0.77rem; color: var(--amber); }
+    .rep-bounty-clear {
+      margin-top: 10px; padding: 8px 12px; border-radius: 8px;
+      background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.35);
+      color: var(--amber); font-size: 0.78rem; font-weight: 700;
+    }
+    .rep-drawer {
+      border-top: 1px solid rgba(148,163,184,0.14); padding-top: 12px;
+    }
+    .rep-drawer summary {
+      cursor: pointer; list-style: none; padding: 6px 0; background: none;
+      font-size: 0.82rem; font-weight: 700; color: var(--accent);
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .rep-drawer summary::-webkit-details-marker { display: none; }
+    .rep-drawer[open] summary .rep-arrow { transform: rotate(90deg); display: inline-block; }
+    .rep-arrow { display: inline-block; transition: transform 0.16s ease; }
+    .rep-subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+    .rep-subtab {
+      background: rgba(148,163,184,0.1); color: var(--muted); border: 1px solid rgba(148,163,184,0.2);
+      border-radius: 999px; padding: 5px 12px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    }
+    .rep-subtab.active {
+      background: rgba(0,212,255,0.16); color: var(--accent); border-color: var(--accent);
+    }
+    .rep-subpane { display: none; padding: 6px 2px 2px; }
+    .rep-subpane.active { display: block; }
+    .rep-cov-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .cov-pill {
+      font-size: 0.76rem; padding: 4px 10px; border-radius: 8px;
+      background: rgba(148,163,184,0.1); color: var(--text);
+    }
+    .cov-pill.full { background: rgba(52,211,153,0.12); color: var(--green); }
+    .cov-pill.miss { background: rgba(251,191,36,0.1); color: var(--amber); }
+
+    /* Legend */
+    .legend-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; font-size: 0.76rem; color: var(--muted); }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-dot { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi { margin-bottom: 0; }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .kpi-val { font-size: 1.55rem; font-weight: 700; }
+    .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+    .ok { color: var(--green); }
+    .warn { color: var(--amber); }
+    .bad { color: var(--rose); }
+    h2 { font-size: 1.02rem; margin-bottom: 12px; font-weight: 700; }
+    .chart-wrap { position: relative; height: 265px; width: 100%; }
+    .radar-wrap { position: relative; height: 235px; width: 100%; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; }
+    .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field textarea, .field select {
+      width: 100%; background: #091020; color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 0.88rem; font-family: inherit;
+    }
+    .field textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
+    .field.full { grid-column: 1 / -1; }
+    .form-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+    .status-msg { font-size: 0.84rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid rgba(148,163,184,0.16); white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; }
+    .table-wrap { overflow-x: auto; }
+    .heat { display: inline-block; min-width: 30px; text-align: center; padding: 2px 6px; border-radius: 6px; font-weight: 600; }
+    .loading-overlay { text-align: center; padding: 48px 16px; color: var(--muted); }
+    .swatch-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+    .swatch { width: 28px; height: 28px; border-radius: 8px; cursor: pointer; border: 2px solid transparent; }
+    .swatch.active { border-color: #fff; transform: scale(1.08); }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 99;
+      background: rgba(7, 13, 28, 0.96); border: 1px solid var(--accent);
+      box-shadow: 0 0 22px var(--accent-glow); color: var(--text);
+      padding: 12px 16px; border-radius: 12px; font-size: 0.85rem; display: none; max-width: 340px;
+    }
+    .quick-panel {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px; margin-bottom: 14px;
+    }
+    .quick-head {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 6px; margin-bottom: 10px; font-size: 0.78rem; color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .quick-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 7px; }
+    .quick-row:last-child { margin-bottom: 0; }
+    .quick-lbl { font-size: 0.73rem; color: var(--muted); min-width: 74px; font-weight: 600; }
+    .quick-chip {
+      background: rgba(0, 212, 255, 0.09); color: var(--text);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 5px 10px; font-size: 0.76rem; font-weight: 600;
+    }
+    .quick-chip:hover { background: var(--accent); color: #050a14; border-color: var(--accent); }
+    .quick-chip.on { background: var(--accent); color: #050a14; border-color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .quick-chip.preset { background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.42); }
+    .quick-chip.preset:hover { background: var(--green); color: #050a14; }
+    .quick-chip.minus { background: rgba(251, 113, 133, 0.1); border-color: rgba(251, 113, 133, 0.35); color: #fda4af; }
+    .quick-chip.minus:hover { background: var(--rose); color: #050a14; border-color: var(--rose); }
+    .quick-chip.freeze-chip.on { background: rgba(168, 85, 247, 0.25); border-color: var(--purple); color: #e9d5ff; box-shadow: 0 0 10px rgba(168,85,247,0.35); }
+    .live-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;
+      padding: 10px 12px; border-radius: 12px;
+      background: rgba(5, 8, 17, 0.65); border: 1px solid var(--border);
+    }
+    .live-pill {
+      font-size: 0.76rem; padding: 4px 10px; border-radius: 999px;
+      background: var(--card-2); border: 1px solid rgba(148,163,184,0.25);
+      color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .live-pill.hit { border-color: var(--green); color: var(--green); background: rgba(52,211,153,0.12); }
+    .live-pill.part { border-color: var(--amber); color: var(--amber); background: rgba(251,191,36,0.1); }
+    .live-pill.freeze { border-color: var(--purple); color: #d8b4fe; background: rgba(168,85,247,0.16); }
+    .title-subhead {
+      font-size: 0.72rem; color: var(--muted); font-weight: 700;
+      margin: 8px 0 6px; letter-spacing: 0.04em;
+    }
+    .title-subhead:first-child { margin-top: 0; }
+    .tier-drawer {
+      margin-top: 10px; background: rgba(5, 8, 17, 0.52);
+      border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+    }
+    .tier-drawer summary {
+      cursor: pointer; list-style: none; padding: 7px 11px;
+      font-size: 0.76rem; font-weight: 700; color: var(--accent);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .tier-drawer summary::-webkit-details-marker { display: none; }
+    .tier-list { padding: 6px 10px 9px; border-top: 1px solid rgba(148,163,184,0.14); display: flex; flex-direction: column; gap: 5px; }
+    .tier-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 0.73rem; padding: 4px 8px; border-radius: 7px;
+      background: rgba(255,255,255,0.025); color: var(--muted);
+    }
+    .tier-row.done { color: var(--text); border-left: 2px solid var(--green); background: rgba(52,211,153,0.08); }
+    .tier-row.cur { color: var(--text); border-left: 2px solid var(--accent); background: rgba(0,212,255,0.1); }
+    .tier-chip-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+    .tier-chip {
+      font-size: 0.66rem; padding: 2px 6px; border-radius: 5px;
+      background: rgba(148,163,184,0.1); border: 1px solid rgba(148,163,184,0.22);
+      color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .tier-chip.done {
+      background: rgba(52,211,153,0.16); border-color: rgba(52,211,153,0.5);
+      color: var(--green); font-weight: 700;
+    }
+    /* ===== PWA & iPhone Safe-Area Enhancements ===== */
+    body {
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .badge-offline {
+      border-color: rgba(245, 158, 11, 0.55) !important;
+      background: rgba(245, 158, 11, 0.14) !important;
+      color: #fcd34d !important;
+    }
+    .badge-queue {
+      cursor: pointer;
+      border-color: rgba(56, 189, 248, 0.65) !important;
+      background: rgba(56, 189, 248, 0.18) !important;
+      color: #7dd3fc !important;
+      font-weight: 700;
+    }
+    .setup-wrap {
+      max-width: 560px;
+      margin: 28px auto;
+      padding: 24px;
+    }
+    .setup-wrap h2 { margin: 0 0 8px; font-size: 18px; }
+    .setup-wrap p { color: var(--muted); font-size: 13px; line-height: 1.6; margin: 0 0 16px; }
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 95;
+      background: rgba(8, 13, 28, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+    .mobile-nav button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 2px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .mobile-nav button .m-ico { font-size: 17px; line-height: 1.1; }
+    .mobile-nav button.active {
+      color: var(--accent, #38bdf8);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    @media (max-width: 760px) {
+      .tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+      .tabs::-webkit-scrollbar { display: none; }
+      .tabs .tab { flex: 0 0 auto; white-space: nowrap; }
+      .mobile-nav { display: grid; }
+      main { padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px)) !important; }
+      .toast { bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important; }
+      input, select, textarea { font-size: 16px !important; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fxCanvas"></canvas>
+  <div id="toast" class="toast"></div>
+
+  <header>
+    <div class="brand">
+      <h1 id="headerTitle">[ CHIBO OS // 全人 · HOLISTIC ]</h1>
+      <p id="headerSub">R. Silver · Entrepreneur — 全人心智體進化系統</p>
+    </div>
+    <div class="header-actions">
+      <button id="queueBadge" class="badge badge-queue" style="display:none;" onclick="flushSyncQueue(true)"></button>
+      <span id="syncBadge" class="badge">載入中...</span>
+      <button class="btn-secondary" onclick="loadData(true)">強制同步</button>
+    </div>
+  </header>
+
+  <!-- 4-Identity Switcher (CEO -> 心 -> 智 -> 體) -->
+  <div class="role-bar" id="roleBar"></div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('overview', this)">系統狀態 HUD</button>
+    <button class="tab" onclick="switchTab('armory', this)">武器庫 · 幻化 &amp; 審計</button>
+    <button class="tab" onclick="switchTab('daily', this)">每日快速記錄</button>
+    <button class="tab" onclick="switchTab('gym', this)">Gym 月度分析</button>
+    <button class="tab" onclick="switchTab('inbody', this)">InBody 記錄</button>
+    <button class="tab" onclick="switchTab('weekly', this)">系統週報</button>
+    <button class="tab" onclick="switchTab('config', this)">系統自訂</button>
+  </div>
+
+  <div id="setupScreen" class="card sys-window setup-wrap" style="display:none;">
+    <h2>[ SYSTEM ] 首次連線設定（只存於本機）</h2>
+    <p>呢個 iPhone PWA 唔會儲存任何私人金鑰喺 GitHub。請貼上你嘅 Habit OS API URL 同 API Key，設定會安全保存喺你部機嘅 <code>localStorage</code>，之後每次打開都會自動連線並支援離線記錄。</p>
+    <form onsubmit="saveConnectionSetup(event)">
+      <div class="field" style="margin-bottom:12px;">
+        <label for="setup_url">API Endpoint URL</label>
+        <input id="setup_url" type="url" required placeholder="貼上 Web App 網址" autocomplete="off" />
+      </div>
+      <div class="field" style="margin-bottom:14px;">
+        <label for="setup_key">API Key</label>
+        <input id="setup_key" type="password" required placeholder="貼上個人金鑰" autocomplete="off" />
+      </div>
+      <button id="setupBtn" type="submit" class="btn-primary" style="width:100%;">驗證並啟動 Habit OS</button>
+      <div id="setupStatus" class="status-msg" style="margin-top:10px;"></div>
+    </form>
+  </div>
+  <div id="loadingBox" class="card sys-window loading-overlay">[ SYSTEM ] 正在連接 Google Sheets 計算心智體 4 大身份狀態...</div>
+
+  <main id="appMain" style="display:none;">
+    <!-- Overview + System HUD -->
+    <section id="tab-overview" class="panel active">
+      <div class="card sys-window">
+        <div class="sys-tag">
+          <span id="sysBannerLabel">[ CHIBO OS // OVERALL REALITY ]</span>
+          <span id="streakBadge">STREAK: 0 DAYS</span>
+        </div>
+        <div class="hud-grid">
+          <div class="avatar-stage">
+            <div class="avatar-svg-wrap" id="avatarSvgWrap"></div>
+            <div class="avatar-caption" id="avatarCaption">EVO STAGE 0</div>
+            <div class="equipped-mini" id="equippedMini"></div>
+          </div>
+          <div>
+            <div class="player-name" id="hudPlayerName">ChiBo CEO R. Silver</div>
+            <div><span class="rank-pill" id="hudRankPill">載入中...</span></div>
+            <div class="passive-bar" id="hudPassiveBar"></div>
+            <div class="goal-box" id="hudGoalBox"></div>
+            <div class="level-box">
+              <div class="level-num" id="hudLevel">LV. 1 / 99</div>
+              <div style="font-size:0.8rem;color:var(--muted)" id="hudNextRank">距離轉職...</div>
+            </div>
+            <div class="xp-bar-bg"><div class="xp-bar-fill" id="hudXpBar" style="width:0%"></div></div>
+            <div class="xp-meta">
+              <span id="hudXpText">ROLE XP: 0</span>
+              <span id="hudXpNext">NEXT LV</span>
+            </div>
+            <div class="xp-meta" style="margin-top:3px;">
+              <span id="hudEvoProg">轉職進度：0%</span>
+              <span id="hudEvoEta">預計進化：—</span>
+            </div>
+            <details class="tier-drawer">
+              <summary><span>📍 查看完整轉職階梯與門檻（Rank 0 → Rank 5）</span><span style="font-size:0.7rem;color:var(--muted)">點擊展開</span></summary>
+              <div class="tier-list" id="rankLadderList"></div>
+            </details>
+          </div>
+          <div class="radar-wrap"><canvas id="radarChart"></canvas></div>
+        </div>
+        <div class="delta-strip" id="deltaStrip"></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card sys-window" style="margin-bottom:0;">
+          <div class="sys-tag">
+            <span id="questHeader">[ ROLE DAILY QUEST ]</span>
+            <span id="questDate">—</span>
+          </div>
+          <div id="dailyQuestList"></div>
+          <div id="questBanner"></div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <div class="sys-tag"><span>[ TITLES // 稱號光環 &amp; 被動加成 ]</span><span id="titleCount">0/15</span></div>
+          <div id="titlesContainer"></div>
+        </div>
+      </div>
+
+      <div class="grid" id="kpiGrid"></div>
+
+      <div class="card">
+        <h2>近 14 日習慣趨勢（飲水 / 蛋白質 / 睡眠）</h2>
+        <div class="chart-wrap"><canvas id="habitChart"></canvas></div>
+      </div>
+
+      <div class="card">
+        <h2>近期每日記錄（最新 14 筆）</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>日期</th><th>飲水 (L)</th><th>蛋白質 (g)</th><th>知識輸入 (hr)</th>
+                <th>深度工作 (hr)</th><th>運動 (hr)</th><th>冥想 (m)</th><th>入睡</th>
+                <th>起床</th><th>睡眠 (hr)</th><th>德文 (m)</th><th>備註</th>
+              </tr>
+            </thead>
+            <tbody id="recentTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Armory, Transmog & Auto Audit -->
+    <section id="tab-armory" class="panel">
+      <div class="card sys-window">
+        <div class="sys-tag">
+          <span>[ WARDROBE &amp; ARMORY // 外觀幻化與 5 階武器庫 ]</span>
+          <span id="armorySlots">已裝備：0 / 2</span>
+        </div>
+        <!-- Outfit Transmog Bar -->
+        <div class="transmog-bar">
+          <div>
+            <strong style="font-size:0.88rem;">🎭 角色服裝外觀幻化（Transmog）</strong>
+            <div style="font-size:0.75rem;color:var(--muted);">可自由選用已解鎖嘅低階簡約造型，實際戰力同 XP 加成保持最高階不變</div>
+          </div>
+          <select id="outfitTransmogSelect" class="transmog-select" onchange="setOutfitVisual(this.value)"></select>
+        </div>
+        <div class="weapons-grid" id="weaponsGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="sys-tag">
+          <span>[ AUTO AUDIT // 系統自動審計與難度校正 ]</span>
+          <span id="auditSummary">掃描中...</span>
+        </div>
+        <div id="auditList"></div>
+      </div>
+    </section>
+
+    <!-- Daily Entry -->
+    <section id="tab-daily" class="panel">
+      <div class="card">
+        <h2>更新每日記錄（只寫入輸入格，不改動任何公式）</h2>
+        <div class="quick-panel">
+          <div class="quick-head">
+            <span>⚡ 快捷累加面板（時間自動由分鐘轉小時 · 分類支援複選 · 撳完按儲存）</span>
+            <span id="dailyLoadedHint" style="color:var(--muted)"></span>
+          </div>
+          <div class="quick-row">
+            <span class="quick-lbl">💧 飲水</span>
+            <button type="button" class="quick-chip" onclick="addNum('d_water', 0.25, 2)">+0.25L</button>
+            <button type="button" class="quick-chip" onclick="addNum('d_water', 0.5, 2)">+0.5L</button>
+            <button type="button" class="quick-chip" onclick="addNum('d_water', 0.75, 2)">+0.75L</button>
+            <button type="button" class="quick-chip" onclick="addNum('d_water', 1.0, 2)">+1.0L</button>
+            <button type="button" class="quick-chip minus" onclick="addNum('d_water', -0.25, 2)">-0.25L</button>
+            <button type="button" class="quick-chip preset" onclick="setVal('d_water', 3.5)">3.5L 達標</button>
+          </div>
+          <div class="quick-row">
+            <span class="quick-lbl">🥩 餐次</span>
+            <button type="button" class="quick-chip meal-chip on" onclick="selectProteinMeal('d_breakfast', this)">早餐</button>
+            <button type="button" class="quick-chip meal-chip" onclick="selectProteinMeal('d_lunch', this)">午餐</button>
+            <button type="button" class="quick-chip meal-chip" onclick="selectProteinMeal('d_dinner', this)">晚餐</button>
+            <button type="button" class="quick-chip meal-chip" onclick="selectProteinMeal('d_shake', this)">蛋白粉</button>
+            <span style="color:var(--muted);font-size:0.72rem;margin:0 2px;">→</span>
+            <button type="button" class="quick-chip" onclick="addProtein(5)">+5g</button>
+            <button type="button" class="quick-chip" onclick="addProtein(10)">+10g</button>
+            <button type="button" class="quick-chip" onclick="addProtein(15)">+15g</button>
+            <button type="button" class="quick-chip" onclick="addProtein(20)">+20g</button>
+            <button type="button" class="quick-chip" onclick="addProtein(25)">+25g</button>
+            <button type="button" class="quick-chip" onclick="addProtein(30)">+30g</button>
+            <button type="button" class="quick-chip" onclick="addProtein(40)">+40g</button>
+            <button type="button" class="quick-chip minus" onclick="addProtein(-5)">-5g</button>
+          </div>
+          <div class="quick-row">
+            <span class="quick-lbl">📚 知識輸入</span>
+            <button type="button" class="quick-chip" onclick="addMinToHr('d_read', 10)">+10m</button>
+            <button type="button" class="quick-chip" onclick="addMinToHr('d_read', 15)">+15m</button>
+            <button type="button" class="quick-chip" onclick="addMinToHr('d_read', 20)">+20m</button>
+            <button type="button" class="quick-chip" onclick="addMinToHr('d_read', 30)">+30m</button>
+            <button type="button" class="quick-chip" onclick="addMinToHr('d_read', 60)">+1hr</button>
+            <button type="button" class="quick-chip minus" onclick="addMinToHr('d_read', -10)">-10m</button>
+          </div>
+          <div class="quick-row">
+            <span class="quick-lbl">💻 深度工作</span>
+            <button type="button" class="quick-chip" onclick="addMinToHr('d_deep_work', 15)">+15m</button>
+            <button type="button" class="quick-chip" onclick="addMinToHr('d_deep_work', 30)">+30m</button>
+            <button type="button" class="quick-chip" onclick="addMinToHr('d_deep_work', 45)">+45m</button>
+            <button type="button" class="quick-chip preset" onclick="addMinToHr('d_deep_work', 60)">+1hr</button>
+            <button type="button" class="quick-chip" onclick="addMinToHr('d_deep_work', 90)">+1.5hr</button>
+            <button type="button" class="quick-chip minus" onclick="addMinToHr('d_deep_work', -15)">-15m</button>
+          </div>
+          <div class="quick-row">
+            <span class="quick-lbl">🏃 運動</span>
+            <button type="button" class="quick-chip" onclick="addMinToHr('d_sport', 15)">+15m</button>
+            <button type="button" class="quick-chip" onclick="addMinToHr('d_sport', 30)">+30m</button>
+            <button type="button" class="quick-chip" onclick="addMinToHr('d_sport', 45)">+45m</button>
+            <button type="button" class="quick-chip" onclick="addMinToHr('d_sport', 60)">+1hr</button>
+            <button type="button" class="quick-chip" onclick="addMinToHr('d_sport', 90)">+1.5hr</button>
+            <button type="button" class="quick-chip minus" onclick="addMinToHr('d_sport', -15)">-15m</button>
+          </div>
+          <div class="quick-row">
+            <span class="quick-lbl">🧘 冥想</span>
+            <button type="button" class="quick-chip" onclick="addNum('d_meditation', 5, 0)">+5m</button>
+            <button type="button" class="quick-chip preset" onclick="addNum('d_meditation', 10, 0)">+10m</button>
+            <button type="button" class="quick-chip" onclick="addNum('d_meditation', 15, 0)">+15m</button>
+            <button type="button" class="quick-chip" onclick="addNum('d_meditation', 20, 0)">+20m</button>
+            <button type="button" class="quick-chip minus" onclick="addNum('d_meditation', -5, 0)">-5m</button>
+          </div>
+          <div class="quick-row">
+            <span class="quick-lbl">🇩🇪 德文</span>
+            <button type="button" class="quick-chip" onclick="addNum('d_german', 5, 0)">+5m</button>
+            <button type="button" class="quick-chip preset" onclick="addNum('d_german', 10, 0)">+10m</button>
+            <button type="button" class="quick-chip" onclick="addNum('d_german', 15, 0)">+15m</button>
+            <button type="button" class="quick-chip" onclick="addNum('d_german', 30, 0)">+30m</button>
+            <button type="button" class="quick-chip minus" onclick="addNum('d_german', -5, 0)">-5m</button>
+          </div>
+          <div class="quick-row">
+            <span class="quick-lbl">🌙 作息</span>
+            <button type="button" class="quick-chip preset" onclick="setVal('d_bed', '23:00')">23:00 睡</button>
+            <button type="button" class="quick-chip preset" onclick="setVal('d_bed', '23:30')">23:30 睡</button>
+            <button type="button" class="quick-chip preset" onclick="setVal('d_bed', '00:00')">00:00 睡</button>
+            <button type="button" class="quick-chip" onclick="setVal('d_wake', '07:00')">07:00 起</button>
+            <button type="button" class="quick-chip preset" onclick="setVal('d_wake', '07:30')">07:30 起</button>
+            <button type="button" class="quick-chip" onclick="setVal('d_wake', '08:00')">08:00 起</button>
+          </div>
+          <div class="quick-row">
+            <span class="quick-lbl">🏷️ 分類(複選)</span>
+            <button type="button" class="quick-chip cat-chip" data-cat="AI" onclick="toggleCategory('AI')">🧠 AI</button>
+            <button type="button" class="quick-chip cat-chip" data-cat="Engineering" onclick="toggleCategory('Engineering')">🧠 Engineering</button>
+            <button type="button" class="quick-chip cat-chip" data-cat="Investment" onclick="toggleCategory('Investment')">🧠 Investment</button>
+            <button type="button" class="quick-chip cat-chip" data-cat="German" onclick="toggleCategory('German')">🧠 German</button>
+            <button type="button" class="quick-chip cat-chip" data-cat="Reading" onclick="toggleCategory('Reading')">🧠 Reading</button>
+            <button type="button" class="quick-chip cat-chip" data-cat="Self-Reflection" onclick="toggleCategory('Self-Reflection')">🕊️ Self-Reflection</button>
+            <button type="button" class="quick-chip cat-chip" data-cat="Philosophy" onclick="toggleCategory('Philosophy')">🕊️ Philosophy</button>
+            <button type="button" class="quick-chip cat-chip" data-cat="Social" onclick="toggleCategory('Social')">🕊️ Social</button>
+            <button type="button" class="quick-chip cat-chip" data-cat="Health" onclick="toggleCategory('Health')">⚔️ Health</button>
+            <button type="button" class="quick-chip cat-chip" data-cat="Sport" onclick="toggleCategory('Sport')">⚔️ Sport</button>
+          </div>
+          <div class="quick-row">
+            <span class="quick-lbl">🛡️ 保連勝</span>
+            <button type="button" class="quick-chip freeze-chip" data-tag="SICK" onclick="toggleFreezeTag('SICK')">🤒 病假</button>
+            <button type="button" class="quick-chip freeze-chip" data-tag="INJURY" onclick="toggleFreezeTag('INJURY')">🩹 受傷</button>
+            <button type="button" class="quick-chip freeze-chip" data-tag="MENTAL" onclick="toggleFreezeTag('MENTAL')">🔋 精神透支</button>
+            <button type="button" class="quick-chip freeze-chip" data-tag="EMERGENCY" onclick="toggleFreezeTag('EMERGENCY')">🚨 緊急事故</button>
+            <button type="button" class="quick-chip freeze-chip" data-tag="TRAVEL" onclick="toggleFreezeTag('TRAVEL')">✈️ 出差/旅行</button>
+          </div>
+        </div>
+        <div id="liveTargetBar" class="live-bar"></div>
+        <form id="dailyForm" onsubmit="submitDaily(event)" oninput="updateLiveDailyPreview()" onchange="updateLiveDailyPreview()">
+          <div class="form-grid">
+            <div class="field"><label>日期 *</label><input type="date" id="d_date" required onchange="loadDayIntoForm(this.value)" /></div>
+            <div class="field"><label>飲水 (L)</label><input type="number" step="0.01" id="d_water" placeholder="目標 3.5" /></div>
+            <div class="field"><label>早餐蛋白質 (g)</label><input type="number" step="1" id="d_breakfast" placeholder="約 30" /></div>
+            <div class="field"><label>午餐蛋白質 (g)</label><input type="number" step="1" id="d_lunch" placeholder="約 40" /></div>
+            <div class="field"><label>晚餐蛋白質 (g)</label><input type="number" step="1" id="d_dinner" placeholder="約 40" /></div>
+            <div class="field"><label>蛋白粉 / 補充 (g)</label><input type="number" step="1" id="d_shake" placeholder="約 25" /></div>
+            <div class="field"><label>知識輸入 (hr)</label><input type="number" step="0.01" id="d_read" placeholder="10m = 0.17hr" /></div>
+            <div class="field"><label>深度工作 Deep Work (hr)</label><input type="number" step="0.01" id="d_deep_work" placeholder="目標 1.0" /></div>
+            <div class="field"><label>冥想 Active Reload (min)</label><input type="number" step="1" id="d_meditation" placeholder="目標 10" /></div>
+            <div class="field"><label>運動 Sport (hr)</label><input type="number" step="0.01" id="d_sport" placeholder="目標 1.0" /></div>
+            <div class="field"><label id="lbl_bed">入睡時間（目標 00:00）</label><input type="time" id="d_bed" /></div>
+            <div class="field"><label id="lbl_wake">起床時間（目標 07:30）</label><input type="time" id="d_wake" /></div>
+            <div class="field"><label>語言修煉（主線：德文 min）</label><input type="number" step="1" id="d_german" placeholder="目標 10" /></div>
+            <div class="field"><label>反思分類（分號分隔多選）</label><input type="text" id="d_category" placeholder="例：AI; Social" /></div>
+            <div class="field full"><label>備註（含 [SICK]/[INJURY]/[MENTAL]/[EMERGENCY]/[TRAVEL] 自動保連勝）</label><input type="text" id="d_remarks" /></div>
+            <div class="field full"><label>每日洞察 / 心得</label><textarea id="d_insight" rows="2"></textarea></div>
+          </div>
+          <div class="form-footer">
+            <button type="submit" class="btn-primary" id="dailyBtn">儲存到 Habit Tracker</button>
+            <span id="dailyStatus" class="status-msg"></span>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Gym Analytics -->
+    <section id="tab-gym" class="panel">
+      <div class="grid" id="gymKpiGrid"></div>
+      <div class="card">
+        <h2>月度總訓練量 (Volume, kg) 與組數 (Sets)</h2>
+        <div class="chart-wrap"><canvas id="gymChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>肌群月度組數分佈</h2>
+        <div class="legend-row">
+          <span class="legend-item"><span class="legend-dot" style="background:rgba(52,211,153,0.45)"></span>≥ 30 組：高訓練量 / 重點增肌</span>
+          <span class="legend-item"><span class="legend-dot" style="background:rgba(0,212,255,0.38)"></span>15–29 組：中等常規訓練</span>
+          <span class="legend-item"><span class="legend-dot" style="background:rgba(148,163,184,0.28)"></span>1–14 組：低量輔助</span>
+          <span class="legend-item"><span class="legend-dot" style="border:1px solid #475569"></span>0 組：未訓練</span>
+        </div>
+        <div class="table-wrap"><table id="muscleTable"></table></div>
+      </div>
+    </section>
+
+    <!-- InBody -->
+    <section id="tab-inbody" class="panel">
+      <div class="card">
+        <h2>新增每月 InBody 記錄（寫入 05 InBody Log）</h2>
+        <form id="inbodyForm" onsubmit="submitInBody(event)">
+          <div class="form-grid">
+            <div class="field"><label>日期 *</label><input type="date" id="ib_date" required /></div>
+            <div class="field"><label>體重 (kg) *</label><input type="number" step="0.1" id="ib_weight" required /></div>
+            <div class="field"><label>骨骼肌 SMM (kg) *</label><input type="number" step="0.1" id="ib_smm" required /></div>
+            <div class="field"><label>體脂肪 BFM (kg)</label><input type="number" step="0.1" id="ib_bfm" /></div>
+            <div class="field"><label>體脂率 PBF (%)</label><input type="number" step="0.1" id="ib_pbf" placeholder="例如 15.2" /></div>
+            <div class="field"><label>內臟脂肪 VF</label><input type="number" step="1" id="ib_vf" /></div>
+            <div class="field full"><label>備註</label><input type="text" id="ib_note" /></div>
+          </div>
+          <div class="form-footer">
+            <button type="submit" class="btn-primary" id="ibBtn">新增 InBody 記錄</button>
+            <span id="ibStatus" class="status-msg"></span>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>歷史 InBody 記錄</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>日期</th><th>體重 (kg)</th><th>SMM (kg)</th><th>BFM (kg)</th><th>PBF (%)</th><th>VF</th><th>備註</th></tr>
+            </thead>
+            <tbody id="inbodyTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Weekly Reports -->
+    <section id="tab-weekly" class="panel">
+      <div class="card">
+        <div class="sys-tag"><span>[ SYSTEM WEEKLY REPORTS // 系統週報 ]</span><span>最新一期預設展開 · 點擊切換歷史</span></div>
+        <div id="weeklyList"></div>
+      </div>
+    </section>
+
+    <!-- System Customizer -->
+    <section id="tab-config" class="panel">
+      <div class="card sys-window">
+        <div class="sys-tag"><span>[ SYSTEM CONFIG // 自訂當前身份設定 ]</span><span>Lv.1–99 滿級轉職循環</span></div>
+        <form id="configForm" onsubmit="saveConfigForm(event)">
+          <div class="form-grid">
+            <div class="field">
+              <label>正在編輯嘅身份</label>
+              <select id="cfg_preset" onchange="switchRole(this.value)"></select>
+            </div>
+            <div class="field"><label>身份顯示名稱</label><input type="text" id="cfg_name" /></div>
+            <div class="field">
+              <label>主色調</label>
+              <div class="swatch-row" id="swatchRow"></div>
+              <input type="hidden" id="cfg_accent" />
+            </div>
+            <div class="field"><label>飲水 XP（體）</label><input type="number" id="xp_water" /></div>
+            <div class="field"><label>蛋白質 XP（體）</label><input type="number" id="xp_protein" /></div>
+            <div class="field"><label>運動 Sport XP（體）</label><input type="number" id="xp_sport" /></div>
+            <div class="field"><label>睡眠 / 早睡 XP</label><input type="number" id="xp_sleep" /></div>
+            <div class="field"><label>深度工作 XP（智）</label><input type="number" id="xp_deep_work" /></div>
+            <div class="field"><label>知識輸入 XP（心/智）</label><input type="number" id="xp_read" /></div>
+            <div class="field"><label>語言修煉 XP（智）</label><input type="number" id="xp_german" /></div>
+            <div class="field"><label>冥想 XP（心）</label><input type="number" id="xp_meditation" /></div>
+            <div class="field"><label>每日洞察 XP（按分類歸屬）</label><input type="number" id="xp_insight" /></div>
+            <div class="field full">
+              <label>當前身份轉職階級線（每行一階，每階 Lv.1→99 觸發轉職；格式：每級所需XP: 階級名稱）</label>
+              <textarea id="cfg_ranks" rows="7"></textarea>
+            </div>
+          </div>
+          <div class="form-footer">
+            <button type="submit" class="btn-primary" id="cfgBtn">儲存並雲端同步設定</button>
+            <button type="button" class="btn-secondary" onclick="resetCurrentRole()">還原此身份預設</button>
+            <span id="cfgStatus" class="status-msg"></span>
+          </div>
+        </form>
+      </div>
+
+      <div class="card sys-window" style="margin-top:16px;">
+        <h3 style="margin-top:0;">PWA 連線與離線同步管理</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px;font-size:13px;color:var(--muted);">
+          <span>網絡狀態：<strong id="pwaNetState">—</strong></span>
+          <span>待同步佇列：<strong id="pwaQueueCnt">0</strong> 筆</span>
+        </div>
+        <div class="form-grid" style="margin-bottom:12px;">
+          <div class="field">
+            <label for="pwa_cfg_url">API Endpoint URL</label>
+            <input id="pwa_cfg_url" type="url" placeholder="貼上 Web App 網址" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="pwa_cfg_key">API Key</label>
+            <input id="pwa_cfg_key" type="password" placeholder="貼上個人金鑰" autocomplete="off" />
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" class="btn-primary" onclick="updateConnectionFromSettings()">更新連線設定</button>
+          <button type="button" class="btn-secondary" onclick="flushSyncQueue(true)">立即上傳待同步佇列</button>
+          <button type="button" class="btn-secondary" onclick="clearLocalPwaCache()">清除本機快取</button>
+        </div>
+        <div id="pwaConnStatus" class="status-msg" style="margin-top:10px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="mobile-nav" id="mobileNav" aria-label="主導覽">
+    <button type="button" class="active" data-tab="overview" onclick="switchTabById('overview')"><span class="m-ico">⚡</span><span>總覽</span></button>
+    <button type="button" data-tab="daily" onclick="switchTabById('daily')"><span class="m-ico">📝</span><span>每日</span></button>
+    <button type="button" data-tab="gym" onclick="switchTabById('gym')"><span class="m-ico">🏋️</span><span>Gym</span></button>
+    <button type="button" data-tab="inbody" onclick="switchTabById('inbody')"><span class="m-ico">📊</span><span>InBody</span></button>
+    <button type="button" data-tab="config" onclick="switchTabById('config')"><span class="m-ico">⚙️</span><span>設定</span></button>
+  </nav>
+
+  <script src="./pwa-sync.js"></script>
+  <script>
+    const MAX_LV = 99;
+    const ROLES = {
+      ceo: {
+        short: '👑 全人 · Holistic',
+        desc: '全人 · 統合心智體三線（XP = 心 + 智 + 體）',
+        playerName: 'R. Silver · Entrepreneur',
+        banner: '[ CHIBO OS // 全人 · HOLISTIC ]',
+        questTitle: '[ 全人 MASTER DIRECTIVE // 三柱主動連勝任務 ]',
+        goalTitle: '終極藍圖（全人 · Holistic Reality）',
+        goalText: '統合心、智、體三線：深度著書影響者 + HKGov Engineer & ChiBo Limited + 75kg <15% BF',
+        accent: '#00d4ff',
+        quests: ['pillar_spirit', 'pillar_intel', 'pillar_body', 'sleep'],
+        xp: { water: 20, protein: 35, sport: 35, sleep: 25, deep_work: 40, read: 25, german: 25, meditation: 30, insight: 25 },
+        ranks: [
+          { xpPerLv: 90, name: 'Rank 0 · 休眠者' },
+          { xpPerLv: 160, name: 'Rank 1 · 覺醒執行官' },
+          { xpPerLv: 260, name: 'Rank 2 · 系統掌舵者' },
+          { xpPerLv: 400, name: 'Rank 3 · 破局總裁' },
+          { xpPerLv: 600, name: 'Rank 4 · 戰略掌控者' },
+          { xpPerLv: 850, name: 'Rank 5 · ChiBo CEO R. Silver' }
+        ]
+      },
+      spiritual: {
+        short: '🕊️ 心 · Spiritual',
+        desc: 'Meditation × Self-Reflection × Stoic Discipline',
+        playerName: 'R. Silver · Teacher',
+        banner: '[ SPIRITUAL OS // 心 · STOIC & ACTIVE RELOAD ]',
+        questTitle: '[ DAILY CONTEMPLATION // 心性與主動重啟 ]',
+        goalTitle: '終極目標（心 · Spiritual Endgame）',
+        goalText: '成為有深度、受人喜愛嘅教育影響者 ＋ 出版屬於自己嘅書',
+        accent: '#a855f7',
+        quests: ['meditation', 'early_bed', 'insight_spirit', 'read'],
+        xp: { water: 0, protein: 0, sport: 0, sleep: 25, deep_work: 0, read: 20, german: 0, meditation: 30, insight: 25 },
+        ranks: [
+          { xpPerLv: 35, name: 'Rank 0 · 觀察者' },
+          { xpPerLv: 65, name: 'Rank 1 · 靜心行者' },
+          { xpPerLv: 110, name: 'Rank 2 · 斯多葛靜修者' },
+          { xpPerLv: 175, name: 'Rank 3 · 深度思辨者' },
+          { xpPerLv: 265, name: 'Rank 4 · 教育啟蒙者' },
+          { xpPerLv: 380, name: 'Rank 5 · 著書智者' }
+        ]
+      },
+      intellect: {
+        short: '🧠 智 · Intellect',
+        desc: 'Deep Work × Knowledge Input × Language',
+        playerName: 'R. Silver · Engineer',
+        banner: '[ INTELLECT OS // 智 · AI · INVEST · CIVIL ENG ]',
+        questTitle: '[ INTELLECT DIRECTIVE // 深度產出與知識輸入 ]',
+        goalTitle: '終極目標（智 · Intellect Endgame）',
+        goalText: '晉升 HKGov Engineer ＋ 創立個人版 Berkshire「ChiBo Limited」',
+        accent: '#34d399',
+        quests: ['deep_work', 'read', 'german', 'insight_intel'],
+        xp: { water: 0, protein: 0, sport: 0, sleep: 20, deep_work: 40, read: 25, german: 25, meditation: 0, insight: 25 },
+        ranks: [
+          { xpPerLv: 40, name: 'Rank 0 · 見習工程師' },
+          { xpPerLv: 75, name: 'Rank 1 · 智算構築者' },
+          { xpPerLv: 120, name: 'Rank 2 · 特許工程師' },
+          { xpPerLv: 190, name: 'Rank 3 · 政府工程師' },
+          { xpPerLv: 290, name: 'Rank 4 · 資本配置者' },
+          { xpPerLv: 420, name: 'Rank 5 · ChiBo Limited 創辦人' }
+        ]
+      },
+      body: {
+        short: '⚔️ 體 · Body',
+        desc: 'Sport (Gym ⊂ Sport) × Nutrition × Recovery',
+        playerName: 'R. Silver · Hunter',
+        banner: '[ HUNTER SYSTEM // 體 · BODY & STRENGTH ]',
+        questTitle: '[ DAILY QUEST: SPORT, NUTRITION & RECOVERY ]',
+        goalTitle: '終極目標（體 · Body Endgame）',
+        goalText: '體重 75 kg ＋ 體脂率 < 15%（精壯力量體格）',
+        accent: '#fbbf24',
+        quests: ['sport', 'protein', 'water', 'sleep'],
+        xp: { water: 20, protein: 35, sport: 35, sleep: 25, deep_work: 0, read: 0, german: 0, meditation: 0, insight: 20 },
+        ranks: [
+          { xpPerLv: 55, name: 'Rank 0 · 體能覺醒者' },
+          { xpPerLv: 100, name: 'Rank 1 · 鋼鐵學徒' },
+          { xpPerLv: 165, name: 'Rank 2 · 肌肥大戰士' },
+          { xpPerLv: 260, name: 'Rank 3 · 破壁獵人' },
+          { xpPerLv: 390, name: 'Rank 4 · 重力支配者' },
+          { xpPerLv: 560, name: 'Rank 5 · 75kg <15% 體格君主' }
+        ]
+      }
+    };
+
+    const WEAPON_TIERS = [
+      { tier: 1, stars: '★☆☆☆☆', buff: 0.05, label: 'Tier I 凡鐵' },
+      { tier: 2, stars: '★★☆☆☆', buff: 0.08, label: 'Tier II 精鋼' },
+      { tier: 3, stars: '★★★☆☆', buff: 0.12, label: 'Tier III 秘銀' },
+      { tier: 4, stars: '★★★★☆', buff: 0.16, label: 'Tier IV 史詩' },
+      { tier: 5, stars: '★★★★★', buff: 0.20, label: 'Tier V 傳說' }
+    ];
+
+    const WEAPONS = [
+      { id: 'barbell', icon: '⚔️', name: 'Titan Barbell · 重力巨劍', quest: 'sport', questLabel: '運動 Sport（由 Gym CSV 鍛造）', thresholds: [20, 60, 120, 220, 360], unit: '次 Gym' },
+      { id: 'hourglass', icon: '⏳', name: 'Midnight Aegis · 午夜沙漏', quest: 'sleep', questLabel: '規律睡眠（00:00 前 / 7–9hr）', thresholds: [10, 30, 60, 120, 200], unit: '日達標' },
+      { id: 'forge', icon: '🔥', name: 'Bio-Core · 鍛造熔爐', quest: 'protein', questLabel: '蛋白質達標', thresholds: [10, 30, 70, 140, 240], unit: '日達標' },
+      { id: 'conduit', icon: '💧', name: 'Hydro Conduit · 蔚藍法杖', quest: 'water', questLabel: '飲水達標', thresholds: [15, 45, 90, 160, 260], unit: '日達標' },
+      { id: 'codex', icon: '📖', name: 'Truth Codex · 真理法典', quest: 'deep_work', questLabel: '深度工作 / 知識輸入 / 冥想', thresholds: [10, 30, 70, 140, 240], unit: '日修煉' }
+    ];
+
+    const SWATCHES = ['#00d4ff', '#34d399', '#a855f7', '#fbbf24', '#fb7185'];
+
+    let STATE = null;
+    let CONFIG = null;
+    let habitChartInst = null;
+    let gymChartInst = null;
+    let radarChartInst = null;
+
+    // Ambient holographic particles
+    (function initParticles() {
+      const c = document.getElementById('fxCanvas');
+      const ctx = c.getContext('2d');
+      let w, h;
+      const pts = Array.from({ length: 36 }, () => ({
+        x: Math.random(), y: Math.random(),
+        vx: (Math.random() - 0.5) * 0.0003,
+        vy: -0.00022 - Math.random() * 0.00045,
+        r: 1 + Math.random() * 1.7
+      }));
+      function resize() { w = c.width = window.innerWidth; h = c.height = window.innerHeight; }
+      window.addEventListener('resize', resize);
+      resize();
+      function loop() {
+        ctx.clearRect(0, 0, w, h);
+        const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#00d4ff';
+        ctx.fillStyle = accent;
+        for (const p of pts) {
+          p.x += p.vx; p.y += p.vy;
+          if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); }
+          if (p.x < 0) p.x = 1;
+          if (p.x > 1) p.x = 0;
+          ctx.globalAlpha = 0.22 + 0.45 * (1 - p.y);
+          ctx.beginPath(); ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2); ctx.fill();
+        }
+        requestAnimationFrame(loop);
+      }
+      loop();
+    })();
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.innerHTML = msg;
+      el.style.display = 'block';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = 'none'; }, 3200);
+    }
+
+    function uniformRankName(name, idx) {
+      const cleaned = String(name || '')
+        .replace(/^(?:Tier\s*\d+|Stage\s*\d+|[ESDCBA]-Rank|Rank\s*\d+)\s*[·:\-]\s*/i, '')
+        .trim();
+      return `Rank ${idx} · ${cleaned || '進階'}`;
+    }
+
+    function getRoleConfig(roleKey) {
+      const base = ROLES[roleKey] || ROLES.ceo;
+      const ov = (CONFIG && CONFIG.roleOverrides && CONFIG.roleOverrides[roleKey]) || {};
+      const rawRanks = (Array.isArray(ov.ranks) && ov.ranks.length && ov.ranks[0].xpPerLv) ? ov.ranks : base.ranks;
+      const ranks = rawRanks.map((r, i) => ({ xpPerLv: r.xpPerLv, name: uniformRankName(r.name, i) }));
+      return {
+        key: roleKey, short: base.short, desc: base.desc,
+        playerName: ov.playerName || base.playerName,
+        banner: base.banner, questTitle: base.questTitle,
+        goalTitle: base.goalTitle, goalText: base.goalText,
+        accent: ov.accent || base.accent, quests: base.quests,
+        xp: Object.assign({}, base.xp, ov.xp || {}),
+        ranks: ranks
+      };
+    }
+
+    function normalizeConfig(raw) {
+      if (!raw || !raw.activeRole || !(raw.activeRole in ROLES)) {
+        return { activeRole: 'ceo', equippedWeapons: [], roleOverrides: {}, outfitVisualStage: {}, weaponVisualTier: {} };
+      }
+      return {
+        activeRole: raw.activeRole,
+        equippedWeapons: Array.isArray(raw.equippedWeapons) ? raw.equippedWeapons.slice(0, 2) : [],
+        roleOverrides: raw.roleOverrides || {},
+        outfitVisualStage: raw.outfitVisualStage || {},
+        weaponVisualTier: raw.weaponVisualTier || {}
+      };
+    }
+
+    function hexToRgba(hex, alpha) {
+      const c = hex.replace('#', '');
+      const n = parseInt(c, 16);
+      return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+    }
+
+    function applyTheme(accent) {
+      const a = accent || '#00d4ff';
+      document.documentElement.style.setProperty('--accent', a);
+      document.documentElement.style.setProperty('--accent-glow', hexToRgba(a, 0.35));
+      document.documentElement.style.setProperty('--border', hexToRgba(a, 0.28));
+      document.documentElement.style.setProperty('--bg-grid', hexToRgba(a, 0.045));
+    }
+
+    function initStaticUI() {
+      document.getElementById('cfg_preset').innerHTML = Object.entries(ROLES)
+        .map(([k, v]) => `<option value="${k}">${v.short}</option>`).join('');
+      document.getElementById('swatchRow').innerHTML = SWATCHES.map(c =>
+        `<div class="swatch" data-color="${c}" style="background:${c}" onclick="pickAccent('${c}')"></div>`
+      ).join('');
+    }
+
+    function pickAccent(color) {
+      document.getElementById('cfg_accent').value = color;
+      document.querySelectorAll('.swatch').forEach(el => el.classList.toggle('active', el.dataset.color === color));
+      applyTheme(color);
+    }
+
+    function populateConfigForm() {
+      const rc = getRoleConfig(CONFIG.activeRole);
+      document.getElementById('cfg_preset').value = rc.key;
+      document.getElementById('cfg_name').value = rc.playerName;
+      pickAccent(rc.accent);
+      document.getElementById('xp_water').value = rc.xp.water ?? 0;
+      document.getElementById('xp_protein').value = rc.xp.protein ?? 0;
+      document.getElementById('xp_sport').value = rc.xp.sport ?? 0;
+      document.getElementById('xp_sleep').value = rc.xp.sleep ?? 0;
+      document.getElementById('xp_deep_work').value = rc.xp.deep_work ?? 0;
+      document.getElementById('xp_read').value = rc.xp.read ?? 0;
+      document.getElementById('xp_german').value = rc.xp.german ?? 0;
+      document.getElementById('xp_meditation').value = rc.xp.meditation ?? 0;
+      document.getElementById('xp_insight').value = rc.xp.insight ?? 0;
+      document.getElementById('cfg_ranks').value = rc.ranks.map(r => `${r.xpPerLv}: ${r.name}`).join('\n');
+    }
+
+    function switchRole(roleKey) {
+      if (!(roleKey in ROLES)) return;
+      CONFIG.activeRole = roleKey;
+      const rc = getRoleConfig(roleKey);
+      applyTheme(rc.accent);
+      populateConfigForm();
+      if (STATE) renderHUDAndArmory(STATE);
+      showToast(`<strong>[ IDENTITY ]</strong> 切換至 ${esc(rc.short)}`);
+      syncConfigBackground(CONFIG);
+    }
+
+    function setOutfitVisual(val) {
+      CONFIG.outfitVisualStage = CONFIG.outfitVisualStage || {};
+      CONFIG.outfitVisualStage[CONFIG.activeRole] = val === 'auto' ? 'auto' : Number(val);
+      if (STATE) renderHUDAndArmory(STATE);
+      showToast('<strong>[ TRANSMOG ]</strong> 已切換角色外觀（戰力數值保持最高階）');
+      syncConfigBackground(CONFIG);
+    }
+
+    function setWeaponVisual(wId, val) {
+      CONFIG.weaponVisualTier = CONFIG.weaponVisualTier || {};
+      CONFIG.weaponVisualTier[wId] = val === 'auto' ? 'auto' : Number(val);
+      if (STATE) renderHUDAndArmory(STATE);
+      showToast('<strong>[ TRANSMOG ]</strong> 已切換武器外觀（XP 加成保持最高階）');
+      syncConfigBackground(CONFIG);
+    }
+
+    function resetCurrentRole() {
+      if (CONFIG.roleOverrides) delete CONFIG.roleOverrides[CONFIG.activeRole];
+      if (CONFIG.outfitVisualStage) delete CONFIG.outfitVisualStage[CONFIG.activeRole];
+      populateConfigForm();
+      if (STATE) renderHUDAndArmory(STATE);
+      syncConfigBackground(CONFIG);
+      showToast('<strong>[ SYSTEM ]</strong> 已還原此身份預設');
+    }
+
+    function saveConfigForm(e) {
+      e.preventDefault();
+      const btn = document.getElementById('cfgBtn');
+      const st = document.getElementById('cfgStatus');
+      const roleKey = CONFIG.activeRole;
+      const lines = document.getElementById('cfg_ranks').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const ranks = [];
+      for (const line of lines) {
+        const idx = line.indexOf(':');
+        if (idx === -1) continue;
+        const xpPerLv = Number(line.slice(0, idx).trim());
+        const name = line.slice(idx + 1).trim();
+        if (!isNaN(xpPerLv) && xpPerLv > 0 && name) ranks.push({ xpPerLv, name });
+      }
+      CONFIG.roleOverrides = CONFIG.roleOverrides || {};
+      CONFIG.roleOverrides[roleKey] = {
+        playerName: document.getElementById('cfg_name').value.trim(),
+        accent: document.getElementById('cfg_accent').value,
+        xp: {
+          water: Number(document.getElementById('xp_water').value) || 0,
+          protein: Number(document.getElementById('xp_protein').value) || 0,
+          sport: Number(document.getElementById('xp_sport').value) || 0,
+          sleep: Number(document.getElementById('xp_sleep').value) || 0,
+          deep_work: Number(document.getElementById('xp_deep_work').value) || 0,
+          read: Number(document.getElementById('xp_read').value) || 0,
+          german: Number(document.getElementById('xp_german').value) || 0,
+          meditation: Number(document.getElementById('xp_meditation').value) || 0,
+          insight: Number(document.getElementById('xp_insight').value) || 0
+        },
+        ranks: ranks.length ? ranks : ROLES[roleKey].ranks
+      };
+      const rc = getRoleConfig(roleKey);
+      applyTheme(rc.accent);
+      if (STATE) renderHUDAndArmory(STATE);
+      btn.disabled = true; st.textContent = '儲存中...'; st.className = 'status-msg';
+      (async () => {
+        try {
+          if (!navigator.onLine) throw new Error('offline');
+          await apiPost('saveConfig', { config: CONFIG });
+          if (STATE) { STATE.system_config = CONFIG; saveCachedDashboard(STATE); }
+          btn.disabled = false; st.textContent = '已同步儲存到你嘅 Google 帳號！'; st.className = 'status-msg ok';
+          showToast('<strong>[ SYSTEM ]</strong> 身份設定已雲端同步');
+        } catch (err) {
+          enqueueOp({ type: 'config', config: CONFIG });
+          if (STATE) { STATE.system_config = CONFIG; saveCachedDashboard(STATE); }
+          btn.disabled = false; st.textContent = '已離線暫存，有網會自動同步！'; st.className = 'status-msg ok';
+          showToast('<strong>[ OFFLINE ]</strong> 身份設定已加入待同步佇列');
+        }
+      })();
+    }
+
+    function toggleWeapon(wId) {
+      const cur = CONFIG.equippedWeapons || [];
+      if (cur.includes(wId)) {
+        CONFIG.equippedWeapons = cur.filter(x => x !== wId);
+        showToast('<strong>[ ARMORY ]</strong> 已卸下裝備');
+      } else {
+        if (cur.length >= 2) {
+          showToast('<strong>[ ARMORY ]</strong> 最多同時裝備 2 件武器，請先卸下一件');
+          return;
+        }
+        CONFIG.equippedWeapons = [...cur, wId];
+        const wObj = WEAPONS.find(x => x.id === wId);
+        showToast(`<strong>[ ARMORY ]</strong> 已裝備 ${wObj.icon} ${esc(wObj.name)}`);
+      }
+      renderHUDAndArmory(STATE);
+      syncConfigBackground(CONFIG);
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.mobile-nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+      const panel = document.getElementById('tab-' + id);
+      if (panel) panel.classList.add('active');
+      if (btn) btn.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchTabById(id) {
+      const topBtn = Array.from(document.querySelectorAll('.tab')).find(t => (t.getAttribute('onclick') || '').includes("'" + id + "'"));
+      switchTab(id, topBtn || null);
+    }
+
+    function todayISO() {
+      const d = new Date();
+      return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    }
+
+    function avg(arr) {
+      const nums = arr.filter(v => v !== null && v !== undefined && !isNaN(v));
+      if (!nums.length) return null;
+      return Math.round((nums.reduce((a, b) => a + b, 0) / nums.length) * 100) / 100;
+    }
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function isBeforeMidnight(bedStr) {
+      if (!bedStr) return false;
+      const parts = bedStr.split(':').map(Number);
+      if (parts.length < 2 || isNaN(parts[0])) return false;
+      return (parts[0] >= 20 && parts[0] <= 23) || (parts[0] === 0 && parts[1] <= 5);
+    }
+
+    // Streak Freeze detector via Remarks (Sick / Injury / Mental exhaustion / Family emergency / Travel)
+    function isFreezeDay(remarks) {
+      const s = String(remarks || '').trim();
+      if (!s) return false;
+      return /\[(SICK|INJURY|MENTAL|EMERGENCY|TRAVEL|REST|FREEZE)\]|病假|生病|發燒|受傷|拉傷|休養|精神透支|透支|緊急|喪事|奔喪|喪假|出差|旅行|burnout|sick|injury|emergency|bereavement|freeze/i.test(s);
+    }
+
+    // Route Daily Insight into Spiritual, Intellect, and/or Body (comma/slash-separated multi-category)
+    function classifyInsightSet(cat) {
+      const tokens = String(cat || '').split(/[;；,，、/|]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
+      const out = { spiritual: false, intellect: false, body: false };
+      if (!tokens.length) return { spiritual: true, intellect: true, body: false };
+      tokens.forEach(s => {
+        if (['self-reflection', 'self reflection', '自我覺察', 'philosophy', '哲學', 'social', '社交', '人際', '心靈', 'spiritual', 'meditation', '冥想'].some(k => s.includes(k))) out.spiritual = true;
+        if (['health', '健康', 'sport', '運動', 'gym', '訓練', 'training', '營養', 'nutrition', '睡眠', 'sleep'].some(k => s.includes(k))) out.body = true;
+        if (['ai', 'engineering', '工程', 'investment', '投資', 'german', '德文', '語言', 'language', 'reading', '閱讀', '知識', 'tech', 'strategy'].some(k => s.includes(k))) out.intellect = true;
+      });
+      if (!out.spiritual && !out.intellect && !out.body) return { spiritual: true, intellect: true, body: false };
+      return out;
+    }
+
+    function checkPillarActive(r, t) {
+      const ins = r.insight ? classifyInsightSet(r.category) : { spiritual: false, intellect: false, body: false };
+      const spiritActive = (r.meditation_min || 0) >= (t.meditation_min || 10) || isBeforeMidnight(r.bed) || ins.spiritual;
+      const intelActive = (r.deep_work_hr || 0) >= 0.5 || (r.read_hr || 0) >= 0.16 || (r.german || 0) >= (t.german_min || 10) || ins.intellect;
+      const bodyActive = (r.sport_hr || 0) > 0 || (r.water != null && r.water >= t.water) || (r.protein != null && r.protein >= t.protein) || ins.body;
+      return { spiritActive, intelActive, bodyActive, holisticOk: spiritActive && intelActive && bodyActive };
+    }
+
+    // Compute Tiered Active Titles (3/7/14/30d & Weekly Sport) + Holistic Permanent Trophies
+    function computeTitlesAndStreaks(data) {
+      const logs = data.daily_logs || [];
+      const t = data.targets || {};
+      const gm = data.gym_months || [];
+      const ibLogs = data.inbody_logs || [];
+      let curStreak = 0, maxStreak = 0, curEarly = 0, maxEarly = 0, curProt = 0, maxProt = 0, curWater = 0, maxWater = 0, curMind = 0, maxMind = 0;
+      let totalCoreDays = 0, totalMindDays = 0, totalInsightDays = 0, totalDeepDays = 0;
+      const monthCore = {}, monthMind = {}, monthDeep = {};
+      const weekSport = {};
+
+      const isoWeekKey = dateStr => {
+        const d = new Date(dateStr + 'T00:00:00');
+        const day = (d.getDay() + 6) % 7;
+        d.setDate(d.getDate() - day + 3);
+        const jan4 = new Date(d.getFullYear(), 0, 4);
+        const wk = 1 + Math.round(((d - jan4) / 86400000 - 3 + ((jan4.getDay() + 6) % 7)) / 7);
+        return `${d.getFullYear()}-W${String(wk).padStart(2, '0')}`;
+      };
+
+      logs.forEach(r => {
+        const ym = (r.date || '').slice(0, 7);
+        const wOk = r.water != null && r.water >= t.water;
+        const pOk = r.protein != null && r.protein >= t.protein;
+        const dwOk = (r.deep_work_hr || 0) >= (t.deep_work || 1.0);
+        const early = isBeforeMidnight(r.bed);
+        const mindOk = (r.meditation_min || 0) >= (t.meditation_min || 10) || (r.read_hr || 0) > 0 || (r.german || 0) >= (t.german_min || 10) || !!r.insight;
+        const { holisticOk } = checkPillarActive(r, t);
+        const frozen = isFreezeDay(r.remarks);
+
+        if (wOk) { curWater++; maxWater = Math.max(maxWater, curWater); } else if (!frozen) curWater = 0;
+        if (pOk) { curProt++; maxProt = Math.max(maxProt, curProt); } else if (!frozen) curProt = 0;
+        if (early) { curEarly++; maxEarly = Math.max(maxEarly, curEarly); } else if (!frozen) curEarly = 0;
+        if (mindOk) { curMind++; maxMind = Math.max(maxMind, curMind); } else if (!frozen) curMind = 0;
+        if (holisticOk) { curStreak++; maxStreak = Math.max(maxStreak, curStreak); } else if (!frozen) curStreak = 0;
+
+        if (holisticOk) { totalCoreDays++; monthCore[ym] = (monthCore[ym] || 0) + 1; }
+        if (mindOk) { totalMindDays++; monthMind[ym] = (monthMind[ym] || 0) + 1; }
+        if (r.insight) totalInsightDays++;
+        if (dwOk) { totalDeepDays++; monthDeep[ym] = (monthDeep[ym] || 0) + 1; }
+        if ((r.sport_hr || 0) > 0 && r.date) {
+          const wk = isoWeekKey(r.date);
+          weekSport[wk] = (weekSport[wk] || 0) + 1;
+        }
+      });
+
+      const wkKeys = Object.keys(weekSport).sort();
+      let curSportWks = 0, maxSportWks = 0;
+      wkKeys.forEach(k => {
+        if (weekSport[k] >= 4) { curSportWks++; maxSportWks = Math.max(maxSportWks, curSportWks); }
+        else curSportWks = 0;
+      });
+
+      const dayTier = val => {
+        if (val >= 30) return { lv: 4, bonus: 0.12, next: null };
+        if (val >= 14) return { lv: 3, bonus: 0.08, next: 30 };
+        if (val >= 7)  return { lv: 2, bonus: 0.05, next: 14 };
+        if (val >= 3)  return { lv: 1, bonus: 0.03, next: 7 };
+        return { lv: 0, bonus: 0, next: 3 };
+      };
+      const wkTier = val => {
+        if (val >= 8) return { lv: 4, bonus: 0.12, next: null };
+        if (val >= 4) return { lv: 3, bonus: 0.08, next: 8 };
+        if (val >= 2) return { lv: 2, bonus: 0.05, next: 4 };
+        if (val >= 1) return { lv: 1, bonus: 0.03, next: 2 };
+        return { lv: 0, bonus: 0, next: 1 };
+      };
+
+      const mkActive = (id, name, baseDesc, fxLabel, scope, curVal, maxVal, isWeek) => {
+        const st = isWeek ? wkTier(curVal) : dayTier(curVal);
+        const unit = isWeek ? '週' : '日';
+        const minReq = isWeek ? 1 : 3;
+        const steps = isWeek
+          ? [{ req: 1, pct: 3 }, { req: 2, pct: 5 }, { req: 4, pct: 8 }, { req: 8, pct: 12 }]
+          : [{ req: 3, pct: 3 }, { req: 7, pct: 5 }, { req: 14, pct: 8 }, { req: 30, pct: 12 }];
+        const tierSteps = steps.map(s => ({ label: `${s.req}${unit} +${s.pct}%`, done: curVal >= s.req }));
+        const pct = Math.round(st.bonus * 100);
+        const scopeMap = { sleep: '睡眠', protein: '蛋白質', water: '飲水', deep_work: '心智', sport: '運動', global: '全域' };
+        const gapLine = st.next
+          ? `目前連 ${curVal}${unit} · 再連 ${Math.max(1, st.next - curVal)}${unit} 解鎖下一階`
+          : `目前連 ${curVal}${unit} · 已達最高階`;
+        return {
+          id, name, desc: `${baseDesc}（${gapLine}）`, tierSteps,
+          buffText: `+${pct || 3}% ${scopeMap[scope]} XP${fxLabel ? ' · ' + fxLabel : ''}`,
+          type: 'active', scope, bonus: st.bonus, lv: st.lv,
+          unlocked: st.lv > 0, lost: st.lv === 0 && maxVal >= minReq
+        };
+      };
+
+      const maxMonthCore = Math.max(0, ...Object.values(monthCore));
+      const maxMonthMind = Math.max(0, ...Object.values(monthMind));
+      const maxMonthDeep = Math.max(0, ...Object.values(monthDeep));
+      const maxMonthGym = Math.max(0, ...gm.map(x => x.sessions || 0));
+      const totalGym = data.gym_meta?.sessions || 0;
+      const latestIB = ibLogs.length ? ibLogs[ibLogs.length - 1] : null;
+      const inbodyHit = ibLogs.some(x => x.weight != null && x.weight >= 73 && x.pbf != null && x.pbf < 16);
+      const mkPerm = (id, name, reqLabel, curVal, reqVal, unit) => {
+        const ok = curVal >= reqVal;
+        const status = ok ? `✅ 已達成（門檻：${reqLabel}）` : `🔒 進度 ${curVal}/${reqVal}${unit} · 尚差 ${reqVal - curVal}${unit}（門檻：${reqLabel}）`;
+        return { id, name, desc: status, buffText: '+2% 全域 XP · 金星印記', type: 'perm', scope: 'global', bonus: 0.02, unlocked: ok, lost: false };
+      };
+
+      const authorOk = totalMindDays >= 60 && totalInsightDays >= 30;
+      const authorDesc = authorOk
+        ? '✅ 已達成（門檻：累積 ≥60 日修煉且 ≥30 則洞察）'
+        : `🔒 修煉 ${totalMindDays}/60日（差 ${Math.max(0, 60 - totalMindDays)}日）· 洞察 ${totalInsightDays}/30則（差 ${Math.max(0, 30 - totalInsightDays)}則）`;
+      const ibDesc = inbodyHit
+        ? '✅ 已達成（門檻：InBody 體重 ≥73kg 且 體脂 <16%）'
+        : `🔒 門檻：體重 ≥73kg 且 體脂 <16%${latestIB ? `（最新：${latestIB.weight ?? '—'}kg / ${latestIB.pbf != null ? latestIB.pbf + '%' : '—'}）` : '（尚無 InBody 紀錄）'}`;
+
+      const titles = [
+        mkActive('streak', '不熄之火', '每日心・智・體三柱各有 ≥1 項主動行為達標', '連勝烈焰框', 'global', curStreak, maxStreak, false),
+        mkActive('early', '午夜守望者', '規律睡眠（00:00 前入睡）', '午夜光環', 'sleep', curEarly, maxEarly, false),
+        mkActive('prot', '肌核鍛造師', '每日蛋白質達標', '金核脈動', 'protein', curProt, maxProt, false),
+        mkActive('water', '蔚藍水脈', '每日飲水達標', '水波光環', 'water', curWater, maxWater, false),
+        mkActive('mind', '靜水深流', '每日冥想／知識輸入／德文／洞察', '', 'deep_work', curMind, maxMind, false),
+        mkActive('sport_wk', '疾風獵手', '每週運動 Sport（含 Gym）≥4 日', '', 'sport', curSportWks, maxSportWks, true),
+        mkPerm('holistic_m', '滿月統御者', '單月 ≥22 日三柱主動全人達標', maxMonthCore, 22, '日'),
+        mkPerm('holistic_acc', '百日築基', '累積 ≥100 日三柱主動全人達標', totalCoreDays, 100, '日'),
+        mkPerm('mind_m', '明鏡止水', '單月 ≥20 日冥想/知識輸入/德文/洞察', maxMonthMind, 20, '日'),
+        { id: 'author', name: '立言智者', desc: authorDesc, buffText: '+2% 全域 XP · 金星印記', type: 'perm', scope: 'global', bonus: 0.02, unlocked: authorOk, lost: false },
+        mkPerm('intel_m', '深潛構築者', '單月 ≥20 日深度工作 ≥1.0hr', maxMonthDeep, 20, '日'),
+        mkPerm('intel_acc', '複利先知', '累積 ≥100 日深度工作 ≥1.0hr', totalDeepDays, 100, '日'),
+        mkPerm('iron', '鋼鐵狂潮', '單月 Gym ≥16 次（Strong CSV）', maxMonthGym, 16, '次'),
+        mkPerm('centurion', '百戰破壁者', '累積 Gym ≥100 次（Strong CSV）', totalGym, 100, '次'),
+        { id: 'physique', name: '精鋼之軀', desc: ibDesc, buffText: '+2% 全域 XP · 金星印記', type: 'perm', scope: 'global', bonus: 0.02, unlocked: inbodyHit, lost: false }
+      ];
+
+      const buffs = { global: 0, water: 0, protein: 0, sleep: 0, deep_work: 0, sport: 0 };
+      const fx = { earlyRing: false, protCore: false, waterRipple: false, streakFire: false, permStars: 0 };
+      titles.forEach(ti => {
+        if (!ti.unlocked) return;
+        buffs[ti.scope] = (buffs[ti.scope] || 0) + ti.bonus;
+        if (ti.id === 'early') fx.earlyRing = true;
+        if (ti.id === 'prot') fx.protCore = true;
+        if (ti.id === 'water') fx.waterRipple = true;
+        if (ti.id === 'streak' && curStreak >= 7) fx.streakFire = true;
+        if (ti.type === 'perm') fx.permStars++;
+      });
+
+      return { curStreak, titles, buffs, fx };
+    }
+
+    // Distinct Weapon SVG Visuals with Visual Tier Scaling (Transmog supports Junior Tier 1..5)
+    function buildWeaponSVG(wId, accent, xSide, visTier) {
+      const aura = visTier >= 3 ? `<circle cx="0" cy="36" r="18" fill="${accent}" fill-opacity="0.16" stroke="${accent}" stroke-opacity="0.45" stroke-dasharray="3 3"/>` : '';
+      const trim = visTier >= 5 ? '#fbbf24' : accent;
+      if (wId === 'barbell') {
+        return `<g transform="translate(${xSide}, 44)">
+          ${aura}
+          <rect x="-2" y="12" width="4" height="92" rx="1.5" fill="#e2e8f0" stroke="${trim}" stroke-width="1"/>
+          <polygon points="0,0 7,16 -7,16" fill="${trim}"/>
+          <rect x="-12" y="80" width="24" height="5" rx="2" fill="${trim}"/>
+          ${visTier >= 2 ? `<rect x="-15" y="18" width="6" height="14" rx="2" fill="${trim}" fill-opacity="0.85"/><rect x="9" y="18" width="6" height="14" rx="2" fill="${trim}" fill-opacity="0.85"/>` : ''}
+        </g>`;
+      }
+      if (wId === 'hourglass') {
+        return `<g transform="translate(${xSide}, 58)">
+          ${aura}
+          <rect x="-11" y="0" width="22" height="3" rx="1" fill="${trim}"/>
+          <rect x="-11" y="34" width="22" height="3" rx="1" fill="${trim}"/>
+          <polygon points="-9,3 9,3 0,18" fill="${trim}" fill-opacity="0.45" stroke="${trim}" stroke-width="1.2"/>
+          <polygon points="0,19 9,34 -9,34" fill="${trim}" fill-opacity="0.75" stroke="${trim}" stroke-width="1.2"/>
+          ${visTier >= 2 ? '<circle cx="0" cy="18.5" r="2.2" fill="#fff"/>' : ''}
+        </g>`;
+      }
+      if (wId === 'forge') {
+        return `<g transform="translate(${xSide}, 66)">
+          ${aura}
+          <circle cx="0" cy="0" r="${visTier >= 3 ? 15 : 12}" fill="${trim}" fill-opacity="0.22" stroke="${trim}" stroke-width="1.2"/>
+          <path d="M 0 -11 C 7 -3 9 5 0 11 C -9 5 -7 -3 0 -11 Z" fill="#fbbf24" stroke="#fff" stroke-width="0.8"/>
+          ${visTier >= 2 ? '<circle cx="0" cy="2" r="3.5" fill="#fff"/>' : ''}
+        </g>`;
+      }
+      if (wId === 'conduit') {
+        return `<g transform="translate(${xSide}, 46)">
+          ${aura}
+          <line x1="0" y1="14" x2="0" y2="102" stroke="${trim}" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="0" cy="10" r="8" fill="#38bdf8" fill-opacity="0.55" stroke="#fff" stroke-width="1.2"/>
+          ${visTier >= 2 ? `<ellipse cx="0" cy="10" rx="14" ry="4" fill="none" stroke="${trim}" stroke-width="1.2"/>` : ''}
+        </g>`;
+      }
+      if (wId === 'codex') {
+        return `<g transform="translate(${xSide}, 60)">
+          ${aura}
+          <path d="M -14 4 Q -7 -2 0 4 Q 7 -2 14 4 L 14 24 Q 7 18 0 24 Q -7 18 -14 24 Z" fill="#0f172a" stroke="${trim}" stroke-width="1.6"/>
+          <line x1="0" y1="4" x2="0" y2="24" stroke="${trim}" stroke-width="1.2"/>
+          ${visTier >= 2 ? `<circle cx="0" cy="-6" r="3" fill="${trim}"/>` : ''}
+        </g>`;
+      }
+      return '';
+    }
+
+    // 4 Distinct Character Outfits + Transmog Stage + Title Visual Auras + Equipped Weapons
+    function buildAvatarSVG(roleKey, visStage, buildScale, accent, equippedList, titleFx) {
+      const cx = 95;
+      const sw = Math.round(38 + buildScale * 14);
+      const tw = Math.round(28 + buildScale * 10);
+      const wLeft = equippedList[0] ? buildWeaponSVG(equippedList[0].id, accent, 26, equippedList[0].visTier) : '';
+      const wRight = equippedList[1] ? buildWeaponSVG(equippedList[1].id, accent, 164, equippedList[1].visTier) : '';
+      let outfit = '', headGear = '', backFx = '';
+
+      if (roleKey === 'ceo') {
+        backFx = visStage >= 2 ? `<path d="M ${cx-sw*0.62} 66 L ${cx-sw*1.05} 170 L ${cx+sw*1.05} 170 L ${cx+sw*0.62} 66 Z" fill="${accent}" fill-opacity="0.16" stroke="${accent}" stroke-opacity="0.45"/>` : '';
+        outfit = `
+          <path d="M ${cx-sw*0.54} 60 L ${cx+sw*0.54} 60 L ${cx+tw*0.62} 152 L ${cx+8} 148 L ${cx} 122 L ${cx-8} 148 L ${cx-tw*0.62} 152 Z" fill="url(#bodyGrad)" stroke="${accent}" stroke-width="1.6"/>
+          <polygon points="${cx-12},60 ${cx},82 ${cx+12},60" fill="#070d1c" stroke="${accent}" stroke-width="1"/>
+          <polygon points="${cx},64 ${cx+3},88 ${cx},96 ${cx-3},88" fill="${accent}"/>
+          ${visStage >= 1 ? `<polygon points="${cx-sw*0.54},60 ${cx-sw*0.35},52 ${cx-12},60" fill="${accent}" fill-opacity="0.7"/><polygon points="${cx+sw*0.54},60 ${cx+sw*0.35},52 ${cx+12},60" fill="${accent}" fill-opacity="0.7"/>` : ''}
+        `;
+        headGear = `
+          <circle cx="${cx}" cy="39" r="15" fill="#0b1326" stroke="${accent}" stroke-width="1.8"/>
+          <circle cx="${cx+6}" cy="38" r="5" fill="none" stroke="${accent}" stroke-width="1.4"/>
+          <rect x="${cx-9}" y="37" width="6" height="2.6" rx="1" fill="${accent}"/>
+          ${visStage >= 4 ? `<path d="M ${cx-13} 23 L ${cx-7} 12 L ${cx} 19 L ${cx+7} 12 L ${cx+13} 23 Z" fill="${accent}" stroke="#fff" stroke-width="0.9"/>` : ''}
+        `;
+      } else if (roleKey === 'intellect') {
+        backFx = `
+          ${visStage >= 1 ? `<circle cx="${cx}" cy="92" r="${46 + visStage*4}" fill="none" stroke="${accent}" stroke-dasharray="5 4" stroke-opacity="0.45" stroke-width="1.3"/>` : ''}
+          ${visStage >= 2 ? `<rect x="${cx-44}" y="52" width="88" height="72" fill="none" stroke="${accent}" stroke-opacity="0.22" stroke-width="1"/>` : ''}
+        `;
+        outfit = `
+          <path d="M ${cx-sw*0.55} 62 L ${cx+sw*0.55} 62 L ${cx+tw*0.48} 126 L ${cx-tw*0.48} 126 Z" fill="url(#bodyGrad)" stroke="${accent}" stroke-width="1.6"/>
+          ${visStage >= 1 ? `<line x1="${cx-sw*0.45}" y1="66" x2="${cx+tw*0.42}" y2="122" stroke="${accent}" stroke-opacity="0.7" stroke-width="1.4"/><line x1="${cx+sw*0.45}" y1="66" x2="${cx-tw*0.42}" y2="122" stroke="${accent}" stroke-opacity="0.7" stroke-width="1.4"/>` : ''}
+          <rect x="${cx-11}" y="76" width="22" height="14" rx="3" fill="#070d1c" stroke="${accent}" stroke-width="1.2"/>
+          <line x1="${cx-7}" y1="83" x2="${cx+7}" y2="83" stroke="${accent}" stroke-width="1.5"/>
+          <path d="M ${cx-tw*0.42} 126 L ${cx-tw*0.45} 174 L ${cx-7} 174 L ${cx-5} 128 Z" fill="url(#bodyGrad)" stroke="${accent}" stroke-width="1.2"/>
+          <path d="M ${cx+tw*0.42} 126 L ${cx+tw*0.45} 174 L ${cx+7} 174 L ${cx+5} 128 Z" fill="url(#bodyGrad)" stroke="${accent}" stroke-width="1.2"/>
+        `;
+        headGear = `
+          <circle cx="${cx}" cy="41" r="14" fill="#0b1326" stroke="${accent}" stroke-width="1.6"/>
+          <path d="M ${cx-17} 36 C ${cx-16} 20 ${cx+16} 20 ${cx+17} 36 Z" fill="${accent}" stroke="#fff" stroke-width="0.9"/>
+          <rect x="${cx-20}" y="34" width="40" height="3.5" rx="1.5" fill="${accent}"/>
+          <rect x="${cx-9}" y="40" width="18" height="3.5" rx="1.5" fill="${accent}" fill-opacity="0.85"/>
+        `;
+      } else if (roleKey === 'body') {
+        backFx = visStage >= 2 ? `
+          <path d="M ${cx-18} 74 L 30 34 L 48 84 L 34 114 L ${cx-20} 102 Z" fill="${accent}" fill-opacity="0.25" stroke="${accent}" stroke-width="1.3"/>
+          <path d="M ${cx+18} 74 L 160 34 L 142 84 L 156 114 L ${cx+20} 102 Z" fill="${accent}" fill-opacity="0.25" stroke="${accent}" stroke-width="1.3"/>
+        ` : '';
+        outfit = `
+          <path d="M ${cx-sw*0.62} 60 L ${cx+sw*0.62} 60 L ${cx+tw*0.44} 124 L ${cx-tw*0.44} 124 Z" fill="url(#bodyGrad)" stroke="${accent}" stroke-width="1.7"/>
+          ${visStage >= 1 ? `<polygon points="${cx-sw*0.66},56 ${cx-sw*0.26},62 ${cx-sw*0.72},78" fill="${accent}" fill-opacity="0.8"/><polygon points="${cx+sw*0.66},56 ${cx+sw*0.26},62 ${cx+sw*0.72},78" fill="${accent}" fill-opacity="0.8"/>` : ''}
+          <polygon points="${cx},72 ${cx+9},88 ${cx},104 ${cx-9},88" fill="#ffffff" fill-opacity="0.65" stroke="${accent}" stroke-width="1.2"/>
+          <path d="M ${cx-tw*0.42} 124 L ${cx-tw*0.5} 176 L ${cx-6} 176 L ${cx-4} 126 Z" fill="url(#bodyGrad)" stroke="${accent}" stroke-width="1.2"/>
+          <path d="M ${cx+tw*0.42} 124 L ${cx+tw*0.5} 176 L ${cx+6} 176 L ${cx+4} 126 Z" fill="url(#bodyGrad)" stroke="${accent}" stroke-width="1.2"/>
+        `;
+        headGear = `
+          <path d="M ${cx-19} 54 L ${cx-16} 28 L ${cx} 17 L ${cx+16} 28 L ${cx+19} 54 Z" fill="#0b091c" stroke="${accent}" stroke-width="1.8"/>
+          <polygon points="${cx-9},39 ${cx-3},41 ${cx-9},42" fill="${accent}"/>
+          <polygon points="${cx+9},39 ${cx+3},41 ${cx+9},42" fill="${accent}"/>
+        `;
+      } else {
+        backFx = `
+          ${visStage >= 1 ? `<circle cx="${cx}" cy="44" r="30" fill="none" stroke="${accent}" stroke-width="1.4" stroke-opacity="0.65"/>` : ''}
+          ${visStage >= 2 ? `<circle cx="${cx}" cy="44" r="38" fill="none" stroke="${accent}" stroke-dasharray="3 5" stroke-width="1.1" stroke-opacity="0.45"/>` : ''}
+        `;
+        outfit = `
+          <path d="M ${cx-sw*0.48} 60 L ${cx+sw*0.48} 60 L ${cx+tw*0.75} 174 L ${cx-tw*0.75} 174 Z" fill="url(#bodyGrad)" stroke="${accent}" stroke-width="1.5"/>
+          <path d="M ${cx-sw*0.48} 60 L ${cx+tw*0.55} 134 L ${cx+tw*0.3} 142 L ${cx-sw*0.52} 76 Z" fill="${accent}" fill-opacity="0.35" stroke="${accent}" stroke-width="1"/>
+          <circle cx="${cx}" cy="92" r="7" fill="none" stroke="#fff" stroke-width="1.2"/>
+        `;
+        headGear = `
+          <circle cx="${cx}" cy="40" r="14" fill="#131018" stroke="${accent}" stroke-width="1.7"/>
+          ${visStage >= 1 ? `<path d="M ${cx-16} 34 Q ${cx-12} 22 ${cx} 25 Q ${cx+12} 22 ${cx+16} 34" fill="none" stroke="${accent}" stroke-width="2.2"/>` : ''}
+          <line x1="${cx-7}" y1="40" x2="${cx-2}" y2="40" stroke="${accent}" stroke-width="1.6"/>
+          <line x1="${cx+2}" y1="40" x2="${cx+7}" y2="40" stroke="${accent}" stroke-width="1.6"/>
+        `;
+      }
+
+      // Title Visual Effects Overlay
+      const titleEarlyRing = titleFx.earlyRing ? `<circle cx="${cx}" cy="44" r="44" fill="none" stroke="#fbbf24" stroke-dasharray="2 6" stroke-width="1.6" stroke-opacity="0.85"/>` : '';
+      const titleProtCore = titleFx.protCore ? `<circle cx="${cx}" cy="88" r="10" fill="#fbbf24" fill-opacity="0.4" stroke="#fbbf24" stroke-width="1.4"/>` : '';
+      const titleWaterRipple = titleFx.waterRipple ? `<ellipse cx="${cx}" cy="186" rx="64" ry="11" fill="none" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1.4"/>` : '';
+      const permStarsSvg = Array.from({ length: Math.min(3, titleFx.permStars) }, (_, i) => {
+        const sx = cx - 22 + i * 22;
+        return `<text x="${sx}" y="199" text-anchor="middle" fill="#fbbf24" font-size="11">★</text>`;
+      }).join('');
+
+      const evoGoldRing = (titleFx.realRankIdx || 0) >= 3 ? `<ellipse cx="${cx}" cy="105" rx="72" ry="86" fill="none" stroke="#fbbf24" stroke-opacity="0.42" stroke-dasharray="6 4" stroke-width="1.5"/>` : '';
+      const auraOp = Math.min(0.75, 0.36 + (titleFx.realRankIdx || 0) * 0.08);
+      return `
+        <svg viewBox="0 0 190 206" width="185" height="200" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${accent}" stop-opacity="0.9"/>
+              <stop offset="100%" stop-color="#0a1122" stop-opacity="0.92"/>
+            </linearGradient>
+            <radialGradient id="auraGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="${accent}" stop-opacity="${auraOp}"/>
+              <stop offset="100%" stop-color="${accent}" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="${cx}" cy="105" rx="${54 + (titleFx.realRankIdx || visStage)*5}" ry="78" fill="url(#auraGrad)"/>
+          ${evoGoldRing}
+          ${titleWaterRipple}
+          <ellipse cx="${cx}" cy="186" rx="50" ry="8" fill="none" stroke="${accent}" stroke-opacity="0.55" stroke-width="1.4"/>
+          ${titleEarlyRing}
+          ${backFx}
+          ${outfit}
+          ${titleProtCore}
+          ${headGear}
+          ${wLeft}
+          ${wRight}
+          ${permStarsSvg}
+        </svg>
+      `;
+    }
+
+    function computeWeapons(data) {
+      const logs = data.daily_logs || [];
+      const t = data.targets || {};
+      const counts = {
+        barbell: data.gym_meta?.sessions || 0,
+        hourglass: logs.filter(r => isBeforeMidnight(r.bed)).length,
+        forge: logs.filter(r => r.protein != null && r.protein >= t.protein).length,
+        conduit: logs.filter(r => r.water != null && r.water >= t.water).length,
+        codex: logs.filter(r => (r.deep_work_hr || 0) >= 0.5 || (r.meditation_min || 0) >= (t.meditation_min || 10) || (r.german || 0) >= (t.german_min || 10) || (r.read_hr || 0) > 0 || !!r.insight).length
+      };
+      const out = {};
+      WEAPONS.forEach(w => {
+        const val = counts[w.id] || 0;
+        let tierObj = null, nextThreshold = w.thresholds[0];
+        for (let i = 0; i < w.thresholds.length; i++) {
+          if (val >= w.thresholds[i]) {
+            tierObj = WEAPON_TIERS[i];
+            nextThreshold = w.thresholds[i + 1] || null;
+          }
+        }
+        out[w.id] = {
+          val, unlocked: !!tierObj, tier: tierObj ? tierObj.tier : 0,
+          stars: tierObj ? tierObj.stars : '☆☆☆☆☆', label: tierObj ? tierObj.label : '未解鎖',
+          buff: tierObj ? tierObj.buff : 0, nextThreshold,
+          pct: nextThreshold ? Math.min(100, Math.round((val / nextThreshold) * 100)) : 100
+        };
+      });
+      return out;
+    }
+
+    function computeWeeklyBounty(data) {
+      const reps = data.weekly_reports || [];
+      const byRole = { body: 0, intellect: 0, spiritual: 0, ceo: 0 };
+      let totalCompleted = 0, totalClearedWeeks = 0;
+      reps.forEach(rep => {
+        const key = Object.keys(rep).find(k => k.toLowerCase().trim() === 'next_week_quests');
+        const raw = key ? String(rep[key] || '').trim() : '';
+        if (!raw) return;
+        const items = raw.split(/\n+|(?=(?:^|\s)\d+\.\s)/).map(s => s.trim()).filter(Boolean);
+        let doneCount = 0;
+        items.forEach(item => {
+          const body = item.replace(/^\d+\.\s*/, '').trim();
+          const tagM = body.match(/^\[([^\]]+)\]/);
+          if (!tagM || !/已完成|完成/.test(tagM[1])) return;
+          doneCount++;
+          totalCompleted++;
+          const matched = [];
+          if (/飲水|蛋白|運動|Gym|CSV|睡眠|體重|InBody/i.test(body)) matched.push('body');
+          if (/深度工作|閱讀|知識|德文|語言|AI|工程|投資/i.test(body)) matched.push('intellect');
+          if (/冥想|就寢|入睡|早睡|00:00|23:30|反思|哲學|社交/i.test(body)) matched.push('spiritual');
+          const targets = matched.length ? matched : ['body', 'intellect', 'spiritual'];
+          const share = Math.round(150 / targets.length);
+          targets.forEach(p => { byRole[p] += share; });
+          byRole.ceo += 150;
+        });
+        if (items.length > 0 && doneCount === items.length) {
+          totalClearedWeeks++;
+          byRole.ceo += 100;
+        }
+      });
+      return { totalCompleted, totalClearedWeeks, byRole };
+    }
+
+    function computeRoleProgress(data, roleKey, weaponStates, titleBuffs) {
+      const rc = getRoleConfig(roleKey);
+      const logs = data.daily_logs || [];
+      const t = data.targets || {};
+      const eq = CONFIG.equippedWeapons || [];
+      const mult = q => {
+        let bonus = titleBuffs.global || 0;
+        if (titleBuffs[q]) bonus += titleBuffs[q];
+        eq.forEach(id => {
+          const w = WEAPONS.find(x => x.id === id);
+          if (w && w.quest === q && weaponStates[id]?.unlocked) bonus += weaponStates[id].buff;
+        });
+        return 1 + bonus;
+      };
+
+      const scorePillarDay = (r, pKey) => {
+        const xpW = getRoleConfig(pKey).xp;
+        const wOk = r.water != null && r.water >= t.water;
+        const pOk = r.protein != null && r.protein >= t.protein;
+        const sOk = r.sleep != null && r.sleep >= t.sleep_min && r.sleep <= t.sleep_max;
+        const spOk = (r.sport_hr || 0) > 0;
+        const rdOk = (r.read_hr || 0) > 0;
+        const dwVal = r.deep_work_hr || 0;
+        const dwTarget = t.deep_work || 1.0;
+        const medOk = (r.meditation_min || 0) >= (t.meditation_min || 10);
+        const gOk = (r.german || 0) >= (t.german_min || 10);
+        const earlyOk = isBeforeMidnight(r.bed);
+        const insSet = r.insight ? classifyInsightSet(r.category) : { spiritual: false, intellect: false, body: false };
+        const insCnt = (insSet.spiritual ? 1 : 0) + (insSet.intellect ? 1 : 0) + (insSet.body ? 1 : 0);
+        const insShare = insCnt > 0 ? (1 / insCnt) : 0;
+
+        let xp = 0;
+        if (pKey === 'spiritual') {
+          if (medOk) xp += Math.round((xpW.meditation || 0) * mult('deep_work'));
+          if (earlyOk) xp += Math.round((xpW.sleep || 0) * mult('sleep'));
+          if (rdOk) xp += Math.round((xpW.read || 0) * mult('deep_work'));
+          if (insSet.spiritual) xp += Math.round((xpW.insight || 0) * insShare * mult('deep_work'));
+        } else if (pKey === 'intellect') {
+          if (dwVal >= dwTarget) xp += Math.round((xpW.deep_work || 0) * mult('deep_work'));
+          else if (dwVal >= 0.5) xp += Math.round((xpW.deep_work || 0) * 0.5 * mult('deep_work'));
+          if (rdOk) xp += Math.round((xpW.read || 0) * mult('deep_work'));
+          if (gOk) xp += Math.round((xpW.german || 0) * mult('deep_work'));
+          if (sOk) xp += Math.round((xpW.sleep || 0) * mult('sleep'));
+          if (insSet.intellect) xp += Math.round((xpW.insight || 0) * insShare * mult('deep_work'));
+        } else if (pKey === 'body') {
+          if (spOk) xp += Math.round((xpW.sport || 0) * mult('sport'));
+          if (pOk) xp += Math.round((xpW.protein || 0) * mult('protein'));
+          if (wOk) xp += Math.round((xpW.water || 0) * mult('water'));
+          if (sOk) xp += Math.round((xpW.sleep || 0) * mult('sleep'));
+          if (insSet.body) xp += Math.round((xpW.insight || 0) * insShare * mult('sport'));
+        }
+        return xp;
+      };
+
+      const scoreDay = r => {
+        if (roleKey === 'ceo') {
+          return { xp: scorePillarDay(r, 'spiritual') + scorePillarDay(r, 'intellect') + scorePillarDay(r, 'body') };
+        }
+        return { xp: scorePillarDay(r, roleKey) };
+      };
+
+      const ranks = rc.ranks;
+      const calcRankIdx = xpVal => {
+        let rem = xpVal, idx = 0;
+        while (true) {
+          const tierTotal = ((ranks[Math.min(idx, ranks.length - 1)].xpPerLv) || 80) * MAX_LV;
+          if (rem >= tierTotal) { rem -= tierTotal; idx++; } else break;
+        }
+        return idx;
+      };
+
+      let totalXP = 0;
+      let progRankIdx = 0;
+      const dayScores = logs.map(r => {
+        const sc = scoreDay(r);
+        const boostedXp = Math.round(sc.xp * (1 + progRankIdx * 0.05));
+        totalXP += boostedXp;
+        progRankIdx = calcRankIdx(totalXP);
+        return { xp: boostedXp };
+      });
+      const bountyXP = computeWeeklyBounty(data).byRole[roleKey] || 0;
+      totalXP += bountyXP;
+
+      let remXP = totalXP, rankIdx = 0, prestige = 0;
+      while (true) {
+        const tierObj = ranks[Math.min(rankIdx, ranks.length - 1)];
+        const tierTotal = (tierObj.xpPerLv || 80) * MAX_LV;
+        if (remXP >= tierTotal) {
+          remXP -= tierTotal; rankIdx++;
+          if (rankIdx >= ranks.length) prestige++;
+        } else break;
+      }
+      const evoBonus = rankIdx * 0.05;
+      const curTierObj = ranks[Math.min(rankIdx, ranks.length - 1)];
+      const xpPerLv = curTierObj.xpPerLv || 80;
+      const level = Math.min(MAX_LV, Math.floor(remXP / xpPerLv) + 1);
+      const curLvXp = remXP % xpPerLv;
+      const lvPct = Math.round((curLvXp / xpPerLv) * 100);
+      const tierTotal = xpPerLv * MAX_LV;
+      const xpToEvolve = tierTotal - remXP;
+      const evoPct = Math.min(99.9, Math.round((remXP / tierTotal) * 1000) / 10);
+      const curRankName = prestige > 0 ? `${curTierObj.name} · Apex +${prestige}` : curTierObj.name;
+      const nextRankName = (rankIdx + 1 < ranks.length)
+        ? ranks[rankIdx + 1].name
+        : `${ranks[ranks.length - 1].name} · Apex +${prestige + 1}`;
+
+      const last7 = dayScores.slice(-7), prev7 = dayScores.slice(-14, -7);
+      const xp7 = last7.reduce((a, b) => a + b.xp, 0), xpPrev7 = prev7.reduce((a, b) => a + b.xp, 0);
+      const dailyVel = last7.length ? Math.round((xp7 / last7.length) * 10) / 10 : 0;
+      const weekPct = xpPrev7 > 0 ? Math.round(((xp7 - xpPrev7) / xpPrev7) * 100) : null;
+      const weekRatio = xpPrev7 > 0 ? Math.round((xp7 / xpPrev7) * 100) / 100 : null;
+      const evoDaysEst = dailyVel > 0 ? Math.ceil(xpToEvolve / dailyVel) : null;
+
+      return {
+        rc, totalXP, bountyXP, rankIdx, prestige, evoBonus, curRankName, nextRankName, level, curLvXp, xpPerLv, lvPct,
+        xpToEvolve, evoPct, evoDaysEst, xp7, xpPrev7, weekPct, weekRatio
+      };
+    }
+
+    // Non-Forced Real-Axis Radar Chart Builder (4 axes for 心/智/全人, 5 axes for 體)
+    function computeRoleRadar(roleKey, data, curStreak) {
+      const logs = data.daily_logs || [];
+      const t = data.targets || {};
+      const last14 = logs.slice(-14);
+      const n14 = Math.max(1, last14.length);
+      const pct14 = fn => Math.min(100, Math.round((last14.filter(fn).length / n14) * 100));
+      const gm = data.gym_months || [];
+      const curGymM = gm.length ? gm[gm.length - 1] : null;
+
+      if (roleKey === 'spiritual') {
+        return {
+          labels: ['規律入睡 (≤00:00)', '冥想靜修 (≥10m)', '心靈洞察', '知識輸入'],
+          values: [
+            pct14(r => isBeforeMidnight(r.bed)),
+            pct14(r => (r.meditation_min || 0) >= (t.meditation_min || 10)),
+            pct14(r => !!r.insight && classifyInsightSet(r.category).spiritual),
+            pct14(r => (r.read_hr || 0) > 0)
+          ]
+        };
+      }
+      if (roleKey === 'intellect') {
+        return {
+          labels: ['深度工作', '知識輸入', '語言修煉', '充足睡眠 (7–9hr)'],
+          values: [
+            pct14(r => (r.deep_work_hr || 0) >= (t.deep_work || 1.0)),
+            pct14(r => (r.read_hr || 0) > 0),
+            pct14(r => (r.german || 0) >= (t.german_min || 10)),
+            pct14(r => r.sleep != null && r.sleep >= t.sleep_min && r.sleep <= t.sleep_max)
+          ]
+        };
+      }
+      if (roleKey === 'body') {
+        return {
+          labels: ['運動頻率 (Sport)', '蛋白質', '飲水', '充足睡眠', '月度力量 (Gym)'],
+          values: [
+            Math.min(100, Math.round((last14.filter(r => (r.sport_hr || 0) > 0).length / 8) * 100)),
+            pct14(r => r.protein != null && r.protein >= t.protein),
+            pct14(r => r.water != null && r.water >= t.water),
+            pct14(r => r.sleep != null && r.sleep >= t.sleep_min && r.sleep <= t.sleep_max),
+            Math.min(100, Math.round(((curGymM?.volume || 0) / 120000) * 100))
+          ]
+        };
+      }
+      // Holistic 4-Axis (心, 智, 體, 全人 · Holistic)
+      const spScore = pct14(r => checkPillarActive(r, t).spiritActive);
+      const inScore = pct14(r => checkPillarActive(r, t).intelActive);
+      const bdScore = pct14(r => checkPillarActive(r, t).bodyActive);
+      const stScore = pct14(r => checkPillarActive(r, t).holisticOk);
+      return {
+        labels: ['心 · Spiritual', '智 · Intellect', '體 · Body', '全人 · Holistic'],
+        values: [spScore, inScore, bdScore, stScore]
+      };
+    }
+
+    function renderHUDAndArmory(data) {
+      const weaponStates = computeWeapons(data);
+      const titleData = computeTitlesAndStreaks(data);
+      const allProgress = {};
+      Object.keys(ROLES).forEach(k => { allProgress[k] = computeRoleProgress(data, k, weaponStates, titleData.buffs); });
+
+      // 4-Identity Switcher Bar
+      document.getElementById('roleBar').innerHTML = Object.keys(ROLES).map(k => {
+        const p = allProgress[k];
+        return `
+          <button class="role-card ${k === CONFIG.activeRole ? 'active' : ''}" onclick="switchRole('${k}')">
+            <div class="role-top"><span>${p.rc.short}</span><span class="role-lv">LV.${p.level}</span></div>
+            <div class="role-sub">${esc(p.curRankName)}</div>
+          </button>
+        `;
+      }).join('');
+
+      const cur = allProgress[CONFIG.activeRole];
+      const rc = cur.rc;
+      const logs = data.daily_logs || [];
+      const t = data.targets || {};
+      const eq = CONFIG.equippedWeapons || [];
+
+      document.getElementById('headerTitle').textContent = rc.banner;
+      document.getElementById('headerSub').textContent = `${rc.playerName} — ${rc.desc}`;
+      document.getElementById('sysBannerLabel').textContent = rc.banner;
+      document.getElementById('questHeader').textContent = rc.questTitle;
+
+      const nameEl = document.getElementById('hudPlayerName');
+      nameEl.textContent = (titleData.fx.streakFire ? '🔥 ' : '') + rc.playerName;
+      nameEl.classList.toggle('streak-fire', titleData.fx.streakFire);
+
+      const pillEl = document.getElementById('hudRankPill');
+      pillEl.textContent = cur.curRankName;
+      pillEl.className = 'rank-pill' + (cur.prestige > 0 ? ' rank-apex' : (cur.rankIdx >= 4 ? ' rank-s4' : (cur.rankIdx >= 2 ? ' rank-s2' : '')));
+
+      // Active Title + Evolution Passive Buffs Summary
+      const passiveParts = [];
+      if (cur.evoBonus > 0) passiveParts.push(`轉職階級 +${Math.round(cur.evoBonus*100)}%`);
+      if (titleData.buffs.global > 0) passiveParts.push(`全域 +${Math.round(titleData.buffs.global*100)}%`);
+      if (titleData.buffs.sleep > 0) passiveParts.push(`睡眠 +${Math.round(titleData.buffs.sleep*100)}%`);
+      if (titleData.buffs.protein > 0) passiveParts.push(`蛋白質 +${Math.round(titleData.buffs.protein*100)}%`);
+      if (titleData.buffs.water > 0) passiveParts.push(`飲水 +${Math.round(titleData.buffs.water*100)}%`);
+      if (titleData.buffs.deep_work > 0) passiveParts.push(`心智 +${Math.round(titleData.buffs.deep_work*100)}%`);
+      if (titleData.buffs.sport > 0) passiveParts.push(`運動 +${Math.round(titleData.buffs.sport*100)}%`);
+      document.getElementById('hudPassiveBar').textContent = passiveParts.length
+        ? `★ 被動加成生效：${passiveParts.join(' · ')}`
+        : '尚無啟用中被動（連 3 日解鎖動態稱號，或轉職解鎖每階 +5% 加成）';
+
+      const latestIB = (data.inbody_logs && data.inbody_logs.length) ? data.inbody_logs[data.inbody_logs.length - 1] : null;
+      let goalExtra = '';
+      if (CONFIG.activeRole === 'body' && latestIB) {
+        goalExtra = ` ｜ 當前 InBody：${latestIB.weight ?? '—'} kg · 體脂 ${latestIB.pbf != null ? latestIB.pbf + '%' : '—'}`;
+      }
+      document.getElementById('hudGoalBox').innerHTML = `<span>${esc(rc.goalTitle)}</span><strong>${esc(rc.goalText)}${esc(goalExtra)}</strong>`;
+
+      document.getElementById('hudLevel').textContent = `LV. ${cur.level} / ${MAX_LV}`;
+      document.getElementById('hudNextRank').textContent = `滿 Lv.99 轉職 → ${cur.nextRankName}（尚需 ${cur.xpToEvolve.toLocaleString()} XP）`;
+      document.getElementById('hudXpBar').style.width = cur.lvPct + '%';
+      document.getElementById('hudXpText').textContent = `ROLE XP: ${cur.totalXP.toLocaleString()}${cur.bountyXP > 0 ? `（含賞金 +${cur.bountyXP}）` : ''}`;
+      document.getElementById('hudXpNext').textContent = `NEXT LV: ${cur.curLvXp} / ${cur.xpPerLv} XP`;
+      document.getElementById('hudEvoProg').textContent = `本階轉職進度：${cur.evoPct}%`;
+      document.getElementById('hudEvoEta').textContent = cur.evoDaysEst ? `按近 7 日速度預計 ${cur.evoDaysEst} 日進化` : '按近 7 日速度：累積中';
+      document.getElementById('streakBadge').textContent = `STREAK: ${titleData.curStreak} DAYS`;
+
+      // Render Full Rank Ladder (Rank 0 -> Rank 5, unlocked & locked thresholds + remaining XP)
+      let cumReq = 0;
+      const ladderHtml = rc.ranks.map((rk, i) => {
+        const reqXP = cumReq;
+        cumReq += (rk.xpPerLv || 80) * MAX_LV;
+        const unlocked = cur.rankIdx >= i;
+        const isCur = cur.rankIdx === i;
+        const rem = Math.max(0, reqXP - cur.totalXP);
+        const badge = isCur ? '⚡ 修煉中' : (unlocked ? '✅ 已解鎖' : `🔒 尚差 ${rem.toLocaleString()} XP`);
+        return `<div class="tier-row ${isCur ? 'cur' : (unlocked ? 'done' : '')}"><span>${esc(rk.name)} <span style="color:var(--amber)">+${i * 5}%</span></span><span>門檻 ${reqXP.toLocaleString()} XP · ${badge}</span></div>`;
+      }).join('');
+      document.getElementById('rankLadderList').innerHTML = ladderHtml;
+
+      // Outfit Transmog resolution
+      const maxUnlockedStage = Math.min(cur.rankIdx, rc.ranks.length - 1);
+      const savedStage = CONFIG.outfitVisualStage?.[CONFIG.activeRole];
+      const visStage = (savedStage !== undefined && savedStage !== 'auto' && savedStage <= maxUnlockedStage)
+        ? Number(savedStage) : maxUnlockedStage;
+
+      // Populate Outfit Transmog dropdown
+      const outfitOpts = [`<option value="auto" ${savedStage === undefined || savedStage === 'auto' ? 'selected' : ''}>自動跟隨最高階（Rank ${maxUnlockedStage}）</option>`];
+      for (let s = 0; s <= maxUnlockedStage; s++) {
+        outfitOpts.push(`<option value="${s}" ${savedStage === s ? 'selected' : ''}>${esc(rc.ranks[s].name)}</option>`);
+      }
+      document.getElementById('outfitTransmogSelect').innerHTML = outfitOpts.join('');
+
+      // Equipped Weapons with Cosmetic Tier
+      const equippedList = eq.filter(id => weaponStates[id]?.unlocked).map(id => {
+        const ws = weaponStates[id];
+        const savedWT = CONFIG.weaponVisualTier?.[id];
+        const visTier = (savedWT !== undefined && savedWT !== 'auto' && savedWT <= ws.tier) ? Number(savedWT) : ws.tier;
+        return { id, visTier, trueTier: ws.tier, buff: ws.buff };
+      });
+
+      const buildScale = latestIB && latestIB.smm
+        ? Math.max(0, Math.min(1, (latestIB.smm - 30) / 15))
+        : Math.max(0.25, Math.min(1, (data.gym_meta?.sessions || 0) / 150));
+      document.getElementById('avatarSvgWrap').innerHTML = buildAvatarSVG(CONFIG.activeRole, visStage, buildScale, rc.accent, equippedList, Object.assign({}, titleData.fx, { realRankIdx: cur.rankIdx }));
+      document.getElementById('avatarCaption').textContent = `${CONFIG.activeRole.toUpperCase()} · LOOK R${visStage} (REAL R${cur.rankIdx}) · BUILD ${Math.round(buildScale * 100)}%`;
+      document.getElementById('equippedMini').innerHTML = equippedList.length
+        ? equippedList.map(item => {
+            const w = WEAPONS.find(x => x.id === item.id);
+            return w ? `<span class="eq-chip">${w.icon} T${item.trueTier} +${Math.round(item.buff*100)}%</span>` : '';
+          }).join('')
+        : '<span class="eq-chip" style="opacity:0.6">未裝備武器</span>';
+
+      // Delta Strip
+      const gm = data.gym_months || [];
+      const curGymM = gm.length >= 1 ? gm[gm.length - 1] : null;
+      const prevGymM = gm.length >= 2 ? gm[gm.length - 2] : null;
+      const gymVolPct = (curGymM && prevGymM && prevGymM.volume > 0)
+        ? Math.round(((curGymM.volume - prevGymM.volume) / prevGymM.volume) * 100) : null;
+      const wkText = cur.weekPct === null
+        ? '累積滿兩週後顯示對比'
+        : (cur.weekPct >= 0
+            ? `<span class="ok">本週此身份較上週強 +${cur.weekPct}%（升級速度 ${cur.weekRatio}x 加快）</span>`
+            : `<span class="warn">本週此身份較上週弱 ${cur.weekPct}%（升級速度 ${cur.weekRatio}x 放緩）</span>`);
+      const gmText = gymVolPct === null
+        ? (curGymM ? `本月訓練 ${curGymM.sessions} 次（${curGymM.volume.toLocaleString()} kg）` : '尚無月度 Gym 數據')
+        : (gymVolPct >= 0
+            ? `<span class="ok">本月力量訓練量較上月強 +${gymVolPct}%（${curGymM.volume.toLocaleString()} kg）</span>`
+            : `<span class="warn">本月力量訓練量較上月弱 ${gymVolPct}%（${curGymM.volume.toLocaleString()} kg）</span>`);
+      document.getElementById('deltaStrip').innerHTML = `
+        <div class="delta-box"><span style="color:var(--muted)">[ 週度身份增速 · 本週 ${cur.xp7} XP vs 上週 ${cur.xpPrev7} XP ]</span><strong>${wkText}</strong></div>
+        <div class="delta-box"><span style="color:var(--muted)">[ 月度力量對比 · ${curGymM ? esc(curGymM.month) : 'Gym'} ]</span><strong>${gmText}</strong></div>
+      `;
+
+      // Role-Specific 5-Stat Radar Chart
+      const radar = computeRoleRadar(CONFIG.activeRole, data, titleData.curStreak);
+      const rCtx = document.getElementById('radarChart').getContext('2d');
+      if (radarChartInst) radarChartInst.destroy();
+      radarChartInst = new Chart(rCtx, {
+        type: 'radar',
+        data: {
+          labels: radar.labels,
+          datasets: [{
+            data: radar.values, borderColor: rc.accent, backgroundColor: hexToRgba(rc.accent, 0.22),
+            pointBackgroundColor: rc.accent, borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+          scales: {
+            r: {
+              min: 0, max: 100, ticks: { display: false, stepSize: 25 },
+              grid: { color: 'rgba(148,163,184,0.2)' }, angleLines: { color: 'rgba(148,163,184,0.2)' },
+              pointLabels: { color: '#e2e8f0', font: { size: 11, weight: '600' } }
+            }
+          }
+        }
+      });
+
+      // Role-Specific Daily Quest List
+      const latest = logs[logs.length - 1] || null;
+      document.getElementById('questDate').textContent = latest ? latest.date : '尚無紀錄';
+      const buffFor = q => {
+        let pct = Math.round(((titleData.buffs[q] || 0) + (titleData.buffs.global || 0)) * 100);
+        eq.forEach(id => {
+          const w = WEAPONS.find(x => x.id === id);
+          if (w && w.quest === q && weaponStates[id]?.unlocked) pct += Math.round(weaponStates[id].buff * 100);
+        });
+        return pct;
+      };
+      const pAct = latest ? checkPillarActive(latest, t) : { spiritActive: false, intelActive: false, bodyActive: false };
+      const insSetLatest = latest?.insight ? classifyInsightSet(latest.category) : { spiritual: false, intellect: false, body: false };
+      const qCatalog = {
+        pillar_spirit: { label: '🕊️ 心柱主動達標（冥想/早睡/心靈洞察）', cur: pAct.spiritActive ? '已達標' : '未達標', tgt: '≥1 項', unit: '', ok: pAct.spiritActive, bq: 'deep_work' },
+        pillar_intel: { label: '🧠 智柱主動達標（深度工作/知識/德文/智識洞察）', cur: pAct.intelActive ? '已達標' : '未達標', tgt: '≥1 項', unit: '', ok: pAct.intelActive, bq: 'deep_work' },
+        pillar_body: { label: '⚔️ 體柱主動達標（運動/飲水/蛋白質/體態洞察）', cur: pAct.bodyActive ? '已達標' : '未達標', tgt: '≥1 項', unit: '', ok: pAct.bodyActive, bq: 'sport' },
+        water: { label: '飲水', cur: latest?.water ?? 0, tgt: t.water, unit: 'L', ok: latest?.water != null && latest.water >= t.water, bq: 'water' },
+        protein: { label: '蛋白質', cur: latest?.protein ?? 0, tgt: t.protein, unit: 'g', ok: latest?.protein != null && latest.protein >= t.protein, bq: 'protein' },
+        sport: { label: '運動 Sport（含 Gym）', cur: latest?.sport_hr ?? 0, tgt: 1.0, unit: 'hr', ok: (latest?.sport_hr || 0) > 0, bq: 'sport' },
+        sleep: { label: '充足睡眠（恢復底盤）', cur: latest?.sleep ?? 0, tgt: `${t.sleep_min}-${t.sleep_max}`, unit: 'hr', ok: latest?.sleep != null && latest.sleep >= t.sleep_min && latest.sleep <= t.sleep_max, bq: 'sleep' },
+        early_bed: { label: '規律入睡（00:00 前）', cur: latest?.bed || '—', tgt: t.bed_guide, unit: '', ok: isBeforeMidnight(latest?.bed), bq: 'sleep' },
+        meditation: { label: '冥想 Active Reload', cur: latest?.meditation_min ?? 0, tgt: t.meditation_min || 10, unit: 'min', ok: (latest?.meditation_min || 0) >= (t.meditation_min || 10), bq: 'deep_work' },
+        deep_work: { label: '深度工作 Deep Work', cur: latest?.deep_work_hr ?? 0, tgt: t.deep_work || 1.0, unit: 'hr', ok: (latest?.deep_work_hr || 0) >= (t.deep_work || 1.0), bq: 'deep_work' },
+        read: { label: '知識輸入（書／講座／片）', cur: latest?.read_hr ?? 0, tgt: 0.2, unit: 'hr', ok: (latest?.read_hr || 0) > 0, bq: 'deep_work' },
+        german: { label: '語言修煉（主線：德文）', cur: latest?.german ?? 0, tgt: t.german_min || 10, unit: 'min', ok: (latest?.german || 0) >= (t.german_min || 10), bq: 'deep_work' },
+        insight_spirit: { label: '心靈洞察（Self-Reflection / Philosophy / Social）', cur: insSetLatest.spiritual ? (latest.category || '通用') : '未填', tgt: '1 則', unit: '', ok: insSetLatest.spiritual, bq: 'deep_work' },
+        insight_intel: { label: '智識洞察（AI / Engineering / Investment / Reading）', cur: insSetLatest.intellect ? (latest.category || '通用') : '未填', tgt: '1 則', unit: '', ok: insSetLatest.intellect, bq: 'deep_work' }
+      };
+      const activeQuests = rc.quests.map(k => qCatalog[k]).filter(Boolean);
+      document.getElementById('dailyQuestList').innerHTML = activeQuests.map(q => {
+        const b = buffFor(q.bq);
+        return `
+          <div class="quest-item ${q.ok ? 'done' : ''}">
+            <span>${q.ok ? '✅' : '▫️'} ${q.label}${b > 0 ? `<span class="buff-tag">總加成 +${b}% XP</span>` : ''}</span>
+            <strong class="${q.ok ? 'ok' : ''}">${esc(q.cur)} / ${esc(q.tgt)} ${q.unit}</strong>
+          </div>
+        `;
+      }).join('');
+      const doneCnt = activeQuests.filter(q => q.ok).length;
+      document.getElementById('questBanner').innerHTML = doneCnt === activeQuests.length
+        ? '<div class="quest-banner quest-cleared">[ QUEST CLEARED ] 本身份今日任務全清！</div>'
+        : `<div class="quest-banner quest-progress">[ IN PROGRESS ] 已完成 ${doneCnt} / ${activeQuests.length} 項任務（零扣分制）</div>`;
+
+      // Split Titles: Active (Tiered Streak with 4-tier chips) + Permanent (with exact requirement & remaining gap)
+      const activeTitles = titleData.titles.filter(x => x.type === 'active');
+      const permTitles = titleData.titles.filter(x => x.type === 'perm');
+      const renderTitleCard = ti => {
+        const cls = ti.unlocked ? 'unlocked' : (ti.lost ? 'lost' : '');
+        const tag = ti.type === 'perm'
+          ? '<span class="title-type type-perm">永久</span>'
+          : (ti.lost ? '<span class="title-type type-lost">斷鏈</span>' : `<span class="title-type type-active">${ti.lv > 0 ? 'Lv.' + ti.lv : '動態'}</span>`);
+        const icon = ti.unlocked ? '★ ' : (ti.lost ? '💔 ' : '🔒 ');
+        const chipsHtml = ti.tierSteps
+          ? `<div class="tier-chip-row">${ti.tierSteps.map(s => `<span class="tier-chip ${s.done ? 'done' : ''}">${s.done ? '✓ ' : '🔒 '}${esc(s.label)}</span>`).join('')}</div>`
+          : '';
+        return `
+          <div class="title-badge ${cls}">
+            ${tag}<strong>${icon}${esc(ti.name)}</strong>
+            <span>${esc(ti.desc)}</span>
+            ${chipsHtml}
+            <div class="title-buff-line">${esc(ti.buffText)}</div>
+          </div>
+        `;
+      };
+      document.getElementById('titleCount').textContent = `${titleData.titles.filter(x => x.unlocked).length}/${titleData.titles.length}`;
+      document.getElementById('titlesContainer').innerHTML = `
+        <div class="title-subhead">🔥 動態稱號（連勝分級遞增：+3% → +5% → +8% → +12%）</div>
+        <div class="titles-grid">${activeTitles.map(renderTitleCard).join('')}</div>
+        <div class="title-subhead">🏆 永久成就（全人・心・智・體 單月爆發 × 長期複利，每項 +2%）</div>
+        <div class="titles-grid">${permTitles.map(renderTitleCard).join('')}</div>
+      `;
+
+      // Armory (5-Tier Forging + Full T1-T5 Threshold Roadmap + Cosmetic Tier Selector)
+      document.getElementById('armorySlots').textContent = `已裝備：${eq.length} / 2（裝備後直接顯示於角色舞台）`;
+      document.getElementById('weaponsGrid').innerHTML = WEAPONS.map(w => {
+        const ws = weaponStates[w.id];
+        const equipped = eq.includes(w.id);
+        const nextText = ws.nextThreshold ? `目前 ${ws.val} ${w.unit} · 尚差 ${ws.nextThreshold - ws.val} ${w.unit} 進階` : `已鍛造至傳說滿階（${ws.val} ${w.unit}）`;
+        const tierChips = w.thresholds.map((th, idx) => {
+          const done = ws.val >= th;
+          const buffPct = Math.round(WEAPON_TIERS[idx].buff * 100);
+          return `<span class="tier-chip ${done ? 'done' : ''}">${done ? '✓' : '🔒'} T${idx+1}:${th}(+${buffPct}%)</span>`;
+        }).join('');
+        const savedWT = CONFIG.weaponVisualTier?.[w.id];
+        let transmogHtml = '';
+        if (ws.unlocked && ws.tier >= 2) {
+          const wOpts = [`<option value="auto" ${savedWT === undefined || savedWT === 'auto' ? 'selected' : ''}>外觀：最高階 (T${ws.tier})</option>`];
+          for (let ti = 1; ti <= ws.tier; ti++) {
+            wOpts.push(`<option value="${ti}" ${savedWT === ti ? 'selected' : ''}>外觀：Tier ${ti} (${WEAPON_TIERS[ti-1].label})</option>`);
+          }
+          transmogHtml = `<select class="transmog-select" style="width:100%;margin-top:6px;font-size:0.75rem;" onchange="setWeaponVisual('${w.id}', this.value)">${wOpts.join('')}</select>`;
+        }
+        return `
+          <div class="weapon-card ${equipped ? 'equipped' : ''} ${ws.unlocked ? '' : 'locked'}">
+            <div>
+              <div class="weapon-head"><span>${w.icon} ${esc(w.name)}</span><span>${ws.label}</span></div>
+              <div class="weapon-stars">${ws.stars} ${ws.unlocked ? `<span style="color:var(--accent);font-size:0.74rem">+${Math.round(ws.buff*100)}% XP</span>` : ''}</div>
+              <div class="weapon-desc">對應任務：<strong>${esc(w.questLabel)}</strong></div>
+              <div class="weapon-desc">${nextText}</div>
+              <div class="mini-bar"><div class="mini-bar-fill" style="width:${ws.pct}%"></div></div>
+              <div class="tier-chip-row">${tierChips}</div>
+              ${transmogHtml}
+            </div>
+            <div>
+              ${ws.unlocked
+                ? `<button class="${equipped ? 'btn-secondary' : 'btn-primary'}" style="width:100%" onclick="toggleWeapon('${w.id}')">${equipped ? '卸下武器' : '裝備出戰'}</button>`
+                : `<button class="btn-secondary" style="width:100%" disabled>尚差 ${ws.nextThreshold - ws.val} ${w.unit}解鎖</button>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Auto Audit
+      const audits = [];
+      const recent30 = logs.slice(-30);
+      recent30.forEach(r => {
+        if (r.water != null && r.water > 10) audits.push({ level: 'bad', text: `${r.date} 飲水填咗 ${r.water} L，疑似打漏小數點` });
+        if (r.protein != null && r.protein > 350) audits.push({ level: 'bad', text: `${r.date} 蛋白質填咗 ${r.protein} g，數值偏高請核對` });
+        if (r.sleep != null && (r.sleep <= 0 || r.sleep > 16)) audits.push({ level: 'bad', text: `${r.date} 睡眠時數異常（${r.sleep} hr），請檢查入睡／起床時間` });
+      });
+      if (logs.length) {
+        const diffDays = Math.floor((new Date() - new Date(logs[logs.length - 1].date + 'T00:00:00')) / 86400000);
+        if (diffDays > 2) audits.push({ level: 'warn', text: `距離最近一次《每日記錄》（${logs[logs.length - 1].date}）已有 ${diffDays} 日未更新。` });
+      }
+      if (recent30.length >= 7) {
+        [
+          { k: '飲水', w: 'Hydro Conduit', r: recent30.filter(x => x.water != null && x.water >= t.water).length / recent30.length },
+          { k: '蛋白質', w: 'Bio-Core', r: recent30.filter(x => x.protein != null && x.protein >= t.protein).length / recent30.length },
+          { k: '充足睡眠', w: 'Midnight Aegis', r: recent30.filter(x => x.sleep != null && x.sleep >= t.sleep_min && x.sleep <= t.sleep_max).length / recent30.length },
+          { k: '深度工作', w: 'Truth Codex', r: recent30.filter(x => (x.deep_work_hr || 0) >= (t.deep_work || 1.0)).length / recent30.length },
+          { k: '冥想', w: 'Truth Codex', r: recent30.filter(x => (x.meditation_min || 0) >= (t.meditation_min || 10)).length / recent30.length }
+        ].forEach(item => {
+          const p = Math.round(item.r * 100);
+          if (p < 30) audits.push({ level: 'warn', text: `近 30 日「${item.k}」達標率僅 ${p}% — 建議裝備 ${item.w} 集中攻堅。` });
+          else if (p >= 90) audits.push({ level: 'ok', text: `近 30 日「${item.k}」達標率達 ${p}% — 可考慮喺試算表《趨勢》Row 5 調高目標。` });
+        });
+      }
+      if (!audits.length) audits.push({ level: 'ok', text: '所有近期數據格式與平衡度正常，無異常紀錄！' });
+      document.getElementById('auditSummary').textContent = `共掃描 ${logs.length} 日紀錄 · ${audits.length} 項診斷`;
+      document.getElementById('auditList').innerHTML = audits.map(a => `<div class="audit-item audit-${a.level}">${esc(a.text)}</div>`).join('');
+    }
+
+    async function loadData(force) {
+      const creds = getApiCreds();
+      const setupEl = document.getElementById('setupScreen');
+      const loadingEl = document.getElementById('loadingBox');
+      const badge = document.getElementById('syncBadge');
+
+      if (!creds.url || !creds.key) {
+        if (setupEl) setupEl.style.display = 'block';
+        if (loadingEl) loadingEl.style.display = 'none';
+        document.getElementById('appMain').style.display = 'none';
+        badge.textContent = '等待首次設定';
+        return;
+      }
+      if (setupEl) setupEl.style.display = 'none';
+
+      const cached = loadCachedDashboard();
+      if (cached && !STATE) {
+        renderAll(cached);
+      }
+
+      if (!navigator.onLine) {
+        badge.textContent = '離線模式（本機快取）';
+        badge.classList.add('badge-offline');
+        if (!cached && loadingEl) {
+          loadingEl.style.display = 'block';
+          loadingEl.innerHTML = '<span class="bad">目前離線且未有本機快取，請連線後再試。</span>';
+        }
+        updateQueueBadgeUI();
+        return;
+      }
+
+      badge.classList.remove('badge-offline');
+      badge.textContent = force ? '強制同步中...' : '同步中...';
+      try {
+        if (getSyncQueue().length > 0) {
+          await flushSyncQueue(false);
+        }
+        const res = await apiGet('dashboard', force ? { force: '1' } : null);
+        if (!res || !res.ok || !res.data) throw new Error((res && res.error) || 'API 回傳異常');
+        saveCachedDashboard(res.data);
+        renderAll(res.data);
+      } catch (err) {
+        if (cached) {
+          badge.textContent = '離線快取：' + (cached.synced_at || '—');
+          badge.classList.add('badge-offline');
+          showToast('<strong>[ OFFLINE ]</strong> 無法連線，已顯示本機快取');
+        } else if (loadingEl) {
+          loadingEl.style.display = 'block';
+          loadingEl.innerHTML = '<span class="bad">載入失敗：' + esc(err.message || err) + '</span>';
+          badge.textContent = '載入失敗';
+        }
+      }
+    }
+
+    function renderAll(data) {
+      STATE = data;
+      CONFIG = normalizeConfig(data.system_config);
+      const rc = getRoleConfig(CONFIG.activeRole);
+      applyTheme(rc.accent);
+      populateConfigForm();
+      populatePwaSettingsFields();
+
+      document.getElementById('loadingBox').style.display = 'none';
+      document.getElementById('appMain').style.display = 'block';
+      const badge = document.getElementById('syncBadge');
+      if (navigator.onLine) badge.classList.remove('badge-offline');
+      badge.textContent = (data.from_cache ? '快取同步：' : '已同步：') + (data.synced_at || '—');
+
+      const t = data.targets || {};
+      document.getElementById('d_water').placeholder = `目標 ${t.water || 3.5}`;
+      document.getElementById('d_german').placeholder = `目標 ${t.german_min || 10}`;
+      document.getElementById('d_deep_work').placeholder = `目標 ${t.deep_work || 1.0}`;
+      document.getElementById('d_meditation').placeholder = `目標 ${t.meditation_min || 10}`;
+      const lblBed = document.getElementById('lbl_bed');
+      const lblWake = document.getElementById('lbl_wake');
+      if (lblBed) lblBed.textContent = `入睡時間（目標 ${t.bed_guide || '00:00'}）`;
+      if (lblWake) lblWake.textContent = `起床時間（目標 ${t.wake_guide || '07:30'}）`;
+
+      const dInput = document.getElementById('d_date');
+      if (!dInput.value) dInput.value = todayISO();
+      loadDayIntoForm(dInput.value);
+      const ibInput = document.getElementById('ib_date');
+      if (!ibInput.value) ibInput.value = todayISO();
+
+      renderHUDAndArmory(data);
+      renderOverview(data);
+      renderGym(data);
+      renderInBody(data);
+      renderWeekly(data);
+    }
+
+    function renderOverview(data) {
+      const logs = data.daily_logs || [];
+      const last7 = logs.slice(-7), last14 = logs.slice(-14);
+      const t = data.targets || {};
+      const w7 = avg(last7.map(r => r.water)), p7 = avg(last7.map(r => r.protein));
+      const dw7 = avg(last7.map(r => r.deep_work_hr)), med7 = avg(last7.map(r => r.meditation_min));
+      const s7 = avg(last7.map(r => r.sleep));
+      const spDays7 = last7.filter(r => (r.sport_hr || 0) > 0).length;
+      const cls = (val, tgt) => val == null ? '' : (val >= tgt ? 'ok' : (val >= tgt * 0.8 ? 'warn' : 'bad'));
+
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="card kpi"><div class="kpi-label">近 7 日平均飲水</div><div class="kpi-val ${cls(w7, t.water)}">${w7 ?? '—'} L</div><div class="kpi-sub">目標：${t.water} L / 日</div></div>
+        <div class="card kpi"><div class="kpi-label">近 7 日平均蛋白質</div><div class="kpi-val ${cls(p7, t.protein)}">${p7 ?? '—'} g</div><div class="kpi-sub">目標：${t.protein} g / 日</div></div>
+        <div class="card kpi"><div class="kpi-label">近 7 日深度工作</div><div class="kpi-val ${cls(dw7, t.deep_work || 1.0)}">${dw7 ?? '—'} hr</div><div class="kpi-sub">目標：${t.deep_work || 1.0} hr / 日</div></div>
+        <div class="card kpi"><div class="kpi-label">近 7 日冥想</div><div class="kpi-val ${cls(med7, t.meditation_min || 10)}">${med7 ?? '—'} min</div><div class="kpi-sub">目標：${t.meditation_min || 10} min / 日</div></div>
+        <div class="card kpi"><div class="kpi-label">近 7 日運動日數</div><div class="kpi-val ${cls(spDays7, t.sport_days || 4)}">${spDays7} / 7 日</div><div class="kpi-sub">目標：≥ ${t.sport_days || 4} 日 / 週（含 Gym）</div></div>
+        <div class="card kpi"><div class="kpi-label">近 7 日平均睡眠</div><div class="kpi-val ${cls(s7, t.sleep_min)}">${s7 ?? '—'} hr</div><div class="kpi-sub">目標：${t.sleep_min}–${t.sleep_max} hr（${t.bed_guide} 睡）</div></div>
+      `;
+
+      const ctx = document.getElementById('habitChart').getContext('2d');
+      if (habitChartInst) habitChartInst.destroy();
+      habitChartInst = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: last14.map(r => r.date.slice(5)),
+          datasets: [
+            { label: '飲水 (L)', data: last14.map(r => r.water), borderColor: '#00d4ff', tension: 0.3, yAxisID: 'y' },
+            { label: '睡眠 (hr)', data: last14.map(r => r.sleep), borderColor: '#a855f7', tension: 0.3, yAxisID: 'y' },
+            { label: '蛋白質 (g)', data: last14.map(r => r.protein), borderColor: '#34d399', tension: 0.3, yAxisID: 'y1' }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#cbd5e1' } } },
+          scales: {
+            x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.08)' } },
+            y: { position: 'left', ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.14)' } },
+            y1: { position: 'right', ticks: { color: '#34d399' }, grid: { drawOnChartArea: false } }
+          }
+        }
+      });
+
+      document.getElementById('recentTable').innerHTML = last14.slice().reverse().map(r => `
+        <tr>
+          <td>${esc(r.date)}</td><td>${r.water ?? '—'}</td><td>${r.protein ?? '—'}</td>
+          <td>${r.read_hr ?? '—'}</td><td>${r.deep_work_hr ?? '—'}</td><td>${r.sport_hr ?? '—'}</td>
+          <td>${r.meditation_min ?? '—'}</td><td>${esc(r.bed || '—')}</td><td>${esc(r.wake || '—')}</td>
+          <td>${r.sleep ?? '—'}</td><td>${r.german ?? '—'}</td><td>${esc(r.remarks || '')}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="12">暫無每日記錄</td></tr>';
+    }
+
+    function renderGym(data) {
+      const m = data.gym_meta || {};
+      document.getElementById('gymKpiGrid').innerHTML = `
+        <div class="card kpi"><div class="kpi-label">最近訓練日</div><div class="kpi-val">${esc(m.last_workout)}</div><div class="kpi-sub">總訓練次數：${m.sessions}</div></div>
+        <div class="card kpi"><div class="kpi-label">已記錄組數</div><div class="kpi-val">${m.recorded_sets}</div><div class="kpi-sub">獨立動作數：${m.unique_exercises}</div></div>
+        <div class="card kpi"><div class="kpi-label">目標體重</div><div class="kpi-val">${m.target_bw} kg</div><div class="kpi-sub">目前體重：${esc(m.actual_bw)}</div></div>
+      `;
+
+      const months = data.gym_months || [];
+      const ctx = document.getElementById('gymChart').getContext('2d');
+      if (gymChartInst) gymChartInst.destroy();
+      gymChartInst = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: months.map(x => x.month),
+          datasets: [
+            { label: 'Volume (kg)', data: months.map(x => x.volume), backgroundColor: 'rgba(0,212,255,0.6)', yAxisID: 'y' },
+            { label: 'Sets', data: months.map(x => x.sets), type: 'line', borderColor: '#fbbf24', tension: 0.3, yAxisID: 'y1' }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#cbd5e1' } } },
+          scales: {
+            x: { ticks: { color: '#94a3b8' } },
+            y: { position: 'left', ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.14)' } },
+            y1: { position: 'right', ticks: { color: '#fbbf24' }, grid: { drawOnChartArea: false } }
+          }
+        }
+      });
+
+      const mm = data.muscle_months || [];
+      const rows = (data.muscle_rows || []).filter(r => String(r.muscle || '').trim().toLowerCase() !== 'unclassified');
+      const head = '<thead><tr><th>肌群</th>' + mm.map(x => `<th>${esc(x)}</th>`).join('') + '</tr></thead>';
+      const body = '<tbody>' + rows.map(r => {
+        const cells = r.counts.map(c => {
+          const bg = c >= 30 ? 'rgba(52,211,153,0.4)' : c >= 15 ? 'rgba(0,212,255,0.34)' : c > 0 ? 'rgba(148,163,184,0.22)' : 'transparent';
+          return `<td><span class="heat" style="background:${bg}">${c}</span></td>`;
+        }).join('');
+        return `<tr><td>${esc(r.muscle)}</td>${cells}</tr>`;
+      }).join('') + '</tbody>';
+      document.getElementById('muscleTable').innerHTML = head + body;
+    }
+
+    function renderInBody(data) {
+      const logs = data.inbody_logs || [];
+      document.getElementById('inbodyTable').innerHTML = logs.slice().reverse().map(r => `
+        <tr>
+          <td>${esc(r.date)}</td><td>${r.weight ?? '—'}</td><td>${r.smm ?? '—'}</td>
+          <td>${r.bfm ?? '—'}</td><td>${r.pbf != null ? r.pbf + '%' : '—'}</td>
+          <td>${r.vf ?? '—'}</td><td>${esc(r.note || '')}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="7">暫無 InBody 記錄</td></tr>';
+    }
+
+    function switchRepTab(repIdx, tabKey, btn) {
+      const box = document.getElementById('rep-drawer-' + repIdx);
+      if (!box) return;
+      box.querySelectorAll('.rep-subtab').forEach(b => b.classList.remove('active'));
+      box.querySelectorAll('.rep-subpane').forEach(p => p.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const pane = box.querySelector(`[data-pane="${tabKey}"]`);
+      if (pane) pane.classList.add('active');
+    }
+
+    function renderWeekly(data) {
+      const reps = data.weekly_reports || [];
+      if (!reps.length) {
+        document.getElementById('weeklyList').innerHTML = '<p style="color:var(--muted)">暫無系統週報記錄</p>';
+        return;
+      }
+
+      const getField = (rep, keys) => {
+        const lowerMap = {};
+        Object.keys(rep).forEach(k => { lowerMap[k.toLowerCase().trim()] = rep[k]; });
+        for (const k of keys) {
+          const val = lowerMap[k.toLowerCase()];
+          if (val !== undefined && val !== null && String(val).trim() !== '') return String(val).trim();
+        }
+        return '';
+      };
+
+      // Parenthesis-safe splitter: never breaks inside (...) or （...）
+      const splitTopLevel = (str, delims) => {
+        const out = [];
+        let cur = '', depth = 0;
+        for (const ch of String(str || '')) {
+          if (ch === '(' || ch === '（' || ch === '[' || ch === '【') { depth++; cur += ch; }
+          else if (ch === ')' || ch === '）' || ch === ']' || ch === '】') { depth = Math.max(0, depth - 1); cur += ch; }
+          else if (depth === 0 && delims.includes(ch)) {
+            if (cur.trim()) out.push(cur.trim());
+            cur = '';
+          } else { cur += ch; }
+        }
+        if (cur.trim()) out.push(cur.trim());
+        return out;
+      };
+
+      const pickLineEmoji = line => {
+        if (/蛋白質|蛋白|分餐|早餐|午餐|晚餐/.test(line)) return '🥩';
+        if (/飲水|喝水|支水/.test(line)) return '💧';
+        if (/Gym|Strong CSV|有效組|肌群|訓練量|體重|InBody/i.test(line)) return '🏋️';
+        if (/運動|Sport|活動/i.test(line)) return '🏃';
+        if (/就寢|入睡|早睡|晚睡|00:00|23:30/.test(line)) return '🛏️';
+        if (/睡眠|短睡|補眠|起床/.test(line)) return '🌙';
+        if (/知識輸入|閱讀|讀書/.test(line)) return '📚';
+        if (/德文|語言/.test(line)) return '🇩🇪';
+        if (/深度工作|Deep Work/i.test(line)) return '💻';
+        if (/冥想|Active Reload/i.test(line)) return '🧘';
+        if (/洞察|心得|反思|Insight/i.test(line)) return '💡';
+        if (/缺口|未記錄|未匯入|空白/.test(line)) return '⚠️';
+        return '📌';
+      };
+
+      const formatEmojiLine = line => {
+        const colonIdx = line.search(/[：:]/);
+        if (colonIdx > 0 && colonIdx <= 18) {
+          return `<strong>${esc(line.slice(0, colonIdx + 1))}</strong>${esc(line.slice(colonIdx + 1))}`;
+        }
+        const leadM = line.match(/^([^0-9\s(（]{2,12}(?:[（(][^）)]{1,14}[）)])?)(.+)$/);
+        if (leadM) {
+          return `<strong>${esc(leadM[1])}</strong>${esc(leadM[2])}`;
+        }
+        return esc(line);
+      };
+
+      const toBullets = txt => {
+        const items = splitTopLevel(txt, ['\n', '；', '。', '|', '｜'])
+          .map(s => s.replace(/^[\s•·\-–—]+/, '').trim())
+          .filter(Boolean);
+        if (!items.length) return '';
+        return `<ul class="rep-bullets">${items.map(line => `<li><span class="rep-row-ico">${pickLineEmoji(line)}</span><span class="rep-row-txt">${formatEmojiLine(line)}</span></li>`).join('')}</ul>`;
+      };
+
+      const renderKpiRow = raw => {
+        if (!raw) return '';
+        const parts = splitTopLevel(raw, ['|', '｜', '\n']);
+        if (!parts.length) return '';
+        return `<div class="rep-kpi-row">${parts.map(seg => {
+          const m = seg.match(/^([^\s(（]+)\s+([^\s(（]+)(?:\s*[（(](.+)[）)])?$/);
+          if (!m) return `<div class="rep-kpi-item"><span class="rep-kpi-lbl">${pickLineEmoji(seg)} ${esc(seg)}</span></div>`;
+          const [, lbl, val, sub] = m;
+          const pctM = (sub || seg).match(/(\d+(?:\.\d+)?)%/);
+          const ratioM = (sub || seg).match(/(\d+\/\d+)/);
+          const pct = pctM ? parseFloat(pctM[1]) : null;
+          const cls = pct === null ? '' : (pct >= 70 ? 'ok' : (pct >= 40 ? 'warn' : 'bad'));
+          const shortBadge = [ratioM ? ratioM[1] : '', pctM ? pctM[0] : ''].filter(Boolean).join(' · ') || (sub ? sub.split(/[；,;，]/)[0].trim() : '');
+          return `
+            <div class="rep-kpi-item" title="${esc(sub || seg)}">
+              <span class="rep-kpi-lbl">${pickLineEmoji(lbl)} ${esc(lbl)}</span>
+              <span class="rep-kpi-val">${esc(val)}</span>
+              ${shortBadge ? `<span class="rep-kpi-badge ${cls}">${esc(shortBadge)}</span>` : ''}
+            </div>
+          `;
+        }).join('')}</div>`;
+      };
+
+      const parseDiagnostics = raw => {
+        const out = { bottleneck: '', gap: '', experiment: '', fallback: '' };
+        if (!raw) return out;
+        const re = /【([^】]+)】([^【]*)/g;
+        let m, found = false;
+        while ((m = re.exec(raw)) !== null) {
+          found = true;
+          const title = m[1].trim(), text = m[2].trim();
+          if (/瓶頸/.test(title)) out.bottleneck = text;
+          else if (/缺口/.test(title)) out.gap = text;
+          else if (/實驗/.test(title)) out.experiment = text;
+          else out.fallback += (out.fallback ? '\n' : '') + `${title}：${text}`;
+        }
+        if (!found) out.fallback = raw;
+        return out;
+      };
+
+      const renderQuests = raw => {
+        if (!raw) return '';
+        const items = raw.split(/\n+|(?=(?:^|\s)\d+\.\s)/).map(s => s.trim()).filter(Boolean);
+        if (!items.length) return toBullets(raw);
+        let doneCnt = 0;
+        const rows = items.map((item, i) => {
+          let body = item.replace(/^\d+\.\s*/, '').trim();
+          let tagHtml = '';
+          let isDone = false;
+          const tagM = body.match(/^\[([^\]]+)\]\s*/);
+          if (tagM) {
+            const tagTxt = tagM[1];
+            isDone = /已完成|完成/.test(tagTxt);
+            if (isDone) doneCnt++;
+            tagHtml = `<span class="rep-q-tag ${isDone ? 'done' : ''}">${esc(tagTxt)}</span>`;
+            body = body.slice(tagM[0].length);
+          }
+          const topBadge = i === 0 ? '<span class="rep-q-tag top">⭐ 首選突破</span>' : '';
+          const xpBadge = `<span class="rep-q-xp ${isDone ? 'earned' : ''}">${isDone ? '+150 XP 已領取' : '賞金 +150 XP'}</span>`;
+          let targetHtml = '';
+          const tgtM = body.match(/[（(](目標[：:][^）)]+)[）)]\s*$/);
+          if (tgtM) {
+            targetHtml = `<span class="rep-q-tgt">🎯 ${esc(tgtM[1])}</span>`;
+            body = body.slice(0, tgtM.index).trim();
+          }
+          return `
+            <div class="rep-quest-item">
+              <div class="rep-q-num">${i + 1}</div>
+              <div class="rep-q-content">${topBadge}${tagHtml}${esc(body)}${xpBadge}${targetHtml}</div>
+            </div>
+          `;
+        }).join('');
+        const clearBanner = (items.length > 0 && doneCnt === items.length)
+          ? '<div class="rep-bounty-clear">🏆 賞金任務全清！已額外派發 +100 全人 XP</div>'
+          : '';
+        return `<div class="rep-quest-list">${rows}</div>${clearBanner}`;
+      };
+
+      const renderCoveragePills = raw => {
+        if (!raw) return '';
+        const parts = splitTopLevel(raw, ['|', '｜', '\n']);
+        return `<div class="rep-cov-row">${parts.map(seg => {
+          const isMiss = /0\/7|未記錄|未匯入|空白/.test(seg);
+          const isFull = /100%|7\/7/.test(seg) && !/均為\s*0|均為0/.test(seg);
+          const cls = isMiss ? 'miss' : (isFull ? 'full' : '');
+          return `<span class="cov-pill ${cls}">${esc(seg)}</span>`;
+        }).join('')}</div>`;
+      };
+
+      document.getElementById('weeklyList').innerHTML = reps.map((rep, idx) => {
+        const weekId = getField(rep, ['Week_ID', 'week_id', 'Week']) || `週報 #${reps.length - idx}`;
+        const dateRange = getField(rep, ['Date_Range', 'date_range', 'Dates']);
+        const updatedAt = getField(rep, ['Updated_At', 'updated_at']);
+        const metrics = getField(rep, ['Metrics_Summary', 'metrics_summary']);
+        const logged = getField(rep, ['Logged_Days', 'logged_days']);
+        const quests = getField(rep, ['Next_Week_Quests', 'next_week_quests']);
+        const diag = parseDiagnostics(getField(rep, ['Continuous_Improvement', 'continuous_improvement']));
+
+        const bodyTxt = getField(rep, ['Body (體)', 'Body', 'body']);
+        const intelTxt = getField(rep, ['Intellect (智)', 'Intellect', 'intellect']);
+        const spiritTxt = getField(rep, ['Spiritual (心)', 'Spiritual', 'spiritual']);
+        const has3Pillars = !!(bodyTxt || intelTxt || spiritTxt);
+
+        const domainPanes = has3Pillars
+          ? [
+              { key: 'body', label: '⚔️ 體 · Body', html: toBullets(bodyTxt) },
+              { key: 'intellect', label: '🧠 智 · Intellect', html: toBullets(intelTxt) },
+              { key: 'spiritual', label: '🕊️ 心 · Spiritual', html: toBullets(spiritTxt) }
+            ]
+          : [
+              { key: 'nutrition', label: '🥩 營養', html: toBullets(getField(rep, ['Nutrition', 'nutrition'])) },
+              { key: 'recovery', label: '🌙 睡眠', html: toBullets(getField(rep, ['Recovery', 'recovery'])) },
+              { key: 'fitness', label: '🏋️ 運動', html: toBullets(getField(rep, ['Fitness', 'fitness'])) },
+              { key: 'learning', label: '📚 學習', html: toBullets(getField(rep, ['Learning', 'learning'])) }
+            ];
+
+        const panes = [
+          ...domainPanes,
+          { key: 'coverage', label: '📋 覆蓋率 & 缺口', html: (logged ? renderCoveragePills(logged) : '') + (diag.gap ? toBullets(diag.gap) : '') }
+        ].filter(p => p.html);
+
+        const drawerSummary = has3Pillars
+          ? '展開詳細分析（體 · 智 · 心 · 覆蓋率）'
+          : '展開詳細領域分析（營養 · 睡眠 · 運動 · 學習 · 覆蓋率）';
+
+        return `
+          <details class="rep-acc" ${idx === 0 ? 'open' : ''}>
+            <summary>
+              <span class="rep-title">${idx === 0 ? '🔥 ' : '📄 '}${esc(weekId)}${dateRange ? ' · ' + esc(dateRange) : ''}</span>
+              ${updatedAt ? `<span class="rep-meta">更新：${esc(updatedAt)}</span>` : ''}
+            </summary>
+            <div class="rep-body">
+              ${metrics ? renderKpiRow(metrics) : ''}
+
+              ${(diag.bottleneck || diag.fallback) ? `
+                <div class="rep-focus-item ${diag.bottleneck ? 'bad' : ''}">
+                  <div class="rep-focus-title">${diag.bottleneck ? '🚨 本週最大瓶頸' : '🔍 系統診斷'}</div>
+                  ${toBullets(diag.bottleneck || diag.fallback)}
+                </div>
+              ` : ''}
+
+              ${quests ? `
+                <div>
+                  <div class="rep-sec-hdr-row">
+                    <span class="rep-sec-hdr" style="margin-bottom:0;">💰 賞金任務</span>
+                    <span class="rep-sec-sub">每完成 1 項 +150 XP · 全清額外 +100 全人 XP</span>
+                  </div>
+                  ${renderQuests(quests)}
+                </div>
+              ` : ''}
+
+              ${panes.length ? `
+                <details class="rep-drawer" id="rep-drawer-${idx}">
+                  <summary><span class="rep-arrow">▸</span> ${drawerSummary}</summary>
+                  <div class="rep-subtabs">
+                    ${panes.map((p, pi) => `<button type="button" class="rep-subtab ${pi === 0 ? 'active' : ''}" onclick="switchRepTab(${idx}, '${p.key}', this)">${p.label}</button>`).join('')}
+                  </div>
+                  ${panes.map((p, pi) => `<div class="rep-subpane ${pi === 0 ? 'active' : ''}" data-pane="${p.key}">${p.html}</div>`).join('')}
+                </details>
+              ` : ''}
+            </div>
+          </details>
+        `;
+      }).join('');
+    }
+
+    function valNum(id) {
+      const v = document.getElementById(id).value;
+      return v === '' ? null : Number(v);
+    }
+
+    let ACTIVE_PROTEIN_FIELD = 'd_breakfast';
+
+    function selectProteinMeal(fieldId, btn) {
+      ACTIVE_PROTEIN_FIELD = fieldId;
+      document.querySelectorAll('.meal-chip').forEach(b => b.classList.toggle('on', b === btn));
+    }
+
+    function addProtein(delta) {
+      addNum(ACTIVE_PROTEIN_FIELD, delta, 0);
+    }
+
+    function clearField(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.value = '';
+      updateLiveDailyPreview();
+      showToast('<strong>[ QUICK ]</strong> 已清空該欄（記得按儲存）');
+    }
+
+    function formatDurationSmart(hr) {
+      const mins = Math.round((hr || 0) * 60);
+      if (mins <= 0) return '0m';
+      if (mins < 60) return `${mins}m`;
+      const cleanHr = Math.round((mins / 60) * 100) / 100;
+      return `${cleanHr}hr`;
+    }
+
+    function addMinToHr(id, mins) {
+      const el = document.getElementById(id);
+      const curHr = parseFloat(el.value) || 0;
+      const nextMins = Math.max(0, Math.round(curHr * 60 + mins));
+      const nextHr = Math.round((nextMins / 60) * 100) / 100;
+      el.value = nextMins === 0 ? '0' : nextHr;
+      updateLiveDailyPreview();
+      const disp = nextMins < 60 ? `${nextMins}m` : `${nextHr}hr（${nextMins}m）`;
+      showToast(`<strong>[ QUICK ]</strong> 累計 ${disp}（記得按儲存）`);
+    }
+
+    function toggleCategory(cat) {
+      const el = document.getElementById('d_category');
+      const cur = el.value.split(/[;；,，、/|]+/).map(s => s.trim()).filter(Boolean);
+      const idx = cur.findIndex(x => x.toLowerCase() === cat.toLowerCase());
+      if (idx >= 0) cur.splice(idx, 1);
+      else cur.push(cat);
+      el.value = cur.join('; ');
+      syncQuickChipsUI();
+      updateLiveDailyPreview();
+    }
+
+    function toggleFreezeTag(tag) {
+      const el = document.getElementById('d_remarks');
+      const token = `[${tag}]`;
+      const cur = el.value.trim();
+      if (cur.toUpperCase().includes(token)) {
+        el.value = cur.replace(new RegExp(`\\s*\\[${tag}\\]\\s*`, 'ig'), ' ').trim();
+      } else {
+        el.value = cur ? `${cur} ${token}` : token;
+      }
+      syncQuickChipsUI();
+      updateLiveDailyPreview();
+    }
+
+    function syncQuickChipsUI() {
+      const cats = (document.getElementById('d_category')?.value || '')
+        .split(/[;；,，、/|]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
+      document.querySelectorAll('.cat-chip').forEach(btn => {
+        btn.classList.toggle('on', cats.includes((btn.dataset.cat || '').toLowerCase()));
+      });
+      const rem = (document.getElementById('d_remarks')?.value || '').toUpperCase();
+      document.querySelectorAll('.freeze-chip').forEach(btn => {
+        btn.classList.toggle('on', rem.includes(`[${(btn.dataset.tag || '').toUpperCase()}]`));
+      });
+    }
+
+    function loadDayIntoForm(dateStr) {
+      const logs = (STATE && STATE.daily_logs) || [];
+      const row = logs.find(r => r.date === dateStr);
+      const setF = (id, v) => { document.getElementById(id).value = (v !== null && v !== undefined) ? v : ''; };
+      setF('d_water', row?.water);
+      setF('d_breakfast', row?.breakfast);
+      setF('d_lunch', row?.lunch);
+      setF('d_dinner', row?.dinner);
+      setF('d_shake', row?.shake);
+      setF('d_read', row?.read_hr);
+      setF('d_deep_work', row?.deep_work_hr);
+      setF('d_meditation', row?.meditation_min);
+      setF('d_sport', row?.sport_hr);
+      setF('d_bed', row?.bed);
+      setF('d_wake', row?.wake);
+      setF('d_german', row?.german);
+      setF('d_category', row?.category);
+      setF('d_remarks', row?.remarks);
+      setF('d_insight', row?.insight);
+      const hint = document.getElementById('dailyLoadedHint');
+      if (hint) hint.textContent = row ? `已載入 ${dateStr} 現有紀錄` : `${dateStr} 暫無紀錄（全新輸入）`;
+      syncQuickChipsUI();
+      updateLiveDailyPreview();
+    }
+
+    function calcSleepHrs(bed, wake) {
+      if (!bed || !wake) return null;
+      const [bh, bm] = bed.split(':').map(Number);
+      const [wh, wm] = wake.split(':').map(Number);
+      if ([bh, bm, wh, wm].some(isNaN)) return null;
+      let mins = (wh * 60 + wm) - (bh * 60 + bm);
+      if (mins <= 0) mins += 1440;
+      return Math.round((mins / 60) * 10) / 10;
+    }
+
+    function updateLiveDailyPreview() {
+      const bar = document.getElementById('liveTargetBar');
+      if (!bar) return;
+      syncQuickChipsUI();
+      const t = (STATE && STATE.targets) || { water: 3.5, protein: 120, deep_work: 1.0, meditation_min: 10, sleep_min: 7, sleep_max: 9, german_min: 10 };
+      const n = id => { const v = parseFloat(document.getElementById(id)?.value); return isNaN(v) ? 0 : v; };
+      const prot = Math.round(n('d_breakfast') + n('d_lunch') + n('d_dinner') + n('d_shake'));
+      const water = Math.round(n('d_water') * 100) / 100;
+      const dw = Math.round(n('d_deep_work') * 100) / 100;
+      const med = Math.round(n('d_meditation'));
+      const read = Math.round(n('d_read') * 100) / 100;
+      const sport = Math.round(n('d_sport') * 100) / 100;
+      const german = Math.round(n('d_german'));
+      const bed = document.getElementById('d_bed')?.value || '';
+      const wake = document.getElementById('d_wake')?.value || '';
+      const remarks = document.getElementById('d_remarks')?.value || '';
+      const sleep = calcSleepHrs(bed, wake);
+
+      const protHit = prot >= t.protein;
+      const waterHit = water >= t.water;
+      const dwHit = dw >= (t.deep_work || 1.0);
+      const medHit = med >= (t.meditation_min || 10);
+      const readHit = read >= 0.16;
+      const sportHit = sport > 0;
+      const sleepHit = sleep != null && sleep >= t.sleep_min && sleep <= t.sleep_max;
+      const earlyHit = isBeforeMidnight(bed);
+      const germanHit = german >= (t.german_min || 10);
+      const freezeOn = isFreezeDay(remarks);
+      const hrWithMin = hr => formatDurationSmart(hr);
+
+      bar.innerHTML = `
+        <span class="live-pill ${protHit ? 'hit' : (prot > 0 ? 'part' : '')}">🥩 蛋白質：${prot} / ${t.protein}g ${protHit ? '✅' : `(差 ${Math.max(0, t.protein - prot)}g)`}</span>
+        <span class="live-pill ${waterHit ? 'hit' : (water > 0 ? 'part' : '')}">💧 飲水：${water} / ${t.water}L ${waterHit ? '✅' : ''}</span>
+        <span class="live-pill ${dwHit ? 'hit' : (dw > 0 ? 'part' : '')}">💻 深度工作：${hrWithMin(dw)} ${dwHit ? '✅' : ''}</span>
+        <span class="live-pill ${medHit ? 'hit' : (med > 0 ? 'part' : '')}">🧘 冥想：${med} / ${t.meditation_min || 10}m ${medHit ? '✅' : ''}</span>
+        <span class="live-pill ${readHit ? 'hit' : (read > 0 ? 'part' : '')}">📚 知識輸入：${hrWithMin(read)} ${readHit ? '✅' : ''}</span>
+        <span class="live-pill ${sportHit ? 'hit' : ''}">🏃 運動：${hrWithMin(sport)} ${sportHit ? '✅' : ''}</span>
+        <span class="live-pill ${sleepHit ? 'hit' : (sleep != null ? 'part' : '')}">🌙 睡眠：${sleep != null ? sleep + 'hr' : '—'}${sleepHit ? ' ✅' : ''}${earlyHit ? ' · 早睡⭐' : ''}</span>
+        <span class="live-pill ${germanHit ? 'hit' : (german > 0 ? 'part' : '')}">🇩🇪 德文：${german} / ${t.german_min || 10}m ${germanHit ? '✅' : ''}</span>
+        ${freezeOn ? '<span class="live-pill freeze">🛡️ 連勝保護啟用（今日不斷鏈）</span>' : ''}
+      `;
+    }
+
+    function addNum(id, delta, decimals) {
+      const el = document.getElementById(id);
+      const cur = parseFloat(el.value) || 0;
+      const next = Math.max(0, Math.round((cur + delta) * Math.pow(10, decimals)) / Math.pow(10, decimals));
+      el.value = decimals > 0 ? Number(next.toFixed(decimals)) : next;
+      updateLiveDailyPreview();
+      showToast(`<strong>[ QUICK ADD ]</strong> 已更新為 ${el.value}（記得按儲存）`);
+    }
+
+    function setVal(id, val) {
+      const el = document.getElementById(id);
+      el.value = val;
+      updateLiveDailyPreview();
+      showToast(`<strong>[ PRESET ]</strong> 已套用 ${val}（記得按儲存）`);
+    }
+
+    async function submitDaily(e) {
+      e.preventDefault();
+      const btn = document.getElementById('dailyBtn'), st = document.getElementById('dailyStatus');
+      btn.disabled = true; st.textContent = '儲存中...'; st.className = 'status-msg';
+      const entry = {
+        date: document.getElementById('d_date').value,
+        water: valNum('d_water'), breakfast: valNum('d_breakfast'), lunch: valNum('d_lunch'),
+        dinner: valNum('d_dinner'), shake: valNum('d_shake'), read_hr: valNum('d_read'),
+        deep_work_hr: valNum('d_deep_work'), meditation_min: valNum('d_meditation'),
+        sport_hr: valNum('d_sport'), bed: document.getElementById('d_bed').value || null,
+        wake: document.getElementById('d_wake').value || null, german: valNum('d_german'),
+        category: document.getElementById('d_category').value.trim(),
+        remarks: document.getElementById('d_remarks').value.trim(),
+        insight: document.getElementById('d_insight').value.trim()
+      };
+      try {
+        if (!navigator.onLine) throw new Error('offline');
+        const res = await apiPost('saveDaily', { entry });
+        if (!res || !res.ok || !res.data) throw new Error((res && res.error) || 'API 寫入失敗');
+        saveCachedDashboard(res.data);
+        btn.disabled = false; st.textContent = '已成功寫入並更新 4 大身份 XP！'; st.className = 'status-msg ok';
+        showToast('<strong>[ SYSTEM ]</strong> 每日紀錄已更新，心智體 XP 已重算！');
+        renderAll(res.data);
+      } catch (err) {
+        enqueueOp({ type: 'daily', entry });
+        applyOptimisticDaily(entry);
+        btn.disabled = false; st.textContent = '已離線暫存，有網會自動上傳同步！'; st.className = 'status-msg ok';
+        showToast('<strong>[ OFFLINE ]</strong> 每日紀錄已加入待同步佇列');
+      }
+    }
+
+    async function submitInBody(e) {
+      e.preventDefault();
+      const btn = document.getElementById('ibBtn'), st = document.getElementById('ibStatus');
+      btn.disabled = true; st.textContent = '寫入中...'; st.className = 'status-msg';
+      const entry = {
+        date: document.getElementById('ib_date').value, weight: valNum('ib_weight'),
+        smm: valNum('ib_smm'), bfm: valNum('ib_bfm'), pbf: valNum('ib_pbf'),
+        vf: valNum('ib_vf'), note: document.getElementById('ib_note').value.trim()
+      };
+      try {
+        if (!navigator.onLine) throw new Error('offline');
+        const res = await apiPost('saveInBody', { entry });
+        if (!res || !res.ok || !res.data) throw new Error((res && res.error) || 'API 寫入失敗');
+        saveCachedDashboard(res.data);
+        btn.disabled = false; st.textContent = '已成功新增 InBody 記錄！'; st.className = 'status-msg ok';
+        document.getElementById('inbodyForm').reset();
+        showToast('<strong>[ SYSTEM ]</strong> InBody 已同步，體格進度已更新！');
+        renderAll(res.data);
+      } catch (err) {
+        enqueueOp({ type: 'inbody', entry });
+        applyOptimisticInBody(entry);
+        btn.disabled = false; st.textContent = '已離線暫存，有網會自動上傳同步！'; st.className = 'status-msg ok';
+        document.getElementById('inbodyForm').reset();
+        showToast('<strong>[ OFFLINE ]</strong> InBody 記錄已加入待同步佇列');
+      }
+    }
+
+    initStaticUI();
+    populatePwaSettingsFields();
+    loadData(false);
+  </script>
+</body>
+</html>
