@@ -179,11 +179,14 @@ function revoEnhanceHeroStage(roleKey, buildScale, titleFx) {
 
   const key = String(roleKey || 'ceo').toLowerCase();
   const asset = REVO_V6_ROLE_ASSETS[key] || REVO_V6_ROLE_ASSETS.ceo;
+  const roleBucket = (key === 'intellect' || key === 'engineer') ? 'engineer'
+    : (key === 'spiritual' || key === 'teacher') ? 'teacher'
+    : (key === 'body' || key === 'hunter') ? 'hunter' : 'ceo';
   const pct = Math.round((buildScale || 0) * 100);
   const buildLabel = pct >= 75 ? '君主重裝體格' : (pct >= 40 ? '倒三角運動員' : '精瘦獵手體態');
   const scaleCss = (0.95 + (buildScale || 0) * 0.11).toFixed(3);
 
-  const fxClasses = [];
+  const fxClasses = ['role-' + roleBucket];
   const fxTags = [];
   if (titleFx) {
     if (titleFx.streak) { fxClasses.push('fx-streak'); fxTags.push({ t: '🔥 連勝烈焰框', gold: true }); }
@@ -206,6 +209,7 @@ function revoEnhanceHeroStage(roleKey, buildScale, titleFx) {
       <div class="revo-hero-frame ${fxClasses.join(' ')}" style="--revo-build-scale:${scaleCss};">
         <div class="revo-hero-ring"></div>
         <img class="revo-hero-media" id="revoHeroImg" src="${asset.img}" alt="${asset.title}" />
+        <div class="revo-role-fx"></div>
         <div class="revo-hero-vignette"></div>
         <div class="revo-aura-layer"></div>
         <div class="revo-build-pill">BUILD ${pct}% · ${buildLabel}</div>

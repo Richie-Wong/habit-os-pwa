@@ -339,10 +339,69 @@ body {
   100% { transform: translateX(130%); }
 }
 
+/* ===== Role-Specific 60fps 2.5D Motion Layers (All 4 Archetypes) ===== */
+.revo-role-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+}
+.revo-hero-frame.role-ceo .revo-role-fx::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(125deg, transparent 36%, rgba(245, 196, 81, 0.16) 49%, rgba(56, 189, 248, 0.14) 53%, transparent 66%);
+  animation: revoCeoSweep 5.5s ease-in-out infinite;
+}
+.revo-hero-frame.role-engineer .revo-role-fx::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 26%;
+  top: -30%;
+  background: linear-gradient(180deg, transparent, rgba(56, 189, 248, 0.24), transparent);
+  border-bottom: 1px solid rgba(125, 211, 252, 0.45);
+  animation: revoEngScan 4.2s linear infinite;
+}
+.revo-hero-frame.role-teacher .revo-role-fx::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 24% 28%, rgba(167, 139, 250, 0.22), transparent 34%),
+    radial-gradient(circle at 76% 64%, rgba(56, 189, 248, 0.20), transparent 36%);
+  animation: revoStarDrift 4.8s ease-in-out infinite alternate;
+}
+.revo-hero-frame.role-hunter .revo-role-fx::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 42%, rgba(56, 189, 248, 0.22), rgba(245, 196, 81, 0.10) 45%, transparent 72%);
+  animation: revoHunterSurge 3.2s ease-in-out infinite;
+}
+@keyframes revoCeoSweep {
+  0%, 100% { transform: translateX(-65%); opacity: 0.4; }
+  50% { transform: translateX(65%); opacity: 0.95; }
+}
+@keyframes revoEngScan {
+  0% { top: -30%; opacity: 0; }
+  15%, 85% { opacity: 0.85; }
+  100% { top: 110%; opacity: 0; }
+}
+@keyframes revoHunterSurge {
+  0%, 100% { opacity: 0.25; transform: scale(0.98); }
+  45% { opacity: 0.85; transform: scale(1.03); }
+  52% { opacity: 0.35; }
+  58% { opacity: 0.95; }
+}
+
 /* Reduced Motion Accessibility Guardrail */
 @media (prefers-reduced-motion: reduce) {
   .revo-hero-media,
   .revo-hero-ring,
+  .revo-role-fx::after,
   .xp-bar-fill::after,
   .weapon-card .revo-wp-art-box::after {
     animation: none !important;
