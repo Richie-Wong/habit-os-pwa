@@ -1,32 +1,8 @@
 /* =========================================================
- * R.EVO v6.0 — SOLO MONARCH VISUAL & 60FPS FX ENGINE
- * - Hybrid 2.5D Monarch Character Stage (MP4 Loop / Static Portrait / SVG Fallback)
- * - Gym XP / SMM Physique Tier Scaling & Live Title Aura Layers
- * - 5-Tier Armory Artwork Progression (T1 → T5)
- * - On-Demand 60fps Canvas Energy Orbs, Shockwaves & Rank-Up Embers (0% Idle CPU)
+ * R.EVO v6.0.3 — ON-DEMAND 60FPS CANVAS FX ENGINE (0% IDLE CPU)
+ * Homing Energy Orbs, Shockwaves & Rank-Up Supernova Particles
  * ========================================================= */
 
-const REVO_V6_ROLE_ASSETS = {
-  ceo: { mp4: './assets/role-ceo.mp4', img: './assets/role-ceo.jpg', title: 'ENTREPRENEUR · 藍金統御者' },
-  holistic: { mp4: './assets/role-ceo.mp4', img: './assets/role-ceo.jpg', title: 'HOLISTIC · 藍金統御者' },
-  overall: { mp4: './assets/role-ceo.mp4', img: './assets/role-ceo.jpg', title: 'ENTREPRENEUR · 藍金統御者' },
-  intellect: { mp4: './assets/role-engineer.mp4', img: './assets/role-engineer.jpg', title: 'ENGINEER · 全息構築師' },
-  engineer: { mp4: './assets/role-engineer.mp4', img: './assets/role-engineer.jpg', title: 'ENGINEER · 全息構築師' },
-  spiritual: { mp4: './assets/role-teacher.mp4', img: './assets/role-teacher.jpg', title: 'TEACHER · 星流導師' },
-  teacher: { mp4: './assets/role-teacher.mp4', img: './assets/role-teacher.jpg', title: 'TEACHER · 星流導師' },
-  body: { mp4: './assets/role-hunter.mp4', img: './assets/role-hunter.jpg', title: 'HUNTER · 鍛鋼獵手' },
-  hunter: { mp4: './assets/role-hunter.mp4', img: './assets/role-hunter.jpg', title: 'HUNTER · 鍛鋼獵手' }
-};
-
-const REVO_V6_WEAPON_ART = {
-  barbell: './assets/wp-barbell.jpg',
-  hourglass: './assets/wp-hourglass.jpg',
-  forge: './assets/wp-forge.jpg',
-  conduit: './assets/wp-conduit.jpg',
-  codex: './assets/wp-codex.jpg'
-};
-
-/* ===== On-Demand 60fps Canvas Particle & Shockwave Engine ===== */
 const RevoFxV6 = (() => {
   let particles = [];
   let rings = [];
@@ -60,7 +36,6 @@ const RevoFxV6 = (() => {
     const { ctx, w, h } = env;
     ctx.clearRect(0, 0, w, h);
 
-    // Update & draw expanding shockwave rings
     for (let i = rings.length - 1; i >= 0; i--) {
       const r = rings[i];
       r.radius += (r.maxRadius - r.radius) * 0.14;
@@ -75,7 +50,6 @@ const RevoFxV6 = (() => {
       ctx.restore();
     }
 
-    // Update & draw particles / homing energy orbs
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       if (p.homing) {
@@ -172,63 +146,7 @@ const RevoFxV6 = (() => {
   return { fireOrbs, fireShockwave };
 })();
 
-/* ===== Hybrid 2.5D Monarch Hero Stage Enhancement ===== */
-function revoEnhanceHeroStage(roleKey, buildScale, titleFx) {
-  const wrap = document.getElementById('avatarSvgWrap');
-  if (!wrap) return;
-
-  const key = String(roleKey || 'ceo').toLowerCase();
-  const asset = REVO_V6_ROLE_ASSETS[key] || REVO_V6_ROLE_ASSETS.ceo;
-  const roleBucket = (key === 'intellect' || key === 'engineer') ? 'engineer'
-    : (key === 'spiritual' || key === 'teacher') ? 'teacher'
-    : (key === 'body' || key === 'hunter') ? 'hunter' : 'ceo';
-  const pct = Math.round((buildScale || 0) * 100);
-  const buildLabel = pct >= 75 ? '君主重裝體格' : (pct >= 40 ? '倒三角運動員' : '精瘦獵手體態');
-  const scaleCss = (0.95 + (buildScale || 0) * 0.11).toFixed(3);
-
-  const fxClasses = ['role-' + roleBucket];
-  const fxTags = [];
-  if (titleFx) {
-    if (titleFx.streak) { fxClasses.push('fx-streak'); fxTags.push({ t: '🔥 連勝烈焰框', gold: true }); }
-    if (titleFx.water) { fxClasses.push('fx-water'); fxTags.push({ t: '💧 水波光環', gold: false }); }
-    if (titleFx.early) { fxTags.push({ t: '🌙 午夜光環', gold: false }); }
-    if (titleFx.prot) { fxTags.push({ t: '⚡ 金核脈動', gold: true }); }
-    if (titleFx.mind) { fxClasses.push('fx-mind'); fxTags.push({ t: '✨ 靜謐星流', gold: false }); }
-    if (titleFx.sport_wk) { fxTags.push({ t: '⚡ 疾風電弧', gold: true }); }
-  }
-
-  // Test if static portrait or MP4 exists; keep existing SVG as instant seamless fallback
-  const fallbackSvg = wrap.innerHTML;
-  const probe = new Image();
-  probe.onload = () => {
-    const fxStripHtml = fxTags.length
-      ? `<div class="revo-fx-strip">${fxTags.map(x => `<span class="revo-fx-tag ${x.gold ? 'gold' : ''}">${x.t}</span>`).join('')}</div>`
-      : '';
-
-    wrap.innerHTML = `
-      <div class="revo-hero-frame ${fxClasses.join(' ')}" style="--revo-build-scale:${scaleCss};">
-        <div class="revo-hero-ring"></div>
-        <img class="revo-hero-media" id="revoHeroImg" src="${asset.img}" alt="${asset.title}" />
-        <div class="revo-role-fx"></div>
-        <div class="revo-hero-vignette"></div>
-        <div class="revo-aura-layer"></div>
-        <div class="revo-build-pill">BUILD ${pct}% · ${buildLabel}</div>
-      </div>
-      ${fxStripHtml}
-    `;
-  };
-  probe.onerror = () => {
-    // Keep existing SVG cleanly if artwork hasn't been synced into assets/ yet
-    if (fxTags.length && !wrap.querySelector('.revo-fx-strip')) {
-      wrap.innerHTML = fallbackSvg + `<div class="revo-fx-strip">${fxTags.map(x => `<span class="revo-fx-tag ${x.gold ? 'gold' : ''}">${x.t}</span>`).join('')}</div>`;
-    }
-  };
-  probe.src = asset.img;
-}
-
-/* ===== Hook Into R.EVO Lifecycle Without Breaking Existing Functions ===== */
 document.addEventListener('DOMContentLoaded', () => {
-  // Hook revoGoal to fire 60fps homing energy orbs
   if (typeof window.revoGoal === 'function') {
     const origGoal = window.revoGoal;
     window.revoGoal = function (inputId, targetVal, rowId) {
@@ -239,8 +157,6 @@ document.addEventListener('DOMContentLoaded', () => {
       return r;
     };
   }
-
-  // Hook revoShowInjectResult to fire shockwave burst
   if (typeof window.revoShowInjectResult === 'function') {
     const origInject = window.revoShowInjectResult;
     window.revoShowInjectResult = function () {
@@ -248,8 +164,6 @@ document.addEventListener('DOMContentLoaded', () => {
       return origInject.apply(this, arguments);
     };
   }
-
-  // Hook revoShowRankUp to fire supernova burst
   if (typeof window.revoShowRankUp === 'function') {
     const origRank = window.revoShowRankUp;
     window.revoShowRankUp = function () {

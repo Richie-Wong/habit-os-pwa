@@ -2370,16 +2370,6 @@
         ? Math.max(0, Math.min(1, (latestIB.smm - 30) / 15))
         : Math.max(0.25, Math.min(1, (data.gym_meta?.sessions || 0) / 150));
       document.getElementById('avatarSvgWrap').innerHTML = buildAvatarSVG(CONFIG.activeRole, visStage, buildScale, rc.accent, equippedList, Object.assign({}, titleData.fx, { realRankIdx: cur.rankIdx }));
-      if (typeof revoEnhanceHeroStage === 'function') {
-        revoEnhanceHeroStage(CONFIG.activeRole, buildScale, {
-          streak: titleData.fx.streakFire,
-          water: titleData.fx.waterRipple,
-          early: titleData.fx.earlyRing,
-          prot: titleData.fx.protCore,
-          mind: !!(titleData.titles.find(x => x.id === 'mind') || {}).unlocked,
-          sport_wk: !!(titleData.titles.find(x => x.id === 'sport_wk') || {}).unlocked
-        });
-      }
       document.getElementById('avatarCaption').textContent = `${CONFIG.activeRole.toUpperCase()} · LOOK R${visStage} (REAL R${cur.rankIdx}) · BUILD ${Math.round(buildScale * 100)}%`;
       document.getElementById('equippedMini').innerHTML = equippedList.length
         ? equippedList.map(item => {
@@ -2519,7 +2509,6 @@
           return `<span class="tier-chip ${done ? 'done' : ''}">${done ? '✓' : '🔒'} T${idx+1}:${th}(+${buffPct}%)</span>`;
         }).join('');
         const savedWT = CONFIG.weaponVisualTier?.[w.id];
-        const visTier = ws.unlocked ? ((savedWT !== undefined && savedWT !== 'auto' && savedWT <= ws.tier) ? Number(savedWT) : ws.tier) : 0;
         let transmogHtml = '';
         if (ws.unlocked && ws.tier >= 2) {
           const wOpts = [`<option value="auto" ${savedWT === undefined || savedWT === 'auto' ? 'selected' : ''}>外觀：最高階 (T${ws.tier})</option>`];
@@ -2529,9 +2518,8 @@
           transmogHtml = `<select class="transmog-select" style="width:100%;margin-top:6px;font-size:0.75rem;" onchange="setWeaponVisual('${w.id}', this.value)">${wOpts.join('')}</select>`;
         }
         return `
-          <div class="weapon-card ${equipped ? 'equipped' : ''} ${ws.unlocked ? '' : 'locked'}" data-tier="${visTier}">
+          <div class="weapon-card ${equipped ? 'equipped' : ''} ${ws.unlocked ? '' : 'locked'}">
             <div>
-              <div class="revo-wp-art-box"><span class="revo-wp-tier-badge">${visTier > 0 ? 'T' + visTier : 'LOCKED'}</span><img class="revo-wp-art" src="./assets/wp-${w.id}.jpg" alt="${esc(w.name)}" onerror="this.parentElement.style.display='none'" /></div>
               <div class="weapon-head"><span>${w.icon} ${esc(w.name)}</span><span>${ws.label}</span></div>
               <div class="weapon-stars">${ws.stars} ${ws.unlocked ? `<span style="color:var(--accent);font-size:0.74rem">+${Math.round(ws.buff*100)}% XP</span>` : ''}</div>
               <div class="weapon-desc">對應任務：<strong>${esc(w.questLabel)}</strong></div>
