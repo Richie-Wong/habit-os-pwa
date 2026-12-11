@@ -1,4 +1,4 @@
-const CACHE_NAME = 'r-evo-pwa-v6-0-1';
+const CACHE_NAME = 'r-evo-pwa-v6-0-2';
 const APP_SHELL = [
   './',
   './index.html',
@@ -9,6 +9,15 @@ const APP_SHELL = [
   './manifest.json',
   './icons/icon-180.png',
   './icons/icon-512.png',
+  './assets/role-ceo.jpg',
+  './assets/role-engineer.jpg',
+  './assets/role-teacher.jpg',
+  './assets/role-hunter.jpg',
+  './assets/wp-barbell.jpg',
+  './assets/wp-hourglass.jpg',
+  './assets/wp-forge.jpg',
+  './assets/wp-conduit.jpg',
+  './assets/wp-codex.jpg',
   'https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js'
 ];
 

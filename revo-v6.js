@@ -216,28 +216,6 @@ function revoEnhanceHeroStage(roleKey, buildScale, titleFx) {
       </div>
       ${fxStripHtml}
     `;
-
-    // Upgrade seamlessly to smooth muted MP4 loop if present
-    fetch(asset.mp4, { method: 'HEAD' }).then(res => {
-      if (!res.ok) return;
-      const frame = wrap.querySelector('.revo-hero-frame');
-      const imgEl = wrap.querySelector('#revoHeroImg');
-      if (!frame || !imgEl) return;
-      const vid = document.createElement('video');
-      vid.className = 'revo-hero-media';
-      vid.src = asset.mp4;
-      vid.poster = asset.img;
-      vid.autoplay = true;
-      vid.loop = true;
-      vid.muted = true;
-      vid.playsInline = true;
-      vid.setAttribute('playsinline', '');
-      vid.setAttribute('muted', '');
-      vid.oncanplay = () => {
-        if (imgEl.parentNode === frame) imgEl.replaceWith(vid);
-        vid.play().catch(() => {});
-      };
-    }).catch(() => {});
   };
   probe.onerror = () => {
     // Keep existing SVG cleanly if artwork hasn't been synced into assets/ yet
