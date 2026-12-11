@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>R.EVO v7.0 — Interactive Prototype</title>
+<style>
+  :root {
+    --bg: #04070f;
+    --surface: rgba(12, 19, 34, 0.62);
+    --surface-strong: rgba(15, 24, 42, 0.82);
+    --rim: rgba(255, 255, 255, 0.11);
+    --accent: #38bdf8;
+    --gold: #fbbf24;
+    --emerald: #34d399;
+    --violet: #a78bfa;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang HK", "Noto Sans TC", sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app {
+    max-width: 430px;
+    min-height: 100dvh;
+    margin: 0 auto;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: radial-gradient(circle at 50% 24%, rgba(56,189,248,0.14), rgba(4,7,15,1) 66%);
+    overflow: hidden;
+  }
+  /* Full-bleed 2.5D Canvas Stage */
+  #fxCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 62%;
+    pointer-events: none;
+    z-index: 1;
+  }
+  /* Top Floating Bar */
+  .top-bar {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: calc(env(safe-area-inset-top, 12px) + 12px) 18px 8px;
+  }
+  .role-pills {
+    display: flex;
+    gap: 4px;
+    background: rgba(10, 16, 30, 0.65);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    padding: 4px;
+    border-radius: 999px;
+    border: 1px solid var(--rim);
+  }
+  .role-pill {
+    border: 0; background: transparent; color: var(--muted);
+    font-size: 12px; font-weight: 700; padding: 6px 12px;
+    border-radius: 999px; cursor: pointer; transition: all 0.25s cubic-bezier(.2,.8,.2,1);
+  }
+  .role-pill.active {
+    background: rgba(56, 189, 248, 0.2);
+    color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 0 14px rgba(56,189,248,0.35);
+  }
+  .streak-pill {
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 999px;
+    background: rgba(251, 191, 36, 0.12);
+    border: 1px solid rgba(251, 191, 36, 0.32);
+    font-size: 12px; font-weight: 700; color: #fde68a;
+    font-variant-numeric: tabular-nums;
+    backdrop-filter: blur(14px);
+  }
+  /* Frameless Hero Stage */
+  .hero-stage {
+    position: relative;
+    z-index: 5;
+    height: 360px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 900px;
+    touch-action: pan-y;
+  }
+  .hero-layer {
+    position: relative;
+    width: 240px;
+    height: 320px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.16s ease-out;
+    will-change: transform;
+  }
+  /* Seamless Bottom Alpha Fade */
+  .hero-cutout-wrap {
+    position: relative;
+    width: 230px;
+    height: 310px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+    animation: heroBreath 4.6s ease-in-out infinite;
+  }
+  @keyframes heroBreath {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-5px) scale(1.012); }
+  }
+  .hero-cutout-wrap img {
+    width: 100%; height: 100%; object-fit: contain;
+    filter: drop-shadow(0 0 24px rgba(56,189,248,0.35));
+  }
+  /* High-Craft Holographic Core Fallback when no custom PNG loaded */
+  .holo-core {
+    width: 200px; height: 260px;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .sheen-overlay {
+    position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, #000 75%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 75%, transparent 100%);
+  }
+  .sheen-overlay::after {
+    content: "";
+    position: absolute; top: -40%; left: -120%; width: 70%; height: 180%;
+    background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.22) 50%, transparent 80%);
+    transform: skewX(-18deg);
+    animation: sheenSweep 5.5s ease-in-out infinite;
+  }
+  @keyframes sheenSweep {
+    0%, 62% { left: -120%; opacity: 0; }
+    72% { opacity: 1; }
+    100% { left: 160%; opacity: 0; }
+  }
+  /* Flanking Glass Equipment Nodes */
+  .flank-left, .flank-right {
+    position: absolute;
+    top: 46%;
+    transform: translateY(-50%);
+    z-index: 8;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .flank-left { left: 14px; }
+  .flank-right { right: 14px; align-items: flex-end; }
+  .equip-node {
+    width: 58px; height: 58px;
+    border-radius: 18px;
+    background: var(--surface);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(56,189,248,0.3);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 10px 24px rgba(0,0,0,0.45);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; position: relative; overflow: hidden;
+    transition: transform 0.18s cubic-bezier(.2,.8,.2,1), border-color 0.2s;
+  }
+  .equip-node:active { transform: scale(0.92); }
+  .equip-node span { font-size: 9px; font-weight: 700; color: #bae6fd; margin-top: 2px; letter-spacing: 0.04em; }
+  .rank-pill {
+    padding: 10px 13px;
+    border-radius: 18px;
+    background: var(--surface);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(251,191,36,0.38);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 10px 24px rgba(0,0,0,0.45);
+    text-align: right; cursor: pointer;
+    transition: transform 0.18s;
+  }
+  .rank-pill:active { transform: scale(0.94); }
+  .rank-pill .rk-lbl { font-size: 10px; color: var(--gold); font-weight: 800; letter-spacing: 0.1em; }
+  .rank-pill .rk-val { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .rank-pill .rk-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  /* Floating Title Aura Strip */
+  .aura-strip {
+    position: relative; z-index: 9;
+    display: flex; justify-content: center; gap: 8px;
+    margin-top: -18px; margin-bottom: 14px;
+    padding: 0 16px;
+  }
+  .aura-chip {
+    padding: 5px 10px; border-radius: 999px;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(255,255,255,0.1);
+    font-size: 11px; font-weight: 600; color: #cbd5e1;
+    backdrop-filter: blur(12px);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .aura-chip.active {
+    border-color: rgba(251,191,36,0.55);
+    color: #fef3c7;
+    background: rgba(251,191,36,0.14);
+    box-shadow: 0 0 14px rgba(251,191,36,0.22);
+  }
+
+  /* WHOOP-Style Frosted Command Deck */
+  .command-deck {
+    position: relative; z-index: 10;
+    margin: 0 14px 16px;
+    padding: 18px 16px 16px;
+    border-radius: 28px;
+    background: var(--surface-strong);
+    backdrop-filter: blur(26px);
+    -webkit-backdrop-filter: blur(26px);
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 20px 44px rgba(0,0,0,0.55);
+  }
+  .deck-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 14px;
+  }
+  .deck-title { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+  .deck-score { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; }
+  .deck-score small { font-size: 12px; color: var(--emerald); font-weight: 700; margin-left: 4px; }
+
+  /* 4 Glowing Telemetry Rings */
+  .rings-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .ring-card {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 8px 4px; border-radius: 18px;
+    background: rgba(255,255,255,0.025);
+    border: 1px solid rgba(255,255,255,0.05);
+    cursor: pointer;
+    transition: transform 0.18s cubic-bezier(.2,.8,.2,1), background 0.2s, border-color 0.2s;
+  }
+  .ring-card:active { transform: scale(0.93); }
+  .ring-card.done {
+    background: rgba(52, 211, 153, 0.08);
+    border-color: rgba(52, 211, 153, 0.35);
+  }
+  .ring-svg { width: 62px; height: 62px; transform: rotate(-90deg); overflow: visible; }
+  .ring-bg { fill: none; stroke: rgba(255,255,255,0.08); stroke-width: 5.5; }
+  .ring-fg {
+    fill: none; stroke-width: 5.5; stroke-linecap: round;
+    transition: stroke-dashoffset 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .ring-val {
+    margin-top: -40px; margin-bottom: 24px;
+    font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums;
+  }
+  .ring-name { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+  /* Rank Switcher Bar (Interactive Preview) */
+  .rank-bar {
+    display: flex; gap: 6px; margin-bottom: 14px;
+  }
+  .rk-btn {
+    flex: 1; padding: 7px 0; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.03);
+    color: var(--muted); font-size: 11px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .rk-btn.active {
+    background: linear-gradient(135deg, rgba(56,189,248,0.28), rgba(251,191,36,0.24));
+    border-color: rgba(251,191,36,0.6);
+    color: #fff;
+    box-shadow: 0 0 14px rgba(56,189,248,0.25);
+  }
+
+  /* Primary Action Pill */
+  .inject-btn {
+    width: 100%; border: 0; border-radius: 18px;
+    padding: 15px 18px;
+    background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 52%, #f59e0b 100%);
+    color: #fff; font-size: 15px; font-weight: 800; letter-spacing: 0.02em;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 10px 28px rgba(14,165,233,0.35);
+    cursor: pointer; transition: transform 0.18s cubic-bezier(.2,.8,.2,1), filter 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .inject-btn:active { transform: scale(0.965); }
+  .inject-btn.ok { background: linear-gradient(135deg, #059669, #10b981); }
+
+  /* Bottom Sheet Weapon Showcase */
+  .sheet-backdrop {
+    position: fixed; inset: 0; background: rgba(2,6,14,0.68);
+    backdrop-filter: blur(8px); z-index: 40;
+    opacity: 0; pointer-events: none; transition: opacity 0.25s;
+  }
+  .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+  .sheet {
+    position: fixed; left: 50%; bottom: 0; transform: translate(-50%, 105%);
+    width: 100%; max-width: 430px; z-index: 50;
+    background: rgba(10, 17, 32, 0.94);
+    backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
+    border-top: 1px solid rgba(255,255,255,0.16);
+    border-radius: 28px 28px 0 0;
+    padding: 16px 20px calc(env(safe-area-inset-bottom, 16px) + 20px);
+    transition: transform 0.32s cubic-bezier(.2,.9,.2,1);
+  }
+  .sheet.open { transform: translate(-50%, 0); }
+  .sheet-handle { width: 38px; height: 4px; border-radius: 99px; background: rgba(255,255,255,0.22); margin: 0 auto 14px; }
+  .weapon-stage {
+    height: 170px; border-radius: 22px;
+    background: radial-gradient(circle at 50% 50%, rgba(56,189,248,0.22), rgba(4,7,15,0.85) 72%);
+    border: 1px solid rgba(56,189,248,0.25);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden; margin-bottom: 14px;
+  }
+  .hint-row {
+    text-align: center; font-size: 11px; color: var(--muted);
+    margin: 2px 16px 22px; line-height: 1.5;
+  }
+  .hint-row a { color: #7dd3fc; text-decoration: none; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="app" id="appRoot">
+  <canvas id="fxCanvas"></canvas>
+
+  <div class="top-bar">
+    <div class="role-pills">
+      <button class="role-pill active" onclick="setRole(this,'#38bdf8','全人')">全人</button>
+      <button class="role-pill" onclick="setRole(this,'#a78bfa','心')">心</button>
+      <button class="role-pill" onclick="setRole(this,'#60a5fa','智')">智</button>
+      <button class="role-pill" onclick="setRole(this,'#34d399','體')">體</button>
+    </div>
+    <div class="streak-pill">🔥 14 DAYS</div>
+  </div>
+
+  <div class="hero-stage" id="heroStage">
+    <div class="flank-left">
+      <div class="equip-node" onclick="openWeaponSheet()" title="檢視武器聖物">
+        <svg width="30" height="30" viewBox="0 0 44 44">
+          <line x1="8" y1="22" x2="36" y2="22" stroke="#e0f2fe" stroke-width="2.4" stroke-linecap="round"/>
+          <rect x="9" y="13" width="5" height="18" rx="1.5" fill="#38bdf8" stroke="#fbbf24" stroke-width="1.2"/>
+          <rect x="30" y="13" width="5" height="18" rx="1.5" fill="#38bdf8" stroke="#fbbf24" stroke-width="1.2"/>
+          <rect x="5" y="16" width="3" height="12" rx="1" fill="#fbbf24"/>
+          <rect x="36" y="16" width="3" height="12" rx="1" fill="#fbbf24"/>
+        </svg>
+        <span>T4 聖物</span>
+      </div>
+      <label class="equip-node" style="border-color:rgba(255,255,255,0.16);" title="匯入透明立繪試睇">
+        <input type="file" accept="image/*" style="display:none" onchange="loadCustomHero(event)" />
+        <span style="font-size:16px;margin:0">🖼️</span>
+        <span>試立繪</span>
+      </label>
+    </div>
+
+    <div class="hero-layer" id="heroLayer">
+      <div class="hero-cutout-wrap" id="heroWrap">
+        <div class="holo-core" id="holoCore"></div>
+      </div>
+      <div class="sheen-overlay"></div>
+    </div>
+
+    <div class="flank-right">
+      <div class="rank-pill" onclick="cycleRank()">
+        <div class="rk-lbl">SOVEREIGN</div>
+        <div class="rk-val" id="rankVal">RANK 4</div>
+        <div class="rk-sub" id="rankSub">點擊切換預覽</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="aura-strip">
+    <div class="aura-chip active" onclick="toggleAura(this)">🔥 連勝金焰</div>
+    <div class="aura-chip active" onclick="toggleAura(this)">💧 淨水光紋</div>
+    <div class="aura-chip" onclick="toggleAura(this)">🌙 規律星軌</div>
+  </div>
+
+  <div class="command-deck">
+    <div class="deck-head">
+      <div class="deck-title">TODAY TELEMETRY · 點擊圓環充能</div>
+      <div class="deck-score" id="deckScore">75%<small>3/4 達標</small></div>
+    </div>
+
+    <div class="rings-grid" id="ringsGrid"></div>
+
+    <div class="rank-bar" id="rankBar">
+      <button class="rk-btn" onclick="setRank(0)">R0</button>
+      <button class="rk-btn" onclick="setRank(1)">R1</button>
+      <button class="rk-btn" onclick="setRank(2)">R2</button>
+      <button class="rk-btn" onclick="setRank(3)">R3</button>
+      <button class="rk-btn active" onclick="setRank(4)">R4</button>
+      <button class="rk-btn" onclick="setRank(5)">R5</button>
+    </div>
+
+    <button class="inject-btn" id="injectBtn" onclick="triggerInject()">⚡ 注入今日進化數據（+92 XP）</button>
+  </div>
+
+  <div class="hint-row">
+    R.EVO v7.0 視覺原型 · 左右掃或傾手機試 2.5D 視差 · <a href="./index.html">返回正式版 v6.1</a>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="sheetBg" onclick="closeWeaponSheet()"></div>
+<div class="sheet" id="weaponSheet">
+  <div class="sheet-handle"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+    <div>
+      <div style="font-size:11px;color:#fbbf24;font-weight:800;letter-spacing:0.1em;">RELIC INSPECT · TIER 4</div>
+      <div style="font-size:18px;font-weight:800;">泰坦星核槓鈴 · Aegis Barbell</div>
+    </div>
+    <span style="padding:4px 10px;border-radius:999px;background:rgba(56,189,248,0.16);color:#7dd3fc;font-size:12px;font-weight:700;">+20% XP</span>
+  </div>
+  <div class="weapon-stage">
+    <svg width="130" height="130" viewBox="0 0 120 120" style="filter:drop-shadow(0 0 22px rgba(56,189,248,0.55));transform:rotate(-28deg);">
+      <line x1="18" y1="60" x2="102" y2="60" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round"/>
+      <polygon points="24,34 38,34 42,60 38,86 24,86 20,60" fill="#0f172a" stroke="#fbbf24" stroke-width="2.5"/>
+      <polygon points="82,34 96,34 100,60 96,86 82,86 78,60" fill="#0f172a" stroke="#fbbf24" stroke-width="2.5"/>
+      <circle cx="31" cy="60" r="8" fill="#38bdf8"/>
+      <circle cx="89" cy="60" r="8" fill="#38bdf8"/>
+    </svg>
+    <div class="sheen-overlay"></div>
+  </div>
+  <div style="font-size:13px;color:#94a3b8;line-height:1.6;margin-bottom:14px;">
+    對應任務：每週運動 ≥ 4 日。達到 Tier 5 後解鎖鎏金電漿外環，並提供全息外觀幻化。
+  </div>
+  <button class="inject-btn" onclick="closeWeaponSheet()">✓ 已裝備出戰</button>
+</div>
+
+<script>
+let currentRank = 4;
+let accentColor = '#38bdf8';
+let customImgUrl = null;
+const metrics = [
+  { id: 'water', name: '飲水', val: 3.0, goal: 3.0, unit: 'L', color: '#38bdf8', step: 0.5 },
+  { id: 'prot',  name: '蛋白質', val: 90, goal: 110, unit: 'g', color: '#fbbf24', step: 20 },
+  { id: 'sleep', name: '睡眠', val: 7.5, goal: 7.0, unit: 'h', color: '#34d399', step: 0.5 },
+  { id: 'deep',  name: '深度工作', val: 1.0, goal: 1.0, unit: 'h', color: '#a78bfa', step: 0.5 }
+];
+
+function renderRings() {
+  const r = 25, c = 2 * Math.PI * r;
+  let metCount = 0;
+  document.getElementById('ringsGrid').innerHTML = metrics.map((m, idx) => {
+    const pct = Math.min(1, m.val / m.goal);
+    const done = m.val >= m.goal;
+    if (done) metCount++;
+    const offset = c * (1 - pct);
+    const disp = m.unit === 'g' ? `${Math.round(m.val)}${m.unit}` : `${Number(m.val.toFixed(1))}${m.unit}`;
+    return `
+      <div class="ring-card ${done ? 'done' : ''}" onclick="tapMetric(${idx})">
+        <svg class="ring-svg" viewBox="0 0 62 62">
+          <circle class="ring-bg" cx="31" cy="31" r="${r}"/>
+          <circle class="ring-fg" cx="31" cy="31" r="${r}" stroke="${m.color}"
+            stroke-dasharray="${c}" stroke-dashoffset="${offset}"
+            style="filter:drop-shadow(0 0 6px ${m.color})"/>
+        </svg>
+        <div class="ring-val">${disp}</div>
+        <div class="ring-name">${m.name}</div>
+      </div>`;
+  }).join('');
+  const pctTot = Math.round((metCount / metrics.length) * 100);
+  document.getElementById('deckScore').innerHTML = `${pctTot}%<small>${metCount}/${metrics.length} 達標</small>`;
+}
+
+function tapMetric(idx) {
+  const m = metrics[idx];
+  m.val = m.val >= m.goal ? Math.max(0, Number((m.val - m.step * 2).toFixed(1))) : Number((m.val + m.step).toFixed(1));
+  if (navigator.vibrate) navigator.vibrate(12);
+  pulseBurst(m.color);
+  renderRings();
+}
+
+function renderHeroCore() {
+  if (customImgUrl) {
+    document.getElementById('heroWrap').innerHTML = `<img src="${customImgUrl}" alt="R.EVO Hero" />`;
+    return;
+  }
+  const rk = currentRank;
+  const gCol = rk >= 4 ? '#fbbf24' : accentColor;
+  const wings = rk >= 3 ? `
+    <path d="M 78 122 L 16 74 L 38 134 L 22 174 L 78 158 Z" fill="${accentColor}" fill-opacity="0.18" stroke="${accentColor}" stroke-width="1.5"/>
+    <path d="M 122 122 L 184 74 L 162 134 L 178 174 L 122 158 Z" fill="${accentColor}" fill-opacity="0.18" stroke="${accentColor}" stroke-width="1.5"/>
+  ` : '';
+  const crown = rk >= 4 ? `<polygon points="100,24 108,42 100,48 92,42" fill="#fbbf24" stroke="#fff" stroke-width="1"/>` : '';
+  const ring2 = rk >= 2 ? `<circle cx="100" cy="130" r="68" fill="none" stroke="${gCol}" stroke-dasharray="6 6" stroke-opacity="0.55" stroke-width="1.4"/>` : '';
+  document.getElementById('heroWrap').innerHTML = `
+    <svg viewBox="0 0 200 260" width="210" height="270" style="filter:drop-shadow(0 0 18px ${accentColor}66);">
+      <defs>
+        <linearGradient id="coreG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${accentColor}" stop-opacity="0.95"/>
+          <stop offset="100%" stop-color="#0a1224" stop-opacity="0.9"/>
+        </linearGradient>
+      </defs>
+      ${ring2}
+      ${wings}
+      ${crown}
+      <polygon points="100,56 138,118 100,214 62,118" fill="url(#coreG)" stroke="${gCol}" stroke-width="2"/>
+      <polygon points="100,82 120,120 100,168 80,120" fill="#04070f" stroke="#e0f2fe" stroke-width="1.5"/>
+      <circle cx="100" cy="122" r="${6 + rk * 1.4}" fill="${gCol}"/>
+      <ellipse cx="100" cy="232" rx="58" ry="10" fill="none" stroke="${accentColor}" stroke-opacity="0.6" stroke-width="1.6"/>
+    </svg>`;
+}
+
+function setRank(r) {
+  currentRank = r;
+  document.getElementById('rankVal').textContent = `RANK ${r}`;
+  document.querySelectorAll('.rk-btn').forEach((b, i) => b.classList.toggle('active', i === r));
+  pulseBurst(r >= 4 ? '#fbbf24' : accentColor);
+  renderHeroCore();
+}
+function cycleRank() { setRank((currentRank + 1) % 6); }
+function setRole(btn, col) {
+  accentColor = col;
+  document.querySelectorAll('.role-pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('appRoot').style.background = `radial-gradient(circle at 50% 24%, ${col}26, rgba(4,7,15,1) 66%)`;
+  pulseBurst(col);
+  renderHeroCore();
+}
+function toggleAura(el) { el.classList.toggle('active'); pulseBurst('#fbbf24'); }
+function openWeaponSheet() {
+  document.getElementById('sheetBg').classList.add('open');
+  document.getElementById('weaponSheet').classList.add('open');
+}
+function closeWeaponSheet() {
+  document.getElementById('sheetBg').classList.remove('open');
+  document.getElementById('weaponSheet').classList.remove('open');
+}
+function loadCustomHero(e) {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  customImgUrl = URL.createObjectURL(f);
+  renderHeroCore();
+}
+function triggerInject() {
+  const b = document.getElementById('injectBtn');
+  b.textContent = '⏳ 正在注入進化能量...';
+  pulseBurst('#38bdf8');
+  setTimeout(() => {
+    b.classList.add('ok');
+    b.textContent = '✅ 已同步成功（+92 XP）';
+    pulseBurst('#34d399');
+    setTimeout(() => {
+      b.classList.remove('ok');
+      b.textContent = '⚡ 注入今日進化數據（+92 XP）';
+    }, 1800);
+  }, 750);
+}
+
+/* Touch / Pointer 2.5D Parallax */
+const stage = document.getElementById('heroStage');
+const layer = document.getElementById('heroLayer');
+stage.addEventListener('pointermove', e => {
+  const rect = stage.getBoundingClientRect();
+  const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+  const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+  layer.style.transform = `rotateY(${nx * 10}deg) rotateX(${-ny * 6}deg) translate3d(${nx * 8}px, ${ny * 5}px, 0)`;
+});
+stage.addEventListener('pointerleave', () => { layer.style.transform = ''; });
+
+/* 60fps Lightweight Canvas Volumetric Embers & Shockwaves */
+const canvas = document.getElementById('fxCanvas');
+const ctx = canvas.getContext('2d');
+let W = 430, H = 520;
+const particles = Array.from({ length: 42 }, () => ({
+  x: Math.random() * W, y: Math.random() * H,
+  r: 1 + Math.random() * 2.1,
+  vy: 0.25 + Math.random() * 0.55,
+  vx: (Math.random() - 0.5) * 0.25,
+  a: 0.2 + Math.random() * 0.6,
+  gold: Math.random() > 0.65
+}));
+const waves = [];
+function pulseBurst(color) { waves.push({ r: 22, max: 190, a: 0.75, color }); }
+function resize() {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  W = canvas.clientWidth || 430; H = canvas.clientHeight || 520;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+function tick() {
+  ctx.clearRect(0, 0, W, H);
+  // Subtle volumetric beam
+  const g = ctx.createRadialGradient(W / 2, H * 0.44, 12, W / 2, H * 0.44, 190);
+  g.addColorStop(0, currentRank >= 4 ? 'rgba(251,191,36,0.16)' : 'rgba(56,189,248,0.16)');
+  g.addColorStop(1, 'rgba(4,7,15,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  particles.forEach(p => {
+    p.y -= p.vy; p.x += p.vx;
+    if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.gold ? `rgba(251,191,36,${p.a})` : `rgba(56,189,248,${p.a})`;
+    ctx.fill();
+  });
+
+  for (let i = waves.length - 1; i >= 0; i--) {
+    const w = waves[i];
+    w.r += 5.5; w.a *= 0.93;
+    ctx.beginPath();
+    ctx.arc(W / 2, H * 0.44, w.r, 0, Math.PI * 2);
+    ctx.strokeStyle = w.color;
+    ctx.globalAlpha = Math.max(0, w.a);
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    if (w.r > w.max || w.a < 0.02) waves.splice(i, 1);
+  }
+  requestAnimationFrame(tick);
+}
+renderRings();
+renderHeroCore();
+tick();
+</script>
+</body>
+</html>
