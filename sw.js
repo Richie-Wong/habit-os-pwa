@@ -1,9 +1,11 @@
-const CACHE_NAME = 'r-evo-pwa-v5-5-3';
+const CACHE_NAME = 'r-evo-pwa-v6-0-0';
 const APP_SHELL = [
   './',
   './index.html',
   './pwa-sync.js',
   './revo-ux.js',
+  './revo-v6.css',
+  './revo-v6.js',
   './manifest.json',
   './icons/icon-180.png',
   './icons/icon-512.png',
