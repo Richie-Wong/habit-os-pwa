@@ -789,6 +789,7 @@
     }
   </style>
   <link rel="stylesheet" href="./revo-v6.css" />
+  <link rel="stylesheet" href="./revo-v7.css" />
 </head>
 <body>
   <label id="revoHapticWrap" for="revoHapticSwitch"><input id="revoHapticSwitch" type="checkbox" switch /></label>
@@ -3442,6 +3443,224 @@
         showToast('<strong>[ OFFLINE ]</strong> InBody 記錄已加入待同步佇列');
       }
     }
+
+    /* R.EVO v7.0 — Global Reality OS: Frameless Hero + WHOOP 4-Ring Telemetry + Precision Audio */
+    (function () {
+      const V7_ROLES = {
+        ceo:       { label: 'GLOBAL · ENTREPRENEUR', img: 'hero-ceo.jpg',       accent: '#e8c78a' },
+        intellect: { label: 'GLOBAL · ENGINEER',     img: 'hero-intellect.jpg', accent: '#38bdf8' },
+        body:      { label: 'GLOBAL · ATHLETE',      img: 'hero-body.jpg',      accent: '#34d399' },
+        spiritual: { label: 'GLOBAL · MENTOR',       img: 'hero-spiritual.jpg', accent: '#a78bfa' }
+      };
+
+      let _v7Ctx = null;
+      function playV7Tone(kind) {
+        try {
+          if (localStorage.getItem('revo_muted') === '1') return;
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!_v7Ctx) _v7Ctx = new AC();
+          if (_v7Ctx.state === 'suspended') _v7Ctx.resume().catch(() => {});
+          const now = _v7Ctx.currentTime;
+          const beep = (freq, start, dur, vol, type, endFreq) => {
+            const osc = _v7Ctx.createOscillator();
+            const gain = _v7Ctx.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.setValueAtTime(freq, start);
+            if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, start + dur);
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.linearRampToValueAtTime(vol, start + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0005, start + dur);
+            osc.connect(gain);
+            gain.connect(_v7Ctx.destination);
+            osc.start(start);
+            osc.stop(start + dur + 0.02);
+          };
+          if (kind === 'goal' || kind === 'success') {
+            beep(587.33, now, 0.32, 0.055, 'sine');
+            beep(880.0, now + 0.055, 0.32, 0.045, 'sine');
+            beep(1174.66, now + 0.11, 0.34, 0.035, 'sine');
+          } else if (kind === 'rankup') {
+            beep(146.83, now, 0.62, 0.085, 'sine');
+            beep(293.66, now + 0.07, 0.58, 0.045, 'triangle');
+            beep(440.0, now + 0.14, 0.55, 0.04, 'triangle');
+            beep(659.25, now + 0.21, 0.52, 0.035, 'sine');
+          } else {
+            beep(1650, now, 0.025, 0.055, 'triangle', 320);
+          }
+        } catch (e) {}
+      }
+
+      window.revoFeedback = function (kind) {
+        try { if (navigator.vibrate) navigator.vibrate(kind === 'goal' ? [12, 28, 16] : 8); } catch (e) {}
+        playV7Tone(kind || 'nav');
+      };
+
+      function getTodayRec(data) {
+        const logs = (data && data.daily_logs) || [];
+        if (!logs.length) return {};
+        const dEl = document.getElementById('d_date');
+        const dt = (dEl && dEl.value) || logs[logs.length - 1].date;
+        return logs.find(x => x.date === dt) || logs[logs.length - 1] || {};
+      }
+
+      function renderV7Hero(data) {
+        try {
+          const host = document.getElementById('tab-overview') || document.getElementById('appMain');
+          if (!host) return;
+          let hero = document.getElementById('revoV7Hero');
+          if (!hero) {
+            hero = document.createElement('section');
+            hero.id = 'revoV7Hero';
+            const first = host.querySelector('.sys-window, .card, .hero-grid');
+            if (first && first.parentNode) first.parentNode.insertBefore(hero, first);
+            else host.prepend(hero);
+          }
+
+          const rk = (CONFIG && CONFIG.activeRole) || 'ceo';
+          const meta = V7_ROLES[rk] || V7_ROLES.ceo;
+          const custom = localStorage.getItem('revo_v7_portrait_' + rk) || '';
+          const imgSrc = custom || ('./assets/v7/' + meta.img);
+
+          const rankEl = document.getElementById('rankLabel') || document.getElementById('heroRank');
+          const rankTxt = rankEl ? rankEl.textContent.trim().slice(0, 18) : 'RANK 0';
+          const streakEl = document.getElementById('streakVal');
+          const streakTxt = streakEl ? streakEl.textContent.trim() : '0d';
+
+          const t = (data && data.targets) || {};
+          const today = getTodayRec(data);
+          const rings = [
+            { name: '飲水', val: Number(today.water || 0), goal: Number(t.water || 3.0), unit: 'L', color: '#38bdf8', dec: 1 },
+            { name: '蛋白質', val: Number(today.protein || 0), goal: Number(t.protein || 110), unit: 'g', color: '#e8c78a', dec: 0 },
+            { name: '睡眠', val: Number(today.sleep || 0), goal: Number(t.sleep_min || 7.0), unit: 'h', color: '#34d399', dec: 1 },
+            { name: '深度工作', val: Number(today.deep_work_hr || 0), goal: Number(t.deep_work || 1.0), unit: 'h', color: '#a78bfa', dec: 1 }
+          ];
+          const rad = 23, circ = 2 * Math.PI * rad;
+          let metCount = 0;
+          const ringCards = rings.map(r => {
+            const pct = Math.min(1, r.goal > 0 ? r.val / r.goal : 0);
+            const met = r.val >= r.goal;
+            if (met) metCount++;
+            const offset = circ * (1 - pct);
+            const disp = r.dec > 0 ? (Number(r.val.toFixed(r.dec)) + r.unit) : (Math.round(r.val) + r.unit);
+            return '<div class="v7-ring-item ' + (met ? 'met' : '') + '" data-v7-nav="daily">' +
+              '<svg class="v7-ring-svg" viewBox="0 0 56 56">' +
+              '<circle class="v7-ring-bg" cx="28" cy="28" r="' + rad + '"/>' +
+              '<circle class="v7-ring-fg" cx="28" cy="28" r="' + rad + '" stroke="' + r.color + '" stroke-dasharray="' + circ + '" stroke-dashoffset="' + offset + '" style="filter:drop-shadow(0 0 5px ' + r.color + '88)"/>' +
+              '</svg><div class="v7-ring-val">' + disp + '</div><div class="v7-ring-lbl">' + r.name + '</div></div>';
+          }).join('');
+
+          const pctAll = Math.round((metCount / rings.length) * 100);
+          const plateSvg = '<svg width="32" height="32" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="15" fill="#0b1220" stroke="#e8c78a" stroke-width="2"/><circle cx="22" cy="22" r="5" fill="none" stroke="#94a3b8" stroke-width="2"/><text x="22" y="13" text-anchor="middle" fill="#cbd5e1" font-size="5" font-weight="700">20KG</text></svg>';
+
+          hero.innerHTML =
+            '<div class="v7-stage-visual" id="v7StageVisual">' +
+              '<img class="v7-stage-img" id="v7HeroImg" src="' + imgSrc + '" alt="R.EVO Global" />' +
+              '<div class="v7-stage-vignette"></div>' +
+              '<div class="v7-stage-top"><span class="v7-stage-kicker">R.EVO // ' + meta.label + '</span><span class="v7-stage-streak">🔥 ' + streakTxt + '</span></div>' +
+              '<div class="v7-stage-flanks">' +
+                '<div class="v7-relic-orb" data-v7-nav="armory" title="裝備庫">' + plateSvg + '</div>' +
+                '<div class="v7-rank-pill" data-v7-nav="armory"><span class="v7-rank-dot"></span><span class="v7-rank-text">' + rankTxt + '</span><span class="v7-rank-sub">GLOBAL</span></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="v7-telemetry-deck">' +
+              '<div class="v7-deck-head"><span class="v7-deck-title">TODAY TELEMETRY · 點擊前往記錄</span><span class="v7-deck-pct">' + pctAll + '% · ' + metCount + '/4 達標</span></div>' +
+              '<div class="v7-rings-grid">' + ringCards + '</div>' +
+            '</div>';
+
+          const imgEl = document.getElementById('v7HeroImg');
+          if (imgEl) imgEl.addEventListener('error', () => { imgEl.style.opacity = '0'; });
+
+          hero.querySelectorAll('[data-v7-nav]').forEach(el => {
+            el.addEventListener('click', () => {
+              window.revoFeedback('nav');
+              if (typeof window.revoSwitchTab === 'function') window.revoSwitchTab(el.dataset.v7Nav);
+            });
+          });
+
+          const stageEl = document.getElementById('v7StageVisual');
+          if (stageEl && imgEl) {
+            stageEl.addEventListener('pointermove', e => {
+              const rect = stageEl.getBoundingClientRect();
+              const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+              const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+              imgEl.style.transform = 'scale(1.04) translate3d(' + (nx * -8) + 'px,' + (ny * -5) + 'px,0)';
+            });
+            stageEl.addEventListener('pointerleave', () => { imgEl.style.transform = ''; });
+          }
+        } catch (e) {}
+      }
+
+      function mountV7PortraitCard() {
+        if (document.getElementById('revoV7PortraitCard')) return;
+        const host = document.getElementById('tab-settings') || document.querySelector('[data-tab="settings"]');
+        if (!host) return;
+        const card = document.createElement('div');
+        card.id = 'revoV7PortraitCard';
+        card.className = 'card';
+        card.style.marginTop = '12px';
+        const slots = [
+          { key: 'ceo', name: '👑 全人 · Entrepreneur' },
+          { key: 'intellect', name: '🧠 智 · Engineer' },
+          { key: 'body', name: '💪 體 · Athlete' },
+          { key: 'spiritual', name: '🧘 心 · Mentor' }
+        ];
+        card.innerHTML =
+          '<h3 style="margin:0 0 6px;font-size:0.95rem;">🎨 R.EVO v7.0 主舞台立繪（本機私密）</h3>' +
+          '<div style="font-size:0.78rem;color:#94a3b8;line-height:1.5;">可匯入上方 4 張韓漫插畫或個人相片，只存於此裝置本機，絕不上傳公開 GitHub。</div>' +
+          '<div class="v7-portrait-grid">' +
+          slots.map(s =>
+            '<div class="v7-portrait-slot"><label>' + s.name + '</label>' +
+            '<div style="display:flex;gap:4px;">' +
+            '<label class="v7-mini-btn">匯入<input type="file" accept="image/*" data-v7-role="' + s.key + '" style="display:none"/></label>' +
+            '<button type="button" class="v7-mini-btn" data-v7-clear="' + s.key + '" style="background:rgba(255,255,255,0.06);color:#cbd5e1;border-color:rgba(255,255,255,0.14);">重設</button>' +
+            '</div></div>'
+          ).join('') + '</div>';
+        host.appendChild(card);
+
+        card.querySelectorAll('input[data-v7-role]').forEach(inp => {
+          inp.addEventListener('change', () => {
+            const f = inp.files && inp.files[0];
+            if (!f) return;
+            const rk = inp.dataset.v7Role;
+            const reader = new FileReader();
+            reader.onload = ev => {
+              const im = new Image();
+              im.onload = () => {
+                const sc = Math.min(1, 960 / Math.max(im.width, im.height));
+                const cv = document.createElement('canvas');
+                cv.width = Math.round(im.width * sc);
+                cv.height = Math.round(im.height * sc);
+                cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+                try {
+                  localStorage.setItem('revo_v7_portrait_' + rk, cv.toDataURL('image/jpeg', 0.82));
+                  window.revoFeedback('goal');
+                  if (STATE) renderAll(STATE);
+                } catch (err) {}
+              };
+              im.src = ev.target.result;
+            };
+            reader.readAsDataURL(f);
+          });
+        });
+
+        card.querySelectorAll('button[data-v7-clear]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            localStorage.removeItem('revo_v7_portrait_' + btn.dataset.v7Clear);
+            window.revoFeedback('nav');
+            if (STATE) renderAll(STATE);
+          });
+        });
+      }
+
+      const _origRenderAll = renderAll;
+      renderAll = function (data) {
+        const res = _origRenderAll.apply(this, arguments);
+        renderV7Hero(data);
+        mountV7PortraitCard();
+        return res;
+      };
+    })();
 
     initStaticUI();
     populatePwaSettingsFields();

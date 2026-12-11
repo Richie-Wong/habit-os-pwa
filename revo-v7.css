@@ -1,0 +1,302 @@
+/* =====================================================================
+   R.EVO v7.0 — Global Reality OS
+   Korean Manhwa / Makoto Shinkai Frameless Stage + WHOOP Glass Telemetry
+   ===================================================================== */
+
+:root {
+  --v7-bg: #05070d;
+  --v7-glass: rgba(11, 17, 30, 0.72);
+  --v7-glass-strong: rgba(10, 16, 28, 0.86);
+  --v7-rim: rgba(255, 255, 255, 0.12);
+  --v7-champagne: #e8c78a;
+  --v7-ice: #38bdf8;
+  --v7-emerald: #34d399;
+  --v7-violet: #a78bfa;
+}
+
+/* Full-Bleed Frameless Hero Stage */
+#revoV7Hero {
+  position: relative;
+  margin: -6px -14px 14px;
+  border-radius: 26px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 25%, rgba(56, 189, 248, 0.12), #05070d 76%);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.v7-stage-visual {
+  position: relative;
+  width: 100%;
+  height: 360px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 900px;
+}
+
+.v7-stage-img {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  object-fit: cover;
+  object-position: center 22%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 66%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 66%, transparent 100%);
+  transition: transform 0.22s ease-out, opacity 0.4s ease;
+  will-change: transform;
+  animation: v7Breath 7s ease-in-out infinite;
+}
+
+@keyframes v7Breath {
+  0%, 100% { transform: scale(1.01) translateY(0px); }
+  50% { transform: scale(1.028) translateY(-3px); }
+}
+
+.v7-stage-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(5, 7, 13, 0.42) 0%, rgba(5, 7, 13, 0) 26%, rgba(5, 7, 13, 0.25) 66%, #05070d 100%),
+    radial-gradient(circle at 50% 28%, transparent 45%, rgba(5, 7, 13, 0.55) 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.v7-stage-top {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  right: 14px;
+  z-index: 4;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+
+.v7-stage-kicker {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(241, 245, 249, 0.82);
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(5, 7, 13, 0.52);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.v7-stage-streak {
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--v7-champagne);
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(232, 199, 138, 0.14);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(232, 199, 138, 0.34);
+}
+
+/* Flanking Frosted Glass Badges (Relic + Rank) */
+.v7-stage-flanks {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.v7-relic-orb {
+  pointer-events: auto;
+  width: 62px;
+  height: 62px;
+  border-radius: 999px;
+  background: var(--v7-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 10px 26px rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+  position: relative;
+  transition: transform 0.18s cubic-bezier(.2, .8, .2, 1);
+}
+.v7-relic-orb:active { transform: scale(0.92); }
+.v7-relic-orb img { width: 100%; height: 100%; object-fit: cover; }
+
+.v7-rank-pill {
+  pointer-events: auto;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--v7-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(232, 199, 138, 0.38);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 24px rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 0.18s;
+}
+.v7-rank-pill:active { transform: scale(0.95); }
+.v7-rank-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--v7-champagne);
+  box-shadow: 0 0 10px var(--v7-champagne);
+}
+.v7-rank-text {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #f8fafc;
+  font-variant-numeric: tabular-nums;
+}
+.v7-rank-sub {
+  font-size: 11px;
+  color: var(--v7-champagne);
+  font-weight: 700;
+}
+
+/* WHOOP-Grade 4-Ring Telemetry Deck */
+.v7-telemetry-deck {
+  position: relative;
+  z-index: 6;
+  margin: 0 10px 12px;
+  padding: 14px 12px 12px;
+  border-radius: 22px;
+  background: var(--v7-glass-strong);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.v7-deck-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  padding: 0 4px;
+}
+.v7-deck-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #94a3b8;
+  text-transform: uppercase;
+}
+.v7-deck-pct {
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--v7-emerald);
+}
+
+.v7-rings-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.v7-ring-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 2px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.045);
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(.2, .8, .2, 1), border-color 0.2s, background 0.2s;
+}
+.v7-ring-item:active { transform: scale(0.93); }
+.v7-ring-item.met {
+  background: rgba(52, 211, 153, 0.07);
+  border-color: rgba(52, 211, 153, 0.32);
+}
+
+.v7-ring-svg {
+  width: 56px;
+  height: 56px;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+.v7-ring-bg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 5;
+}
+.v7-ring-fg {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.v7-ring-val {
+  margin-top: -36px;
+  margin-bottom: 21px;
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #f8fafc;
+}
+.v7-ring-lbl {
+  font-size: 10px;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+/* Private Local Portrait Uploader Panel in Settings */
+.v7-portrait-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+.v7-portrait-slot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.v7-portrait-slot label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #e2e8f0;
+  cursor: pointer;
+}
+.v7-portrait-slot .v7-mini-btn {
+  padding: 5px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(56, 189, 248, 0.14);
+  color: #bae6fd;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v7-stage-img { animation: none !important; }
+}
