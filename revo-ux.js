@@ -276,10 +276,64 @@ function revoSyncStepperUI() {
 
   const estXp = revoEstimateDailyXp();
   const label = `⚡ 注入今日進化數據（+${estXp} XP）`;
-  const dockBtn = document.getElementById('revoSaveBtn');
-  const formBtn = document.getElementById('dailyBtn');
-  if (dockBtn && !dockBtn.disabled) dockBtn.textContent = label;
-  if (formBtn && !formBtn.disabled) formBtn.textContent = label;
+  if (_revoSaveState === 'idle') {
+    const dockBtn = document.getElementById('revoSaveBtn');
+    const formBtn = document.getElementById('dailyBtn');
+    if (dockBtn && !dockBtn.disabled) dockBtn.textContent = label;
+    if (formBtn && !formBtn.disabled) formBtn.textContent = label;
+  }
+}
+
+let _revoSaveState = 'idle';
+let _revoSaveResetTimer = null;
+
+function revoSetSaveBtnState(state, detail) {
+  _revoSaveState = state || 'idle';
+  if (_revoSaveResetTimer) {
+    clearTimeout(_revoSaveResetTimer);
+    _revoSaveResetTimer = null;
+  }
+  const btns = [
+    document.getElementById('revoSaveBtn'),
+    document.getElementById('dailyBtn')
+  ].filter(Boolean);
+
+  btns.forEach(btn => {
+    btn.classList.remove('is-loading', 'is-success', 'is-offline', 'is-error', 'charging');
+    if (_revoSaveState === 'loading') {
+      btn.disabled = true;
+      btn.classList.add('is-loading');
+      btn.innerHTML = '<span class="revo-spin"></span>正在同步至雲端...';
+    } else if (_revoSaveState === 'success') {
+      btn.disabled = true;
+      btn.classList.add('is-success');
+      btn.textContent = detail ? `✅ 已同步成功（${detail}）` : '✅ 已同步成功';
+    } else if (_revoSaveState === 'offline') {
+      btn.disabled = true;
+      btn.classList.add('is-offline');
+      btn.textContent = '📦 已離線暫存（待自動同步）';
+    } else if (_revoSaveState === 'error') {
+      btn.disabled = true;
+      btn.classList.add('is-error');
+      btn.textContent = detail || '⚠️ 同步失敗，請重試';
+    } else {
+      btn.disabled = false;
+    }
+  });
+
+  if (_revoSaveState === 'success') {
+    _revoSaveResetTimer = setTimeout(() => {
+      revoSetSaveBtnState('idle');
+      revoSyncStepperUI();
+    }, 1800);
+  } else if (_revoSaveState === 'offline' || _revoSaveState === 'error') {
+    _revoSaveResetTimer = setTimeout(() => {
+      revoSetSaveBtnState('idle');
+      revoSyncStepperUI();
+    }, 2200);
+  } else if (_revoSaveState === 'idle') {
+    revoSyncStepperUI();
+  }
 }
 
 function revoToggleManualDrawer() {
@@ -292,6 +346,8 @@ function revoToggleManualDrawer() {
 }
 
 function revoTriggerDailySave() {
+  if (_revoSaveState === 'loading') return;
+  revoFeedback('nav');
   const form = document.getElementById('dailyForm');
   const dockBtn = document.getElementById('revoSaveBtn');
   if (dockBtn) {

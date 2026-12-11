@@ -809,7 +809,7 @@
     <div class="header-actions">
       <button id="queueBadge" class="badge badge-queue" style="display:none;" onclick="flushSyncQueue(true)"></button>
       <span id="syncBadge" class="badge">載入中...</span>
-      <button class="btn-secondary" onclick="loadData(true)">強制同步</button>
+      <button id="forceSyncBtn" class="btn-secondary" onclick="loadData(true)">強制同步</button>
     </div>
   </header>
 
@@ -982,9 +982,9 @@
             </div>
             <div class="revo-prot-grid">
               <button type="button" class="revo-sbtn" onclick="addProtein(-5)">−5g</button>
+              <button type="button" class="revo-sbtn plus" onclick="addProtein(5)">+5g</button>
               <button type="button" class="revo-sbtn plus" onclick="addProtein(10)">+10g</button>
-              <button type="button" class="revo-sbtn plus" onclick="addProtein(25)">+25g</button>
-              <button type="button" class="revo-sbtn revo-goal-btn" onclick="addProtein(30)">+30g</button>
+              <button type="button" class="revo-sbtn revo-goal-btn" onclick="addProtein(20)">+20g</button>
             </div>
           </div>
 
@@ -1850,14 +1850,16 @@
       ];
 
       const buffs = { global: 0, water: 0, protein: 0, sleep: 0, deep_work: 0, sport: 0 };
-      const fx = { earlyRing: false, protCore: false, waterRipple: false, streakFire: false, permStars: 0 };
+      const fx = { earlyRing: false, protCore: false, waterRipple: false, streakFire: false, mindAura: false, sportArc: false, streakLv: 0, permStars: 0 };
       titles.forEach(ti => {
         if (!ti.unlocked) return;
         buffs[ti.scope] = (buffs[ti.scope] || 0) + ti.bonus;
         if (ti.id === 'early') fx.earlyRing = true;
         if (ti.id === 'prot') fx.protCore = true;
         if (ti.id === 'water') fx.waterRipple = true;
-        if (ti.id === 'streak' && curStreak >= 7) fx.streakFire = true;
+        if (ti.id === 'streak') { fx.streakFire = true; fx.streakLv = ti.lv || 1; }
+        if (ti.id === 'mind') fx.mindAura = true;
+        if (ti.id === 'sport_wk') fx.sportArc = true;
         if (ti.type === 'perm') fx.permStars++;
       });
 
@@ -1924,7 +1926,7 @@
       let outfit = '', headGear = '', backFx = '';
 
       if (roleKey === 'ceo') {
-        backFx = visStage >= 2 ? `<path d="M ${cx-sw*0.62} 66 L ${cx-sw*1.05} 170 L ${cx+sw*1.05} 170 L ${cx+sw*0.62} 66 Z" fill="${accent}" fill-opacity="0.16" stroke="${accent}" stroke-opacity="0.45"/>` : '';
+        backFx = visStage >= 2 ? `<path d="M ${cx-sw*0.62} 66 L ${cx-sw*1.08} 170 L ${cx+sw*1.08} 170 L ${cx+sw*0.62} 66 Z" fill="${accent}" fill-opacity="0.16" stroke="${accent}" stroke-opacity="0.5"/>` : '';
         outfit = `
           <path d="M ${cx-sw*0.54} 60 L ${cx+sw*0.54} 60 L ${cx+tw*0.62} 152 L ${cx+8} 148 L ${cx} 122 L ${cx-8} 148 L ${cx-tw*0.62} 152 Z" fill="url(#bodyGrad)" stroke="${accent}" stroke-width="1.6"/>
           <polygon points="${cx-12},60 ${cx},82 ${cx+12},60" fill="#070d1c" stroke="${accent}" stroke-width="1"/>
@@ -1935,12 +1937,12 @@
           <circle cx="${cx}" cy="39" r="15" fill="#0b1326" stroke="${accent}" stroke-width="1.8"/>
           <circle cx="${cx+6}" cy="38" r="5" fill="none" stroke="${accent}" stroke-width="1.4"/>
           <rect x="${cx-9}" y="37" width="6" height="2.6" rx="1" fill="${accent}"/>
-          ${visStage >= 4 ? `<path d="M ${cx-13} 23 L ${cx-7} 12 L ${cx} 19 L ${cx+7} 12 L ${cx+13} 23 Z" fill="${accent}" stroke="#fff" stroke-width="0.9"/>` : ''}
+          ${visStage >= 4 ? `<path d="M ${cx-13} 23 L ${cx-7} 11 L ${cx} 18 L ${cx+7} 11 L ${cx+13} 23 Z" fill="#fbbf24" stroke="#fff" stroke-width="0.9"/>` : ''}
         `;
       } else if (roleKey === 'intellect') {
         backFx = `
-          ${visStage >= 1 ? `<circle cx="${cx}" cy="92" r="${46 + visStage*4}" fill="none" stroke="${accent}" stroke-dasharray="5 4" stroke-opacity="0.45" stroke-width="1.3"/>` : ''}
-          ${visStage >= 2 ? `<rect x="${cx-44}" y="52" width="88" height="72" fill="none" stroke="${accent}" stroke-opacity="0.22" stroke-width="1"/>` : ''}
+          ${visStage >= 1 ? `<circle cx="${cx}" cy="92" r="${46 + visStage*4}" fill="none" stroke="${accent}" stroke-dasharray="5 4" stroke-opacity="0.48" stroke-width="1.3"/>` : ''}
+          ${visStage >= 2 ? `<rect x="${cx-44}" y="52" width="88" height="72" fill="none" stroke="${accent}" stroke-opacity="0.24" stroke-width="1"/>` : ''}
         `;
         outfit = `
           <path d="M ${cx-sw*0.55} 62 L ${cx+sw*0.55} 62 L ${cx+tw*0.48} 126 L ${cx-tw*0.48} 126 Z" fill="url(#bodyGrad)" stroke="${accent}" stroke-width="1.6"/>
@@ -1991,19 +1993,88 @@
         `;
       }
 
-      // Title Visual Effects Overlay
-      const titleEarlyRing = titleFx.earlyRing ? `<circle cx="${cx}" cy="44" r="44" fill="none" stroke="#fbbf24" stroke-dasharray="2 6" stroke-width="1.6" stroke-opacity="0.85"/>` : '';
-      const titleProtCore = titleFx.protCore ? `<circle cx="${cx}" cy="88" r="10" fill="#fbbf24" fill-opacity="0.4" stroke="#fbbf24" stroke-width="1.4"/>` : '';
-      const titleWaterRipple = titleFx.waterRipple ? `<ellipse cx="${cx}" cy="186" rx="64" ry="11" fill="none" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1.4"/>` : '';
+      // Rank-Based Geometric Vector Armor Progression (Rank 0 -> 5)
+      const rankShoulderArmor = visStage >= 1 ? `
+        <polygon points="${cx-sw*0.64},58 ${cx-sw*0.42},49 ${cx-sw*0.26},62 ${cx-sw*0.58},72" fill="${accent}" fill-opacity="0.28" stroke="${accent}" stroke-width="1.2"/>
+        <polygon points="${cx+sw*0.64},58 ${cx+sw*0.42},49 ${cx+sw*0.26},62 ${cx+sw*0.58},72" fill="${accent}" fill-opacity="0.28" stroke="${accent}" stroke-width="1.2"/>
+      ` : '';
+      const rankChestCore = visStage >= 2 ? `
+        <g class="revo-svg-pulse">
+          <polygon points="${cx},77 ${cx+7},86 ${cx},95 ${cx-7},86" fill="${accent}" fill-opacity="0.35" stroke="#e0f2fe" stroke-width="1.1"/>
+          <circle cx="${cx}" cy="86" r="2.4" fill="#ffffff"/>
+        </g>
+      ` : '';
+      const rankBackWings = visStage >= 3 ? `
+        <g class="revo-svg-float">
+          <path d="M ${cx-24} 70 L 24 44 L 38 78 L 28 104 L ${cx-24} 96 Z" fill="${accent}" fill-opacity="0.14" stroke="${accent}" stroke-opacity="0.7" stroke-width="1.2"/>
+          <path d="M ${cx+24} 70 L 166 44 L 152 78 L 162 104 L ${cx+24} 96 Z" fill="${accent}" fill-opacity="0.14" stroke="${accent}" stroke-opacity="0.7" stroke-width="1.2"/>
+          ${visStage >= 4 ? `
+            <path d="M ${cx-22} 76 L 14 28 L 36 58 L ${cx-22} 84 Z" fill="#fbbf24" fill-opacity="0.16" stroke="#fbbf24" stroke-opacity="0.78" stroke-width="1.1"/>
+            <path d="M ${cx+22} 76 L 176 28 L 154 58 L ${cx+22} 84 Z" fill="#fbbf24" fill-opacity="0.16" stroke="#fbbf24" stroke-opacity="0.78" stroke-width="1.1"/>
+          ` : ''}
+        </g>
+      ` : '';
+      const rankMonarchHalo = visStage >= 4 ? `
+        <g class="revo-svg-spin" style="transform-origin:${cx}px 38px">
+          <circle cx="${cx}" cy="38" r="27" fill="none" stroke="#fbbf24" stroke-dasharray="4 5" stroke-width="1.3" stroke-opacity="0.78"/>
+          ${visStage >= 5 ? `<polygon points="${cx},7 ${cx+4},15 ${cx},19 ${cx-4},15" fill="#fbbf24"/><polygon points="${cx-26},38 ${cx-20},35 ${cx-20},41" fill="#fbbf24"/><polygon points="${cx+26},38 ${cx+20},35 ${cx+20},41" fill="#fbbf24"/>` : ''}
+        </g>
+      ` : '';
+
+      // Materialized Vector Title Aura Graphics
+      const titleEarlyRing = titleFx.earlyRing ? `
+        <g class="revo-svg-spin-rev" style="transform-origin:${cx}px 44px">
+          <circle cx="${cx}" cy="44" r="42" fill="none" stroke="#fbbf24" stroke-dasharray="2 6" stroke-width="1.4" stroke-opacity="0.8"/>
+          <path d="M ${cx+36} 21 A 7 7 0 1 0 ${cx+43} 28 A 5.2 5.2 0 1 1 ${cx+36} 21 Z" fill="#fde68a"/>
+          <circle cx="${cx-36}" cy="64" r="2.2" fill="#fde68a"/>
+        </g>
+      ` : '';
+      const titleProtCore = titleFx.protCore ? `
+        <g class="revo-svg-pulse">
+          <circle cx="${cx}" cy="88" r="11" fill="#fbbf24" fill-opacity="0.28" stroke="#fbbf24" stroke-width="1.4"/>
+          <circle cx="${cx}" cy="88" r="5" fill="#fef3c7" fill-opacity="0.75"/>
+        </g>
+      ` : '';
+      const titleWaterRipple = titleFx.waterRipple ? `
+        <g class="revo-svg-pulse">
+          <ellipse cx="${cx}" cy="186" rx="66" ry="12" fill="none" stroke="#38bdf8" stroke-opacity="0.72" stroke-width="1.4"/>
+          <ellipse cx="${cx}" cy="186" rx="78" ry="15" fill="none" stroke="#38bdf8" stroke-opacity="0.35" stroke-dasharray="5 5" stroke-width="1.1"/>
+        </g>
+      ` : '';
+      const titleStreakFlames = titleFx.streakFire ? `
+        <g class="revo-svg-rise">
+          <path d="M ${cx-54} 174 L ${cx-48} 150 L ${cx-42} 174 Z" fill="#f59e0b" fill-opacity="0.42" stroke="#fbbf24" stroke-width="1"/>
+          <path d="M ${cx+42} 174 L ${cx+48} 148 L ${cx+54} 174 Z" fill="#f59e0b" fill-opacity="0.42" stroke="#fbbf24" stroke-width="1"/>
+          <polygon points="${cx-62},142 ${cx-58},128 ${cx-54},142" fill="#fbbf24" fill-opacity="0.55"/>
+          <polygon points="${cx+54},136 ${cx+58},122 ${cx+62},136" fill="#fbbf24" fill-opacity="0.55"/>
+        </g>
+      ` : '';
+      const titleMindAura = titleFx.mindAura ? `
+        <g class="revo-svg-spin" style="transform-origin:${cx}px 96px">
+          <ellipse cx="${cx}" cy="96" rx="62" ry="24" fill="none" stroke="#a78bfa" stroke-dasharray="3 7" stroke-width="1.2" stroke-opacity="0.68"/>
+          <circle cx="${cx+62}" cy="96" r="2.6" fill="#c4b5fd"/>
+          <circle cx="${cx-62}" cy="96" r="2.2" fill="#38bdf8"/>
+        </g>
+      ` : '';
+      const titleSportArc = titleFx.sportArc ? `
+        <g class="revo-svg-arc">
+          <polyline points="${cx-58},78 ${cx-48},90 ${cx-55},96 ${cx-44},110" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="${cx+58},78 ${cx+48},90 ${cx+55},96 ${cx+44},110" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+      ` : '';
       const permStarsSvg = Array.from({ length: Math.min(3, titleFx.permStars) }, (_, i) => {
         const sx = cx - 22 + i * 22;
         return `<text x="${sx}" y="199" text-anchor="middle" fill="#fbbf24" font-size="11">★</text>`;
       }).join('');
 
-      const evoGoldRing = (titleFx.realRankIdx || 0) >= 3 ? `<ellipse cx="${cx}" cy="105" rx="72" ry="86" fill="none" stroke="#fbbf24" stroke-opacity="0.42" stroke-dasharray="6 4" stroke-width="1.5"/>` : '';
+      const evoGoldRing = (titleFx.realRankIdx || 0) >= 3 ? `
+        <g class="revo-svg-spin-rev" style="transform-origin:${cx}px 105px">
+          <ellipse cx="${cx}" cy="105" rx="72" ry="86" fill="none" stroke="#fbbf24" stroke-opacity="0.42" stroke-dasharray="6 4" stroke-width="1.5"/>
+        </g>
+      ` : '';
       const auraOp = Math.min(0.75, 0.36 + (titleFx.realRankIdx || 0) * 0.08);
       return `
-        <svg viewBox="0 0 190 206" width="185" height="200" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 190 206" width="185" height="200" xmlns="http://www.w3.org/2000/svg" style="overflow:visible;">
           <defs>
             <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="${accent}" stop-opacity="0.9"/>
@@ -2014,20 +2085,85 @@
               <stop offset="100%" stop-color="${accent}" stop-opacity="0"/>
             </radialGradient>
           </defs>
-          <ellipse cx="${cx}" cy="105" rx="${54 + (titleFx.realRankIdx || visStage)*5}" ry="78" fill="url(#auraGrad)"/>
+          <ellipse class="revo-svg-pulse" cx="${cx}" cy="105" rx="${54 + (titleFx.realRankIdx || visStage)*5}" ry="78" fill="url(#auraGrad)"/>
           ${evoGoldRing}
           ${titleWaterRipple}
-          <ellipse cx="${cx}" cy="186" rx="50" ry="8" fill="none" stroke="${accent}" stroke-opacity="0.55" stroke-width="1.4"/>
+          <g class="revo-svg-spin" style="transform-origin:${cx}px 186px">
+            <ellipse cx="${cx}" cy="186" rx="52" ry="8.5" fill="none" stroke="${accent}" stroke-opacity="0.55" stroke-dasharray="10 6" stroke-width="1.4"/>
+          </g>
+          <ellipse cx="${cx}" cy="186" rx="42" ry="6.5" fill="none" stroke="${accent}" stroke-opacity="0.35" stroke-width="1"/>
+          ${titleStreakFlames}
           ${titleEarlyRing}
-          ${backFx}
-          ${outfit}
-          ${titleProtCore}
-          ${headGear}
-          ${wLeft}
-          ${wRight}
+          ${titleMindAura}
+          <g class="revo-svg-float">
+            ${rankBackWings}
+            ${backFx}
+          </g>
+          <g class="revo-svg-breath">
+            ${outfit}
+            ${rankShoulderArmor}
+            ${rankChestCore}
+            ${titleProtCore}
+            ${rankMonarchHalo}
+            ${headGear}
+          </g>
+          ${titleSportArc}
+          <g class="revo-svg-float">
+            ${wLeft}
+            ${wRight}
+          </g>
           ${permStarsSvg}
         </svg>
       `;
+    }
+
+    // Custom Glowing Neon-Vector SVG Weapon Relic Badges (Armory T0 -> T5)
+    function buildWeaponRelicSVG(wId, accent, visTier, unlocked) {
+      const t = unlocked ? Math.max(1, visTier || 1) : 0;
+      const col = unlocked ? (t >= 5 ? '#fbbf24' : accent) : '#64748b';
+      const sub = unlocked ? (t >= 4 ? '#fbbf24' : '#e0f2fe') : '#475569';
+      const halo = unlocked && t >= 2 ? `<circle cx="22" cy="22" r="18" fill="${col}" fill-opacity="${0.08 + t * 0.03}"/>` : '';
+      const runeRing = unlocked && t >= 3 ? `<circle class="revo-svg-spin" style="transform-origin:22px 22px" cx="22" cy="22" r="19.5" fill="none" stroke="${sub}" stroke-dasharray="4 4" stroke-width="1.1" stroke-opacity="0.78"/>` : '';
+      const crownTrim = unlocked && t >= 5 ? `<polygon points="22,2 24.5,6.5 19.5,6.5" fill="#fbbf24"/><polygon points="22,42 24.5,37.5 19.5,37.5" fill="#fbbf24"/>` : '';
+      let shape = '';
+      if (wId === 'barbell') {
+        shape = `
+          <line x1="8" y1="22" x2="36" y2="22" stroke="${sub}" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="9" y="13" width="4.5" height="18" rx="1.5" fill="${col}" fill-opacity="0.85" stroke="${sub}" stroke-width="1"/>
+          <rect x="30.5" y="13" width="4.5" height="18" rx="1.5" fill="${col}" fill-opacity="0.85" stroke="${sub}" stroke-width="1"/>
+          <rect x="5" y="16" width="3" height="12" rx="1" fill="${col}"/>
+          <rect x="36" y="16" width="3" height="12" rx="1" fill="${col}"/>
+        `;
+      } else if (wId === 'hourglass') {
+        shape = `
+          <line x1="13" y1="10" x2="31" y2="10" stroke="${sub}" stroke-width="2" stroke-linecap="round"/>
+          <line x1="13" y1="34" x2="31" y2="34" stroke="${sub}" stroke-width="2" stroke-linecap="round"/>
+          <polygon points="14,11 30,11 22,22" fill="${col}" fill-opacity="0.42" stroke="${col}" stroke-width="1.4"/>
+          <polygon points="22,22 30,33 14,33" fill="${col}" fill-opacity="0.72" stroke="${col}" stroke-width="1.4"/>
+          <circle cx="22" cy="22" r="2" fill="${sub}"/>
+        `;
+      } else if (wId === 'forge') {
+        shape = `
+          <polygon points="22,8 33,18 29,34 15,34 11,18" fill="${col}" fill-opacity="0.24" stroke="${col}" stroke-width="1.6"/>
+          <polygon points="22,14 27,22 22,30 17,22" fill="${col}" fill-opacity="0.78" stroke="${sub}" stroke-width="1.1"/>
+          <circle cx="22" cy="22" r="2.2" fill="#ffffff"/>
+        `;
+      } else if (wId === 'conduit') {
+        shape = `
+          <path d="M 22 8 C 29 17 32 23 32 27 A 10 10 0 0 1 12 27 C 12 23 15 17 22 8 Z" fill="${col}" fill-opacity="0.3" stroke="${col}" stroke-width="1.6"/>
+          <path d="M 17 27 A 5 5 0 0 0 26 29" fill="none" stroke="${sub}" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="22" cy="21" r="2.4" fill="${sub}"/>
+        `;
+      } else {
+        shape = `
+          <path d="M 10 13 L 22 16 L 34 13 L 34 31 L 22 34 L 10 31 Z" fill="${col}" fill-opacity="0.26" stroke="${col}" stroke-width="1.5" stroke-linejoin="round"/>
+          <line x1="22" y1="16" x2="22" y2="34" stroke="${sub}" stroke-width="1.4"/>
+          <line x1="14" y1="19" x2="19" y2="20.5" stroke="${sub}" stroke-width="1.2" stroke-linecap="round"/>
+          <line x1="25" y1="20.5" x2="30" y2="19" stroke="${sub}" stroke-width="1.2" stroke-linecap="round"/>
+          <line x1="14" y1="24" x2="19" y2="25.5" stroke="${sub}" stroke-width="1.2" stroke-linecap="round"/>
+        `;
+      }
+      return `<svg class="revo-relic-svg ${unlocked ? '' : 'locked'}" viewBox="0 0 44 44" width="38" height="38" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${halo}${runeRing}${crownTrim}${shape}</svg>`;
     }
 
     function computeWeapons(data) {
@@ -2509,6 +2645,7 @@
           return `<span class="tier-chip ${done ? 'done' : ''}">${done ? '✓' : '🔒'} T${idx+1}:${th}(+${buffPct}%)</span>`;
         }).join('');
         const savedWT = CONFIG.weaponVisualTier?.[w.id];
+        const visWT = (savedWT !== undefined && savedWT !== 'auto' && savedWT <= ws.tier) ? Number(savedWT) : ws.tier;
         let transmogHtml = '';
         if (ws.unlocked && ws.tier >= 2) {
           const wOpts = [`<option value="auto" ${savedWT === undefined || savedWT === 'auto' ? 'selected' : ''}>外觀：最高階 (T${ws.tier})</option>`];
@@ -2520,7 +2657,7 @@
         return `
           <div class="weapon-card ${equipped ? 'equipped' : ''} ${ws.unlocked ? '' : 'locked'}">
             <div>
-              <div class="weapon-head"><span>${w.icon} ${esc(w.name)}</span><span>${ws.label}</span></div>
+              <div class="weapon-head revo-relic-head"><span class="revo-relic-left">${buildWeaponRelicSVG(w.id, rc.accent, visWT, ws.unlocked)}<span class="revo-relic-title">${esc(w.name)}</span></span><span>${ws.label}</span></div>
               <div class="weapon-stars">${ws.stars} ${ws.unlocked ? `<span style="color:var(--accent);font-size:0.74rem">+${Math.round(ws.buff*100)}% XP</span>` : ''}</div>
               <div class="weapon-desc">對應任務：<strong>${esc(w.questLabel)}</strong></div>
               <div class="weapon-desc">${nextText}</div>
@@ -2567,6 +2704,37 @@
       document.getElementById('auditList').innerHTML = audits.map(a => `<div class="audit-item audit-${a.level}">${esc(a.text)}</div>`).join('');
     }
 
+    let _forceSyncResetTimer = null;
+    function setForceSyncBtnState(state) {
+      const fb = document.getElementById('forceSyncBtn');
+      if (!fb) return;
+      if (_forceSyncResetTimer) { clearTimeout(_forceSyncResetTimer); _forceSyncResetTimer = null; }
+      fb.classList.remove('is-loading', 'is-success', 'is-offline', 'is-error');
+      if (state === 'loading') {
+        fb.disabled = true;
+        fb.classList.add('is-loading');
+        fb.innerHTML = '<span class="revo-spin"></span>同步中...';
+      } else if (state === 'success') {
+        fb.disabled = true;
+        fb.classList.add('is-success');
+        fb.textContent = '✓ 已同步';
+        _forceSyncResetTimer = setTimeout(() => setForceSyncBtnState('idle'), 1400);
+      } else if (state === 'offline') {
+        fb.disabled = true;
+        fb.classList.add('is-offline');
+        fb.textContent = '離線快取';
+        _forceSyncResetTimer = setTimeout(() => setForceSyncBtnState('idle'), 1800);
+      } else if (state === 'error') {
+        fb.disabled = true;
+        fb.classList.add('is-error');
+        fb.textContent = '⚠ 重試';
+        _forceSyncResetTimer = setTimeout(() => setForceSyncBtnState('idle'), 1800);
+      } else {
+        fb.disabled = false;
+        fb.textContent = '強制同步';
+      }
+    }
+
     async function loadData(force) {
       const creds = getApiCreds();
       const setupEl = document.getElementById('setupScreen');
@@ -2590,6 +2758,7 @@
       if (!navigator.onLine) {
         badge.textContent = '離線模式（本機快取）';
         badge.classList.add('badge-offline');
+        if (force) setForceSyncBtnState('offline');
         if (!cached && loadingEl) {
           loadingEl.style.display = 'block';
           loadingEl.innerHTML = '<span class="bad">目前離線且未有本機快取，請連線後再試。</span>';
@@ -2600,6 +2769,10 @@
 
       badge.classList.remove('badge-offline');
       badge.textContent = force ? '強制同步中...' : '同步中...';
+      if (force) {
+        if (typeof revoFeedback === 'function') revoFeedback('nav');
+        setForceSyncBtnState('loading');
+      }
       try {
         if (getSyncQueue().length > 0) {
           await flushSyncQueue(false);
@@ -2608,7 +2781,12 @@
         if (!res || !res.ok || !res.data) throw new Error((res && res.error) || 'API 回傳異常');
         saveCachedDashboard(res.data);
         renderAll(res.data);
+        if (force) {
+          setForceSyncBtnState('success');
+          if (typeof revoFeedback === 'function') revoFeedback('goal');
+        }
       } catch (err) {
+        if (force) setForceSyncBtnState(cached ? 'offline' : 'error');
         if (cached) {
           badge.textContent = '離線快取：' + (cached.synced_at || '—');
           badge.classList.add('badge-offline');
@@ -3194,9 +3372,12 @@
 
     async function submitDaily(e) {
       e.preventDefault();
+      if (typeof _revoSaveState !== 'undefined' && _revoSaveState === 'loading') return;
       const btn = document.getElementById('dailyBtn'), st = document.getElementById('dailyStatus');
       const prevSnap = (typeof revoCaptureSnapshot === 'function') ? revoCaptureSnapshot() : null;
-      btn.disabled = true; st.textContent = '正在注入進化能量...'; st.className = 'status-msg';
+      if (typeof revoSetSaveBtnState === 'function') revoSetSaveBtnState('loading');
+      else btn.disabled = true;
+      st.textContent = '正在同步至雲端...'; st.className = 'status-msg';
       const entry = {
         date: document.getElementById('d_date').value,
         water: valNum('d_water'), breakfast: valNum('d_breakfast'), lunch: valNum('d_lunch'),
@@ -3213,13 +3394,24 @@
         const res = await apiPost('saveDaily', { entry });
         if (!res || !res.ok || !res.data) throw new Error((res && res.error) || 'API 寫入失敗');
         saveCachedDashboard(res.data);
-        btn.disabled = false; st.textContent = '進化能量已同步寫入！'; st.className = 'status-msg ok';
+        const prevXp = prevSnap?.ceo?.xp;
+        const nextXp = res.data?.roles?.ceo?.xp;
+        const deltaXp = (typeof prevXp === 'number' && typeof nextXp === 'number' && nextXp >= prevXp)
+          ? Math.round(nextXp - prevXp)
+          : (typeof revoEstimateDailyXp === 'function' ? revoEstimateDailyXp() : 0);
+        st.textContent = '✅ 已同步寫入雲端！'; st.className = 'status-msg ok';
         renderAll(res.data);
+        if (typeof revoSetSaveBtnState === 'function') revoSetSaveBtnState('success', deltaXp > 0 ? `+${deltaXp} XP` : '已更新');
+        else btn.disabled = false;
         if (typeof revoShowInjectResult === 'function') revoShowInjectResult(prevSnap, res.data, false);
       } catch (err) {
+        const isOffline = !navigator.onLine || String(err?.message || '').toLowerCase().includes('offline');
         enqueueOp({ type: 'daily', entry });
         applyOptimisticDaily(entry);
-        btn.disabled = false; st.textContent = '已離線暫存，有網會自動上傳同步！'; st.className = 'status-msg ok';
+        st.textContent = isOffline ? '📦 已離線暫存，有網會自動上傳同步！' : '⚠️ 連線異常，已先離線暫存！';
+        st.className = 'status-msg ok';
+        if (typeof revoSetSaveBtnState === 'function') revoSetSaveBtnState(isOffline ? 'offline' : 'error', isOffline ? '' : '⚠️ 同步異常，已離線暫存');
+        else btn.disabled = false;
         if (typeof revoShowInjectResult === 'function') revoShowInjectResult(prevSnap, STATE, true);
       }
     }
