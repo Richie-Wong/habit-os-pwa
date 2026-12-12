@@ -1,12 +1,13 @@
 /* =========================================================
- * R.EVO v6.1 — VECTOR MONARCH HUD, 3-STAGE SYNC & SVG FX
- * Pure 60fps GPU-accelerated CSS animations (0KB raster bloat)
+ * R.EVO v7.3 — MONARCH OBSIDIAN BASE, HUD WINDOWS & 3-STAGE SYNC
  * ========================================================= */
 
 :root {
   --revo-void: #030712;
-  --revo-panel: rgba(7, 14, 30, 0.84);
-  --revo-cyan: #38bdf8;
+  --revo-deep: #050811;
+  --revo-panel: rgba(7, 14, 30, 0.86);
+  --revo-cyan: #00d4ff;
+  --revo-sky: #38bdf8;
   --revo-blue: #2563eb;
   --revo-gold: #f5c451;
 }
@@ -21,62 +22,68 @@ input[type="time"] {
   -webkit-appearance: none;
   appearance: none;
   display: block;
-  width: 100% !important;
-  max-width: 100% !important;
-  min-width: 0 !important;
-  box-sizing: border-box !important;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
-/* Deep Obsidian Monarch Void Backdrop */
+/* Deep Ocean Blue-Black Backdrop */
+html, body {
+  overscroll-behavior-y: none;
+  background-color: var(--revo-void);
+}
 body {
-  background-color: var(--revo-void) !important;
   background-image:
-    radial-gradient(circle at 50% -10%, rgba(37, 99, 235, 0.22), transparent 52%),
-    radial-gradient(circle at 85% 20%, rgba(245, 196, 81, 0.08), transparent 40%),
-    linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px) !important;
-  background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px !important;
-  background-attachment: fixed !important;
+    radial-gradient(circle at 50% -10%, rgba(37, 99, 235, 0.24), transparent 54%),
+    radial-gradient(circle at 86% 18%, rgba(245, 196, 81, 0.09), transparent 42%),
+    linear-gradient(rgba(56, 189, 248, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+  background-attachment: fixed;
+  padding-top: calc(10px + env(safe-area-inset-top, 0px));
 }
 
-/* Solo Leveling [ SYSTEM ] Frosted HUD Windows */
+/* R.EVO Frosted Cyan-Blue HUD Windows */
 .card,
 .sys-window {
   position: relative;
-  background: linear-gradient(165deg, rgba(10, 20, 42, 0.90), rgba(4, 9, 22, 0.94)) !important;
-  border: 1px solid rgba(56, 189, 248, 0.24) !important;
-  border-radius: 14px !important;
+  background: linear-gradient(165deg, rgba(10, 20, 42, 0.88), rgba(5, 10, 24, 0.94));
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: 18px;
   box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(125, 211, 252, 0.16) !important;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+    0 12px 32px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(125, 211, 252, 0.16);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 .sys-window {
-  border-color: rgba(56, 189, 248, 0.42) !important;
+  border-color: rgba(56, 189, 248, 0.36);
   box-shadow:
-    0 14px 36px rgba(0, 0, 0, 0.62),
-    0 0 24px rgba(37, 99, 235, 0.18),
-    inset 0 1px 0 rgba(125, 211, 252, 0.28) !important;
+    0 14px 36px rgba(0, 0, 0, 0.58),
+    0 0 22px rgba(37, 99, 235, 0.16),
+    inset 0 1px 0 rgba(125, 211, 252, 0.24);
 }
 
-/* Permanently disable inherited animated corner brackets / scanline pseudo-elements */
 .sys-window::before,
 .sys-window::after {
-  content: none !important;
-  display: none !important;
-  animation: none !important;
+  content: none;
+  display: none;
 }
 
 .sys-tag {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang HK", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
   letter-spacing: 0.08em;
-  text-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+  color: var(--revo-sky);
+  text-shadow: 0 0 12px rgba(56, 189, 248, 0.42);
 }
 
 /* Luminous Mana XP Bar with Shimmer */
 .xp-bar-bg {
-  background: rgba(15, 23, 42, 0.88) !important;
+  background: rgba(15, 23, 42, 0.88);
   border: 1px solid rgba(56, 189, 248, 0.26);
   box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
   overflow: hidden;
@@ -84,9 +91,9 @@ body {
 }
 .xp-bar-fill {
   position: relative;
-  background: linear-gradient(90deg, #1d4ed8 0%, #38bdf8 65%, #f5c451 100%) !important;
-  box-shadow: 0 0 14px rgba(56, 189, 248, 0.65);
-  transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  background: linear-gradient(90deg, #1d4ed8 0%, #00d4ff 62%, #f5c451 100%);
+  box-shadow: 0 0 14px rgba(0, 212, 255, 0.58);
+  transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .xp-bar-fill::after {
   content: "";
@@ -120,28 +127,24 @@ body {
 }
 
 #revoSaveBtn,
-#dailyBtn,
-#forceSyncBtn {
+#dailyBtn {
   position: relative;
   overflow: hidden;
   transition: transform 0.14s ease, box-shadow 0.24s ease, background 0.24s ease, border-color 0.24s ease, opacity 0.2s ease;
 }
 #revoSaveBtn:active:not(:disabled),
-#dailyBtn:active:not(:disabled),
-#forceSyncBtn:active:not(:disabled) {
+#dailyBtn:active:not(:disabled) {
   transform: scale(0.975);
 }
 
 #revoSaveBtn.is-loading,
-#dailyBtn.is-loading,
-#forceSyncBtn.is-loading {
-  cursor: wait !important;
+#dailyBtn.is-loading {
+  cursor: wait;
   opacity: 0.94;
-  box-shadow: 0 0 20px rgba(56, 189, 248, 0.42) !important;
+  box-shadow: 0 0 20px rgba(0, 212, 255, 0.44);
 }
 #revoSaveBtn.is-loading::after,
-#dailyBtn.is-loading::after,
-#forceSyncBtn.is-loading::after {
+#dailyBtn.is-loading::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -155,151 +158,33 @@ body {
 }
 
 #revoSaveBtn.is-success,
-#dailyBtn.is-success,
-#forceSyncBtn.is-success {
-  background: linear-gradient(135deg, #059669 0%, #0ea5e9 100%) !important;
-  border-color: rgba(52, 211, 153, 0.72) !important;
-  color: #ffffff !important;
-  box-shadow: 0 0 22px rgba(16, 185, 129, 0.52) !important;
+#dailyBtn.is-success {
+  background: linear-gradient(135deg, #059669 0%, #0ea5e9 100%);
+  border-color: rgba(52, 211, 153, 0.72);
+  color: #ffffff;
+  box-shadow: 0 0 22px rgba(16, 185, 129, 0.52);
 }
 
 #revoSaveBtn.is-offline,
-#dailyBtn.is-offline,
-#forceSyncBtn.is-offline {
-  background: linear-gradient(135deg, #b45309 0%, #d97706 100%) !important;
-  border-color: rgba(251, 191, 36, 0.65) !important;
-  color: #ffffff !important;
-  box-shadow: 0 0 18px rgba(245, 158, 11, 0.44) !important;
+#dailyBtn.is-offline {
+  background: linear-gradient(135deg, #b45309 0%, #d97706 100%);
+  border-color: rgba(251, 191, 36, 0.65);
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.44);
 }
 
 #revoSaveBtn.is-error,
-#dailyBtn.is-error,
-#forceSyncBtn.is-error {
-  background: linear-gradient(135deg, #be123c 0%, #e11d48 100%) !important;
-  border-color: rgba(251, 113, 133, 0.7) !important;
-  color: #ffffff !important;
-  box-shadow: 0 0 18px rgba(244, 63, 94, 0.44) !important;
+#dailyBtn.is-error {
+  background: linear-gradient(135deg, #be123c 0%, #e11d48 100%);
+  border-color: rgba(251, 113, 133, 0.7);
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(244, 63, 94, 0.44);
 }
 
-/* =========================================================
- * 60fps Layered Vector SVG Character & Title Aura FX
- * ========================================================= */
-.revo-svg-breath {
-  transform-box: fill-box;
-  transform-origin: center bottom;
-  animation: revoSvgBreath 3.4s ease-in-out infinite;
-}
-@keyframes revoSvgBreath {
-  0%, 100% { transform: translateY(0px) scaleY(1); }
-  50% { transform: translateY(-2.4px) scaleY(1.015); }
-}
-
-.revo-svg-float {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: revoSvgFloat 4.2s ease-in-out infinite;
-}
-@keyframes revoSvgFloat {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-4px); }
-}
-
-.revo-svg-spin {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: revoSvgSpin 18s linear infinite;
-}
-@keyframes revoSvgSpin {
-  to { transform: rotate(360deg); }
-}
-
-.revo-svg-spin-rev {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: revoSvgSpinRev 24s linear infinite;
-}
-@keyframes revoSvgSpinRev {
-  to { transform: rotate(-360deg); }
-}
-
-.revo-svg-pulse {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: revoSvgPulse 2.5s ease-in-out infinite;
-}
-@keyframes revoSvgPulse {
-  0%, 100% { opacity: 0.62; transform: scale(0.97); }
-  50% { opacity: 1; transform: scale(1.045); }
-}
-
-.revo-svg-rise {
-  transform-box: fill-box;
-  transform-origin: center bottom;
-  animation: revoSvgRise 2.2s ease-in-out infinite;
-}
-@keyframes revoSvgRise {
-  0% { opacity: 0.35; transform: translateY(4px) scaleY(0.92); }
-  50% { opacity: 0.95; transform: translateY(-3px) scaleY(1.08); }
-  100% { opacity: 0.35; transform: translateY(4px) scaleY(0.92); }
-}
-
-.revo-svg-arc {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: revoSvgArc 1.7s ease-in-out infinite;
-}
-@keyframes revoSvgArc {
-  0%, 100% { opacity: 0.3; }
-  45% { opacity: 0.95; }
-  60% { opacity: 0.55; }
-  75% { opacity: 1; }
-}
-
-/* Transparent Neon-Vector Weapon Relics in Armory (No Box Frame) */
-.revo-relic-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-.revo-relic-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-.revo-relic-svg {
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  overflow: visible;
-  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.35));
-}
-.revo-relic-svg.locked {
-  opacity: 0.42;
-  filter: grayscale(0.7);
-}
-.revo-relic-title {
-  font-weight: 700;
-  font-size: 14px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Reduced Motion Guardrail */
 @media (prefers-reduced-motion: reduce) {
   .xp-bar-fill::after,
   #revoSaveBtn.is-loading::after,
-  #dailyBtn.is-loading::after,
-  #forceSyncBtn.is-loading::after,
-  .revo-svg-breath,
-  .revo-svg-float,
-  .revo-svg-spin,
-  .revo-svg-spin-rev,
-  .revo-svg-pulse,
-  .revo-svg-rise,
-  .revo-svg-arc {
-    animation: none !important;
+  #dailyBtn.is-loading::after {
+    animation: none;
   }
 }

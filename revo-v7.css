@@ -1,28 +1,185 @@
 /* =====================================================================
-   R.EVO v7.0 — Global Reality OS
-   Korean Manhwa / Makoto Shinkai Frameless Stage + WHOOP Glass Telemetry
+   R.EVO v7.3 — Blue-Gold Sovereign Reality OS
+   Frameless Artwork Stage + WHOOP Glass Telemetry + Glowing Cyan-Blue UI
    ===================================================================== */
 
 :root {
-  --v7-bg: #05070d;
-  --v7-glass: rgba(11, 17, 30, 0.72);
-  --v7-glass-strong: rgba(10, 16, 28, 0.86);
-  --v7-rim: rgba(255, 255, 255, 0.12);
-  --v7-champagne: #e8c78a;
-  --v7-ice: #38bdf8;
+  --v7-bg: #050811;
+  --v7-glass: rgba(8, 15, 32, 0.78);
+  --v7-glass-strong: rgba(6, 12, 26, 0.88);
+  --v7-rim: rgba(56, 189, 248, 0.24);
+  --v7-cyan: #00d4ff;
+  --v7-sky: #38bdf8;
+  --v7-blue: #2563eb;
+  --v7-gold: #f5c451;
   --v7-emerald: #34d399;
-  --v7-violet: #a78bfa;
+  --v7-violet: #a855f7;
 }
 
-/* Full-Bleed Frameless Hero Stage */
+button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role, .v7-date-pill, .mobile-nav button {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* =====================================================================
+   1. Glowing Blue-Cyan Navigation & Action Buttons
+   ===================================================================== */
+.tabs {
+  background: rgba(8, 15, 32, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: 999px;
+  padding: 4px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(125, 211, 252, 0.12);
+}
+.tab {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 14px;
+  transition: all 0.2s ease;
+}
+.tab:hover {
+  color: #e0f2fe;
+}
+.tab.active {
+  background: linear-gradient(135deg, rgba(0, 212, 255, 0.24), rgba(37, 99, 235, 0.44));
+  border-color: rgba(56, 189, 248, 0.62);
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(0, 212, 255, 0.34), inset 0 1px 0 rgba(186, 230, 253, 0.35);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #00d4ff 0%, #2563eb 100%);
+  color: #030712;
+  border: 1px solid rgba(125, 211, 252, 0.65);
+  font-weight: 800;
+  box-shadow: 0 0 18px rgba(0, 212, 255, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+.btn-primary:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 0 24px rgba(0, 212, 255, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.btn-primary:active {
+  transform: scale(0.97);
+}
+
+/* =====================================================================
+   2. Floating Frosted-Glass Top Identity Bar
+   ===================================================================== */
+#v7TopDock {
+  position: sticky;
+  top: calc(6px + env(safe-area-inset-top, 0px));
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 5px 6px;
+  border-radius: 999px;
+  background: rgba(7, 14, 28, 0.82);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(125, 211, 252, 0.16);
+}
+.v7-top-roles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  flex: 1;
+}
+.v7-top-role {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 7px 6px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.v7-top-role .v7-tr-lv {
+  font-size: 10px;
+  font-weight: 700;
+  opacity: 0.72;
+  font-variant-numeric: tabular-nums;
+}
+.v7-top-role.active {
+  background: linear-gradient(135deg, rgba(0, 212, 255, 0.24), rgba(37, 99, 235, 0.44));
+  border-color: rgba(56, 189, 248, 0.6);
+  color: #ffffff;
+  box-shadow: 0 0 16px rgba(0, 212, 255, 0.34), inset 0 1px 0 rgba(186, 230, 253, 0.34);
+}
+.v7-top-role.active .v7-tr-lv {
+  color: var(--v7-gold);
+  opacity: 1;
+}
+.v7-sync-dot-btn {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  background: rgba(15, 23, 42, 0.72);
+  color: #cbd5e1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 0;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.v7-sync-dot-btn:hover {
+  border-color: rgba(0, 212, 255, 0.6);
+  box-shadow: 0 0 12px rgba(0, 212, 255, 0.3);
+}
+.v7-sync-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.85);
+}
+.v7-sync-dot.offline {
+  background: #f5c451;
+  box-shadow: 0 0 8px rgba(245, 196, 81, 0.85);
+}
+.v7-sync-dot.syncing {
+  background: #00d4ff;
+  animation: v7SyncPulse 0.9s ease-in-out infinite;
+}
+@keyframes v7SyncPulse {
+  0%, 100% { transform: scale(0.85); opacity: 0.6; }
+  50% { transform: scale(1.25); opacity: 1; }
+}
+
+/* =====================================================================
+   3. Full-Bleed Frameless Hero Stage (Clean Unobstructed Artwork)
+   ===================================================================== */
 #revoV7Hero {
   position: relative;
   margin: -6px -14px 14px;
   border-radius: 26px;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 25%, rgba(56, 189, 248, 0.12), #05070d 76%);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: radial-gradient(circle at 50% 25%, rgba(0, 212, 255, 0.14), #050811 76%);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58);
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  transition: box-shadow 0.45s ease, border-color 0.45s ease;
+  --v7-role-accent: #00d4ff;
 }
 
 .v7-stage-visual {
@@ -49,7 +206,6 @@
   will-change: transform;
   animation: v7Breath 7s ease-in-out infinite;
 }
-
 @keyframes v7Breath {
   0%, 100% { transform: scale(1.01) translateY(0px); }
   50% { transform: scale(1.028) translateY(-3px); }
@@ -59,10 +215,21 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(to bottom, rgba(5, 7, 13, 0.42) 0%, rgba(5, 7, 13, 0) 26%, rgba(5, 7, 13, 0.25) 66%, #05070d 100%),
-    radial-gradient(circle at 50% 28%, transparent 45%, rgba(5, 7, 13, 0.55) 100%);
+    linear-gradient(to bottom, rgba(5, 8, 17, 0.42) 0%, rgba(5, 8, 17, 0) 26%, rgba(5, 8, 17, 0.24) 66%, #050811 100%),
+    radial-gradient(circle at 50% 28%, transparent 45%, rgba(5, 8, 17, 0.55) 100%);
   pointer-events: none;
   z-index: 2;
+}
+
+.v7-fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+  mix-blend-mode: screen;
+  opacity: 0.88;
 }
 
 .v7-stage-top {
@@ -81,30 +248,30 @@
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.14em;
-  color: rgba(241, 245, 249, 0.82);
+  color: #e0f2fe;
   text-transform: uppercase;
   padding: 5px 10px;
   border-radius: 999px;
-  background: rgba(5, 7, 13, 0.52);
+  background: rgba(5, 8, 17, 0.58);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.28);
 }
 
 .v7-stage-streak {
   font-size: 11px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--v7-champagne);
+  color: var(--v7-gold);
   padding: 5px 10px;
   border-radius: 999px;
-  background: rgba(232, 199, 138, 0.14);
+  background: rgba(245, 196, 81, 0.14);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(232, 199, 138, 0.34);
+  border: 1px solid rgba(245, 196, 81, 0.42);
 }
 
-/* Flanking Frosted Glass Badges (Relic + Rank) */
+/* Bottom-Right Full-Display Rank Title Pill (No Left Relic Orb) */
 .v7-stage-flanks {
   position: absolute;
   left: 14px;
@@ -112,69 +279,83 @@
   bottom: 14px;
   z-index: 5;
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: flex-end;
   pointer-events: none;
 }
 
-.v7-relic-orb {
-  pointer-events: auto;
-  width: 62px;
-  height: 62px;
-  border-radius: 999px;
-  background: var(--v7-glass);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 10px 26px rgba(0, 0, 0, 0.55);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  overflow: hidden;
-  position: relative;
-  transition: transform 0.18s cubic-bezier(.2, .8, .2, 1);
-}
-.v7-relic-orb:active { transform: scale(0.92); }
-.v7-relic-orb img { width: 100%; height: 100%; object-fit: cover; }
-
 .v7-rank-pill {
   pointer-events: auto;
-  padding: 8px 14px;
+  padding: 7px 14px;
   border-radius: 999px;
   background: var(--v7-glass);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(232, 199, 138, 0.38);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 24px rgba(0, 0, 0, 0.5);
-  display: flex;
+  border: 1px solid rgba(245, 196, 81, 0.46);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 0 16px rgba(0, 212, 255, 0.22),
+    0 10px 24px rgba(0, 0, 0, 0.5);
+  display: inline-flex;
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  transition: transform 0.18s;
+  transition: transform 0.18s ease, border-color 0.2s ease;
 }
 .v7-rank-pill:active { transform: scale(0.95); }
 .v7-rank-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--v7-champagne);
-  box-shadow: 0 0 10px var(--v7-champagne);
+  flex-shrink: 0;
+  background: var(--v7-gold);
+  box-shadow: 0 0 10px var(--v7-gold);
 }
 .v7-rank-text {
   font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   color: #f8fafc;
-  font-variant-numeric: tabular-nums;
-}
-.v7-rank-sub {
-  font-size: 11px;
-  color: var(--v7-champagne);
-  font-weight: 700;
+  white-space: nowrap;
 }
 
-/* WHOOP-Grade 4-Ring Telemetry Deck */
+/* Rank 0 -> Rank 5 Progressive Rim & Aura Evolution */
+#revoV7Hero.v7-rank-r0 {
+  border-color: rgba(56, 189, 248, 0.18);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58);
+}
+#revoV7Hero.v7-rank-r1 {
+  border-color: color-mix(in srgb, var(--v7-role-accent) 30%, transparent);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.58), 0 0 18px color-mix(in srgb, var(--v7-role-accent) 16%, transparent);
+}
+#revoV7Hero.v7-rank-r2 {
+  border-color: color-mix(in srgb, var(--v7-role-accent) 42%, transparent);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.6), 0 0 24px color-mix(in srgb, var(--v7-role-accent) 24%, transparent);
+}
+#revoV7Hero.v7-rank-r3 {
+  border-color: color-mix(in srgb, var(--v7-role-accent) 56%, transparent);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.62), 0 0 32px color-mix(in srgb, var(--v7-role-accent) 32%, transparent);
+}
+#revoV7Hero.v7-rank-r4 {
+  border-color: rgba(245, 196, 81, 0.58);
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.64), 0 0 36px color-mix(in srgb, var(--v7-role-accent) 36%, rgba(245, 196, 81, 0.3));
+}
+#revoV7Hero.v7-rank-r5 {
+  border-color: rgba(245, 196, 81, 0.82);
+  box-shadow: 0 22px 58px rgba(0, 0, 0, 0.68), 0 0 42px rgba(245, 196, 81, 0.36), inset 0 0 24px color-mix(in srgb, var(--v7-role-accent) 22%, transparent);
+}
+#revoV7Hero.v7-awakened {
+  border-color: rgba(52, 211, 153, 0.72);
+  box-shadow: 0 22px 56px rgba(0, 0, 0, 0.65), 0 0 44px rgba(52, 211, 153, 0.32), 0 0 22px rgba(245, 196, 81, 0.26);
+}
+#revoV7Hero.v7-awakened .v7-deck-pct {
+  color: var(--v7-gold);
+  text-shadow: 0 0 12px rgba(245, 196, 81, 0.55);
+}
+
+/* =====================================================================
+   4. WHOOP-Grade 4-Ring Telemetry Deck & Integrated XP Strip
+   ===================================================================== */
 .v7-telemetry-deck {
   position: relative;
   z-index: 6;
@@ -184,8 +365,8 @@
   background: var(--v7-glass-strong);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.16);
 }
 
 .v7-deck-head {
@@ -221,15 +402,15 @@
   align-items: center;
   padding: 6px 2px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.045);
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(56, 189, 248, 0.12);
   cursor: pointer;
   transition: transform 0.18s cubic-bezier(.2, .8, .2, 1), border-color 0.2s, background 0.2s;
 }
 .v7-ring-item:active { transform: scale(0.93); }
 .v7-ring-item.met {
-  background: rgba(52, 211, 153, 0.07);
-  border-color: rgba(52, 211, 153, 0.32);
+  background: rgba(52, 211, 153, 0.09);
+  border-color: rgba(52, 211, 153, 0.36);
 }
 
 .v7-ring-svg {
@@ -240,7 +421,7 @@
 }
 .v7-ring-bg {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.08);
+  stroke: rgba(148, 163, 184, 0.14);
   stroke-width: 5;
 }
 .v7-ring-fg {
@@ -263,385 +444,10 @@
   font-weight: 600;
 }
 
-/* Private Local Portrait Uploader Panel in Settings */
-.v7-portrait-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-  margin-top: 10px;
-}
-.v7-portrait-slot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 14px;
-  background: rgba(15, 23, 42, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-.v7-portrait-slot label {
-  font-size: 12px;
-  font-weight: 700;
-  color: #e2e8f0;
-  cursor: pointer;
-}
-.v7-portrait-slot .v7-mini-btn {
-  padding: 5px 10px;
-  border-radius: 10px;
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  background: rgba(56, 189, 248, 0.14);
-  color: #bae6fd;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-@media (min-width: 760px) {
-  .v7-stage-visual {
-    height: 460px;
-  }
-}
-
-/* 60fps Role-Specific Ambient Particle Layer */
-.v7-fx-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 3;
-  mix-blend-mode: screen;
-  opacity: 0.88;
-}
-
-/* Rank 0 -> Rank 5 Progressive Rim & Aura Evolution */
-#revoV7Hero {
-  transition: box-shadow 0.45s ease, border-color 0.45s ease;
-  --v7-role-accent: #e8c78a;
-}
-#revoV7Hero.v7-rank-r0 {
-  border-color: rgba(148, 163, 184, 0.14);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58);
-}
-#revoV7Hero.v7-rank-r1 {
-  border-color: color-mix(in srgb, var(--v7-role-accent) 26%, transparent);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.58), 0 0 18px color-mix(in srgb, var(--v7-role-accent) 14%, transparent);
-}
-#revoV7Hero.v7-rank-r2 {
-  border-color: color-mix(in srgb, var(--v7-role-accent) 38%, transparent);
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.6), 0 0 24px color-mix(in srgb, var(--v7-role-accent) 22%, transparent);
-}
-#revoV7Hero.v7-rank-r3 {
-  border-color: color-mix(in srgb, var(--v7-role-accent) 52%, transparent);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.62), 0 0 32px color-mix(in srgb, var(--v7-role-accent) 30%, transparent);
-}
-#revoV7Hero.v7-rank-r4 {
-  border-color: rgba(232, 199, 138, 0.56);
-  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.64), 0 0 36px color-mix(in srgb, var(--v7-role-accent) 34%, rgba(232, 199, 138, 0.28));
-}
-#revoV7Hero.v7-rank-r5 {
-  border-color: rgba(232, 199, 138, 0.78);
-  box-shadow: 0 22px 58px rgba(0, 0, 0, 0.68), 0 0 42px rgba(232, 199, 138, 0.34), inset 0 0 24px color-mix(in srgb, var(--v7-role-accent) 20%, transparent);
-}
-
-/* WHOOP 4/4 Awakening State */
-#revoV7Hero.v7-awakened {
-  border-color: rgba(52, 211, 153, 0.72);
-  box-shadow: 0 22px 56px rgba(0, 0, 0, 0.65), 0 0 44px rgba(52, 211, 153, 0.32), 0 0 22px rgba(232, 199, 138, 0.24);
-}
-#revoV7Hero.v7-awakened .v7-deck-pct {
-  color: #fde68a;
-  text-shadow: 0 0 12px rgba(253, 230, 138, 0.55);
-}
-
-/* Compact 6-Rank Evolution Preview Bar */
-.v7-rank-strip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  margin-top: 10px;
-  padding-top: 9px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-}
-.v7-rank-strip-lbl {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: #94a3b8;
-  white-space: nowrap;
-}
-.v7-rank-pills {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-.v7-rpill {
-  padding: 4px 8px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.04);
-  color: #94a3b8;
-  font-size: 10px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-  transition: all 0.16s ease;
-}
-.v7-rpill.unlocked {
-  color: #e2e8f0;
-  border-color: rgba(255, 255, 255, 0.22);
-}
-.v7-rpill.active {
-  background: color-mix(in srgb, var(--v7-role-accent) 22%, rgba(15, 23, 42, 0.9));
-  border-color: var(--v7-role-accent);
-  color: #ffffff;
-  box-shadow: 0 0 12px color-mix(in srgb, var(--v7-role-accent) 40%, transparent);
-}
-.v7-rpill.previewing {
-  border-style: dashed;
-  border-color: var(--v7-champagne);
-  color: var(--v7-champagne);
-}
-
-/* =====================================================================
-   R.EVO v7.2 — Native Global Reality OS (Zero Web-App Chrome)
-   ===================================================================== */
-
-/* 1. Pure Obsidian Backdrop & Native Touch Physics */
-html, body {
-  overscroll-behavior-y: none;
-  background-color: #04060c !important;
-}
-body {
-  background-image:
-    radial-gradient(circle at 50% -12%, rgba(56, 189, 248, 0.14), transparent 52%),
-    radial-gradient(circle at 86% 18%, rgba(232, 199, 138, 0.07), transparent 42%) !important;
-  background-size: 100% 100%, 100% 100% !important;
-  padding-top: calc(10px + env(safe-area-inset-top, 0px)) !important;
-}
-button, .tab, .role-card, .v7-rpill, .v7-ring-item, .v7-relic-orb, .v7-rank-pill, .v7-seg-btn, .v7-top-role, .mobile-nav button {
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-/* 2. Hide Legacy Admin Header, 4-Box Role Bar & Legacy SVG Silhouette */
-header,
-.role-bar,
-.avatar-stage {
-  display: none !important;
-}
-.hud-grid {
-  grid-template-columns: 1.25fr 1fr;
-}
-@media (max-width: 920px) {
-  .hud-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* 3. Refine Cards & Glass Hairline Rims (Remove Neon Boxy Look) */
-.card,
-.sys-window {
-  background: rgba(10, 15, 28, 0.78) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  border-radius: 20px !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.09) !important;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-}
-.sys-tag {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang HK", sans-serif !important;
-  font-size: 11px !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.06em !important;
-  color: #94a3b8 !important;
-  text-shadow: none !important;
-}
-.tabs {
-  background: rgba(10, 15, 28, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 999px;
-  padding: 4px;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-}
-.tab {
-  background: transparent !important;
-  border: none !important;
-  border-radius: 999px !important;
-  color: #94a3b8 !important;
-  font-size: 12px !important;
-  padding: 7px 14px !important;
-}
-.tab.active {
-  background: rgba(255, 255, 255, 0.12) !important;
-  color: #f8fafc !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
-}
-
-/* 4. Floating Frosted-Glass Top Identity Bar */
-#v7TopDock {
-  position: sticky;
-  top: calc(6px + env(safe-area-inset-top, 0px));
-  z-index: 60;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 0 0 12px;
-  padding: 5px 6px;
-  border-radius: 999px;
-  background: rgba(9, 14, 26, 0.76);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-}
-.v7-top-roles {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-  flex: 1;
-}
-.v7-top-role {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 7px 6px;
-  border-radius: 999px;
-  border: none;
-  background: transparent;
-  color: #94a3b8;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: all 0.18s ease;
-}
-.v7-top-role .v7-tr-lv {
-  font-size: 10px;
-  font-weight: 700;
-  opacity: 0.72;
-  font-variant-numeric: tabular-nums;
-}
-.v7-top-role.active {
-  background: rgba(255, 255, 255, 0.13);
-  color: #ffffff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 10px rgba(0, 0, 0, 0.35);
-}
-.v7-top-role.active .v7-tr-lv {
-  color: var(--v7-champagne);
-  opacity: 1;
-}
-.v7-sync-dot-btn {
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.05);
-  color: #cbd5e1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  padding: 0;
-  cursor: pointer;
-}
-.v7-sync-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #34d399;
-  box-shadow: 0 0 8px rgba(52, 211, 153, 0.8);
-}
-.v7-sync-dot.offline {
-  background: #fbbf24;
-  box-shadow: 0 0 8px rgba(251, 191, 36, 0.8);
-}
-.v7-sync-dot.syncing {
-  background: #38bdf8;
-  animation: v7SyncPulse 0.9s ease-in-out infinite;
-}
-@keyframes v7SyncPulse {
-  0%, 100% { transform: scale(0.85); opacity: 0.6; }
-  50% { transform: scale(1.25); opacity: 1; }
-}
-
-/* 5. Dynamic Equipped Weapon Relic Orbs Stack (1-2 slots) & Zero-Truncation Rank Pill */
-.v7-relic-stack {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  pointer-events: none;
-  flex-shrink: 0;
-}
-.v7-relic-orb {
-  width: 56px;
-  height: 56px;
-}
-.v7-relic-orb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
-}
-.v7-relic-orb.is-empty {
-  border-style: dashed;
-  border-color: rgba(148, 163, 184, 0.35);
-  color: #94a3b8;
-  font-size: 10px;
-  font-weight: 700;
-  flex-direction: column;
-  gap: 2px;
-}
-.v7-relic-orb.tier-high {
-  border-color: rgba(232, 199, 138, 0.68);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 18px rgba(232, 199, 138, 0.32), 0 10px 26px rgba(0, 0, 0, 0.55);
-}
-.v7-relic-tier {
-  position: absolute;
-  bottom: 2px;
-  right: 2px;
-  font-size: 9px;
-  font-weight: 800;
-  line-height: 1;
-  padding: 2px 4px;
-  border-radius: 6px;
-  background: rgba(5, 7, 13, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  color: #f8fafc;
-  font-variant-numeric: tabular-nums;
-}
-.v7-relic-orb.tier-high .v7-relic-tier {
-  color: #fde68a;
-  border-color: rgba(232, 199, 138, 0.55);
-}
-.v7-rank-pill {
-  max-width: 64%;
-  padding: 7px 12px;
-  gap: 6px;
-}
-.v7-rank-text {
-  font-size: 11.5px;
-  letter-spacing: 0.03em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.v7-rank-sub {
-  flex-shrink: 0;
-  font-size: 10.5px;
-}
-
-/* Integrated Level & XP Strip inside Telemetry Deck */
 .v7-xp-strip {
   margin-top: 10px;
   padding-top: 9px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid rgba(56, 189, 248, 0.14);
 }
 .v7-xp-row {
   display: flex;
@@ -662,31 +468,95 @@ header,
 }
 .v7-xp-track {
   width: 100%;
-  height: 5px;
+  height: 6px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.22);
   overflow: hidden;
 }
 .v7-xp-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--v7-role-accent, #38bdf8), #fde68a);
+  background: linear-gradient(90deg, #2563eb 0%, var(--v7-role-accent, #00d4ff) 64%, #f5c451 100%);
+  box-shadow: 0 0 12px rgba(0, 212, 255, 0.45);
   transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* 6. Native Segmented Overview Switcher */
+/* Compact 6-Rank Evolution Preview Bar */
+.v7-rank-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(56, 189, 248, 0.12);
+}
+.v7-rank-strip-lbl {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+.v7-rank-pills {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.v7-rpill {
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  background: rgba(15, 23, 42, 0.55);
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.v7-rpill.unlocked {
+  color: #e0f2fe;
+  border-color: rgba(56, 189, 248, 0.34);
+}
+.v7-rpill.active {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--v7-role-accent) 28%, rgba(15, 23, 42, 0.92)), rgba(37, 99, 235, 0.44));
+  border-color: var(--v7-role-accent);
+  color: #ffffff;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--v7-role-accent) 45%, transparent);
+}
+.v7-rpill.previewing {
+  border-style: dashed;
+  border-color: var(--v7-gold);
+  color: var(--v7-gold);
+}
+
+/* =====================================================================
+   5. Native Segmented Overview Switcher & Clean HUD Grid
+   ===================================================================== */
+.hud-grid {
+  grid-template-columns: 1.25fr 1fr;
+}
+@media (max-width: 920px) {
+  .hud-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .v7-ov-seg {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
+  gap: 5px;
   padding: 4px;
   margin: 0 0 14px;
   border-radius: 14px;
-  background: rgba(10, 15, 28, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(7, 14, 28, 0.84);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.12);
 }
 .v7-seg-btn {
-  border: none;
+  border: 1px solid transparent;
   background: transparent;
   color: #94a3b8;
   font-size: 12px;
@@ -694,44 +564,49 @@ header,
   padding: 8px 4px;
   border-radius: 10px;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: all 0.2s ease;
 }
 .v7-seg-btn.active {
-  background: rgba(255, 255, 255, 0.12);
+  background: linear-gradient(135deg, rgba(0, 212, 255, 0.24), rgba(37, 99, 235, 0.44));
+  border-color: rgba(56, 189, 248, 0.58);
   color: #ffffff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  box-shadow: 0 0 16px rgba(0, 212, 255, 0.30), inset 0 1px 0 rgba(186, 230, 253, 0.3);
 }
 .v7-ov-hidden {
-  display: none !important;
+  display: none;
 }
 
-/* 7. v7 Frameless Relic Showcase Cards in Armory */
+/* =====================================================================
+   6. Armory — Full 1:1 Square Relic Showcase Cards
+   ===================================================================== */
 .weapons-grid {
-  grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)) !important;
-  gap: 14px !important;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 14px;
 }
 .weapon-card {
-  padding: 0 !important;
+  padding: 0;
   overflow: hidden;
-  border-radius: 20px !important;
-  background: rgba(10, 15, 28, 0.82) !important;
-  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 20px;
+  background: linear-gradient(165deg, rgba(10, 20, 42, 0.88), rgba(5, 10, 24, 0.95));
+  border: 1px solid rgba(56, 189, 248, 0.22);
   transition: transform 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 .weapon-card.equipped {
-  border-color: rgba(232, 199, 138, 0.58) !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 24px rgba(232, 199, 138, 0.18) !important;
+  border-color: rgba(245, 196, 81, 0.64);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.54), 0 0 24px rgba(245, 196, 81, 0.22);
 }
 .v7-relic-hero {
   position: relative;
   width: 100%;
-  height: 170px;
+  aspect-ratio: 1 / 1;
+  height: auto;
   overflow: hidden;
-  background: #05070d;
+  background: #050811;
 }
 .v7-relic-hero img {
   width: 100%;
   height: 100%;
+  display: block;
   object-fit: cover;
   object-position: center;
   transition: transform 0.4s ease, filter 0.3s ease;
@@ -743,7 +618,7 @@ header,
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, rgba(5, 7, 13, 0.05) 35%, rgba(10, 15, 28, 0.96) 100%);
+  background: linear-gradient(to bottom, rgba(5, 8, 17, 0) 68%, rgba(7, 14, 30, 0.94) 100%);
   pointer-events: none;
 }
 .v7-relic-badge {
@@ -751,19 +626,19 @@ header,
   top: 10px;
   right: 10px;
   z-index: 2;
-  padding: 4px 9px;
+  padding: 4px 10px;
   border-radius: 999px;
   font-size: 10px;
   font-weight: 800;
-  background: rgba(5, 7, 13, 0.72);
+  background: rgba(5, 8, 17, 0.76);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #e2e8f0;
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  color: #e0f2fe;
 }
 .weapon-card.equipped .v7-relic-badge {
-  border-color: rgba(232, 199, 138, 0.6);
-  color: #fde68a;
+  border-color: rgba(245, 196, 81, 0.65);
+  color: var(--v7-gold);
 }
 .v7-relic-body {
   padding: 12px 14px 14px;
@@ -785,29 +660,10 @@ header,
   text-transform: uppercase;
   margin-top: 2px;
 }
-.v7-pill-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 2px;
-}
-.v7-tpill {
-  padding: 4px 8px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.04);
-  color: #94a3b8;
-  font-size: 10px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.v7-tpill.active {
-  background: rgba(232, 199, 138, 0.18);
-  border-color: rgba(232, 199, 138, 0.6);
-  color: #fde68a;
-}
 
-/* 8. Quick Date Pills in Daily Tab */
+/* =====================================================================
+   7. Daily Quick Date Pills
+   ===================================================================== */
 .v7-date-pills {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -817,48 +673,60 @@ header,
 .v7-date-pill {
   padding: 7px 6px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  background: rgba(15, 23, 42, 0.65);
   color: #cbd5e1;
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
+  transition: all 0.2s ease;
 }
 .v7-date-pill.active {
-  background: rgba(56, 189, 248, 0.18);
-  border-color: rgba(56, 189, 248, 0.55);
+  background: linear-gradient(135deg, rgba(0, 212, 255, 0.24), rgba(37, 99, 235, 0.46));
+  border-color: rgba(56, 189, 248, 0.68);
   color: #ffffff;
+  box-shadow: 0 0 14px rgba(0, 212, 255, 0.34), inset 0 1px 0 rgba(186, 230, 253, 0.32);
 }
 
-/* 9. Floating Frosted Glass iOS Tab Bar & Dynamic-Island Toast */
+/* =====================================================================
+   8. Responsive Desktop Stage + Floating Glass Mobile Tab Bar
+   ===================================================================== */
+@media (min-width: 760px) {
+  .v7-stage-visual {
+    height: 460px;
+  }
+}
+
 @media (max-width: 760px) {
   .mobile-nav {
-    left: 12px !important;
-    right: 12px !important;
-    bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
-    border-radius: 24px !important;
-    padding: 6px 8px !important;
-    background: rgba(11, 16, 28, 0.84) !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    left: 12px;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    border-radius: 24px;
+    padding: 6px 8px;
+    background: rgba(7, 14, 28, 0.88);
+    border: 1px solid rgba(56, 189, 248, 0.26);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(125, 211, 252, 0.16);
   }
   .mobile-nav button.active {
-    background: rgba(255, 255, 255, 0.12) !important;
-    color: #ffffff !important;
+    background: linear-gradient(135deg, rgba(0, 212, 255, 0.24), rgba(37, 99, 235, 0.44));
+    border: 1px solid rgba(56, 189, 248, 0.56);
+    color: #ffffff;
+    box-shadow: 0 0 16px rgba(0, 212, 255, 0.34), inset 0 1px 0 rgba(186, 230, 253, 0.3);
   }
   #revoSaveDock {
-    bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px));
   }
   .toast {
-    top: calc(56px + env(safe-area-inset-top, 0px)) !important;
-    bottom: auto !important;
-    left: 50% !important;
-    right: auto !important;
-    transform: translateX(-50%) !important;
-    border-radius: 999px !important;
-    padding: 9px 16px !important;
-    background: rgba(9, 14, 26, 0.92) !important;
-    border: 1px solid rgba(232, 199, 138, 0.4) !important;
+    top: calc(56px + env(safe-area-inset-top, 0px));
+    bottom: auto;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    border-radius: 999px;
+    padding: 9px 16px;
+    background: rgba(7, 14, 28, 0.94);
+    border: 1px solid rgba(245, 196, 81, 0.48);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
     white-space: nowrap;
@@ -866,7 +734,6 @@ header,
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  /* Native iOS List Rows for Recent Records on Mobile */
   .v7-mobile-list {
     display: flex;
     flex-direction: column;
@@ -878,8 +745,8 @@ header,
     gap: 6px;
     padding: 11px 12px;
     border-radius: 14px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    background: rgba(15, 23, 42, 0.56);
+    border: 1px solid rgba(56, 189, 248, 0.14);
   }
   .v7-log-head {
     display: flex;
@@ -899,16 +766,16 @@ header,
   .v7-log-pill {
     padding: 3px 7px;
     border-radius: 8px;
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(56, 189, 248, 0.08);
     font-variant-numeric: tabular-nums;
   }
-  #recentTableWrap { display: none !important; }
+  #recentTableWrap { display: none; }
 }
 @media (min-width: 761px) {
-  .v7-mobile-list { display: none !important; }
+  .v7-mobile-list { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .v7-stage-img { animation: none !important; }
-  .v7-fx-canvas { display: none !important; }
+  .v7-stage-img { animation: none; }
+  .v7-fx-canvas { display: none; }
 }

@@ -44,26 +44,7 @@
       margin: 0 auto;
       overflow-x: hidden;
     }
-    #fxCanvas {
-      position: fixed; inset: 0; width: 100vw; height: 100vh;
-      pointer-events: none; z-index: 0; opacity: 0.52;
-    }
-    header, .role-bar, .tabs, #loadingBox, main { position: relative; z-index: 1; }
-    header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 12px; margin-bottom: 14px; padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-    }
-    .brand h1 {
-      font-size: 1.25rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
-      color: var(--accent); text-shadow: 0 0 16px var(--accent-glow);
-    }
-    .brand p { font-size: 0.8rem; color: var(--muted); }
-    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .badge {
-      font-size: 0.76rem; color: var(--muted); background: var(--card);
-      border: 1px solid var(--border); padding: 6px 10px; border-radius: 999px;
-    }
+    .tabs, #loadingBox, main { position: relative; z-index: 1; }
     button {
       cursor: pointer; border: none; border-radius: 10px; font-weight: 600;
       font-size: 0.85rem; padding: 8px 14px; transition: all 0.16s ease;
@@ -71,25 +52,6 @@
     button:active { transform: scale(0.97); }
     .btn-primary { background: var(--accent); color: #050a14; box-shadow: 0 0 14px var(--accent-glow); }
     .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
-
-    /* 4-Identity Role Switcher Cards */
-    .role-bar {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px;
-    }
-    @media (max-width: 820px) { .role-bar { grid-template-columns: repeat(2, 1fr); } }
-    .role-card {
-      background: var(--card); border: 1px solid rgba(148, 163, 184, 0.22);
-      border-radius: 12px; padding: 10px 12px; cursor: pointer;
-      transition: all 0.18s ease; text-align: left; color: var(--text);
-    }
-    .role-card:hover { border-color: var(--accent); }
-    .role-card.active {
-      border-color: var(--accent); background: rgba(0, 212, 255, 0.1);
-      box-shadow: 0 0 16px var(--accent-glow);
-    }
-    .role-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; font-weight: 800; }
-    .role-lv { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.74rem; color: var(--accent); }
-    .role-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 16px; padding-bottom: 4px; }
     .tab {
@@ -104,10 +66,6 @@
     .panel.active { display: block; animation: fadeIn 0.2s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes scanline { 0% { transform: translateY(-100%); } 100% { transform: translateY(350%); } }
-    @keyframes pulseAura {
-      0%, 100% { filter: drop-shadow(0 0 10px var(--accent-glow)); transform: translateY(0); }
-      50% { filter: drop-shadow(0 0 22px var(--accent)); transform: translateY(-4px); }
-    }
     .card {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 14px; padding: 16px; margin-bottom: 16px; backdrop-filter: blur(10px);
@@ -128,53 +86,8 @@
       text-transform: uppercase; margin-bottom: 10px;
       display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
-    .hud-grid { display: grid; grid-template-columns: 235px 1.25fr 1fr; gap: 16px; align-items: center; }
+    .hud-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; align-items: center; }
     @media (max-width: 920px) { .hud-grid { grid-template-columns: 1fr; } }
-    .avatar-stage {
-      background: radial-gradient(circle at 50% 60%, var(--accent-glow), rgba(5, 8, 17, 0.88) 72%);
-      border: 1px solid var(--border); border-radius: 14px; padding: 10px; text-align: center;
-    }
-    .avatar-svg-wrap { height: 205px; display: flex; align-items: center; justify-content: center; animation: pulseAura 3.4s ease-in-out infinite; }
-    .avatar-caption { font-size: 0.72rem; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-top: 2px; }
-    .equipped-mini { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
-    .eq-chip {
-      font-size: 0.7rem; padding: 2px 7px; border-radius: 999px;
-      border: 1px solid var(--accent); background: rgba(0, 212, 255, 0.12); color: var(--text);
-    }
-    .player-name { font-size: 1.4rem; font-weight: 800; letter-spacing: 0.02em; display: inline-block; }
-    .player-name.streak-fire {
-      padding: 2px 10px; border-radius: 10px;
-      border: 1px solid var(--amber);
-      box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
-      background: rgba(251, 191, 36, 0.1);
-    }
-    .rank-pill {
-      display: inline-block; margin-top: 6px; padding: 4px 13px; border-radius: 999px;
-      font-size: 0.82rem; font-weight: 800; border: 1px solid var(--accent);
-      color: var(--accent); background: rgba(0, 212, 255, 0.1); box-shadow: 0 0 12px var(--accent-glow);
-      position: relative; overflow: hidden;
-    }
-    .rank-pill.rank-s2 {
-      background: linear-gradient(90deg, rgba(0,212,255,0.14), rgba(255,255,255,0.14), rgba(0,212,255,0.14));
-      border-color: var(--accent); color: #f8fafc;
-      text-shadow: 0 0 10px var(--accent);
-      box-shadow: 0 0 18px var(--accent-glow);
-    }
-    @keyframes shimmerSweep { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
-    .rank-pill.rank-s4 {
-      border-color: var(--amber);
-      background: linear-gradient(110deg, rgba(251,191,36,0.18) 25%, rgba(255,255,255,0.34) 50%, rgba(251,191,36,0.18) 75%);
-      background-size: 200% 100%; animation: shimmerSweep 3.2s linear infinite;
-      color: #fef08a; text-shadow: 0 0 12px rgba(251,191,36,0.75);
-      box-shadow: 0 0 20px rgba(251,191,36,0.42);
-    }
-    .rank-pill.rank-apex {
-      border-color: #e879f9;
-      background: linear-gradient(110deg, rgba(168,85,247,0.32) 20%, rgba(251,191,36,0.38) 50%, rgba(168,85,247,0.32) 80%);
-      background-size: 200% 100%; animation: shimmerSweep 2.2s linear infinite;
-      color: #fff; text-shadow: 0 0 14px #f0abfc, 0 0 6px #fbbf24;
-      box-shadow: 0 0 22px rgba(232,121,249,0.55), inset 0 0 10px rgba(251,191,36,0.35);
-    }
     .passive-bar {
       margin-top: 7px; font-size: 0.75rem; color: var(--amber);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -184,23 +97,6 @@
       background: rgba(255,255,255,0.035); border-left: 3px solid var(--accent); font-size: 0.8rem;
     }
     .goal-box span { color: var(--muted); display: block; font-size: 0.72rem; }
-    .level-box { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
-    .level-num {
-      font-size: 1.9rem; font-weight: 900; color: var(--accent);
-      text-shadow: 0 0 14px var(--accent-glow); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-    .xp-bar-bg {
-      width: 100%; height: 11px; background: rgba(148, 163, 184, 0.18);
-      border-radius: 999px; overflow: hidden; margin-top: 8px; border: 1px solid rgba(255,255,255,0.08);
-    }
-    .xp-bar-fill {
-      height: 100%; background: linear-gradient(90deg, var(--accent), #ffffff);
-      box-shadow: 0 0 12px var(--accent); border-radius: 999px; transition: width 0.55s ease;
-    }
-    .xp-meta {
-      display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--muted);
-      margin-top: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
     .delta-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 14px; }
     .delta-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.82rem; }
     .delta-box strong { display: block; font-size: 0.9rem; margin-top: 2px; }
@@ -238,16 +134,7 @@
     .type-lost { background: rgba(251, 113, 133, 0.2); color: var(--rose); }
     .type-perm { background: rgba(251, 191, 36, 0.18); color: var(--amber); }
 
-    /* Transmog Wardrobe + Armory */
-    .transmog-bar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 10px; padding: 12px 14px; border-radius: 12px;
-      background: var(--card-2); border: 1px solid var(--border); margin-bottom: 14px;
-    }
-    .transmog-select {
-      background: #091020; color: var(--text); border: 1px solid var(--accent);
-      border-radius: 8px; padding: 6px 10px; font-size: 0.82rem; font-weight: 600;
-    }
+    /* Armory */
     .weapons-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 12px; }
     .weapon-card {
       background: var(--card-2); border: 1px solid rgba(148, 163, 184, 0.2);
@@ -401,9 +288,6 @@
     .table-wrap { overflow-x: auto; }
     .heat { display: inline-block; min-width: 30px; text-align: center; padding: 2px 6px; border-radius: 6px; font-weight: 600; }
     .loading-overlay { text-align: center; padding: 48px 16px; color: var(--muted); }
-    .swatch-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
-    .swatch { width: 28px; height: 28px; border-radius: 8px; cursor: pointer; border: 2px solid transparent; }
-    .swatch.active { border-color: #fff; transform: scale(1.08); }
     .toast {
       position: fixed; bottom: 20px; right: 20px; z-index: 99;
       background: rgba(7, 13, 28, 0.96); border: 1px solid var(--accent);
@@ -487,18 +371,6 @@
       padding-top: env(safe-area-inset-top, 0px);
       padding-bottom: env(safe-area-inset-bottom, 0px);
       -webkit-tap-highlight-color: transparent;
-    }
-    .badge-offline {
-      border-color: rgba(245, 158, 11, 0.55) !important;
-      background: rgba(245, 158, 11, 0.14) !important;
-      color: #fcd34d !important;
-    }
-    .badge-queue {
-      cursor: pointer;
-      border-color: rgba(56, 189, 248, 0.65) !important;
-      background: rgba(56, 189, 248, 0.18) !important;
-      color: #7dd3fc !important;
-      font-weight: 700;
     }
     .setup-wrap {
       max-width: 560px;
@@ -772,9 +644,6 @@
     @media (max-width: 760px) {
       #dailyBtn { display: none !important; }
       .tabs { display: none !important; }
-      #headerSub { display: none !important; }
-      header { padding: 10px 14px !important; }
-      header h1 { font-size: 15px !important; }
       .mobile-nav { display: grid; }
       main { padding-bottom: calc(142px + env(safe-area-inset-bottom, 0px)) !important; }
       .toast { bottom: calc(132px + env(safe-area-inset-bottom, 0px)) !important; }
@@ -799,32 +668,16 @@
     <div class="revo-splash-bar"><div class="revo-splash-fill"></div></div>
     <div class="revo-splash-sub">INITIALIZING EVOLUTION HUD...</div>
   </div>
-  <canvas id="fxCanvas"></canvas>
   <div id="toast" class="toast"></div>
-
-  <header>
-    <div class="brand">
-      <h1 id="headerTitle">[ CHIBO OS // 全人 · HOLISTIC ]</h1>
-      <p id="headerSub">R. Silver · Entrepreneur — 全人心智體進化系統</p>
-    </div>
-    <div class="header-actions">
-      <button id="queueBadge" class="badge badge-queue" style="display:none;" onclick="flushSyncQueue(true)"></button>
-      <span id="syncBadge" class="badge">載入中...</span>
-      <button id="forceSyncBtn" class="btn-secondary" onclick="loadData(true)">強制同步</button>
-    </div>
-  </header>
-
-  <!-- 4-Identity Switcher (CEO -> 心 -> 智 -> 體) -->
-  <div class="role-bar" id="roleBar"></div>
 
   <div class="tabs">
     <button class="tab active" onclick="switchTab('overview', this)">系統狀態 HUD</button>
-    <button class="tab" onclick="switchTab('armory', this)">武器庫 · 幻化 &amp; 審計</button>
+    <button class="tab" onclick="switchTab('armory', this)">聖物裝備庫 &amp; 審計</button>
     <button class="tab" onclick="switchTab('daily', this)">每日快速記錄</button>
     <button class="tab" onclick="switchTab('gym', this)">Gym 月度分析</button>
     <button class="tab" onclick="switchTab('inbody', this)">InBody 記錄</button>
     <button class="tab" onclick="switchTab('weekly', this)">系統週報</button>
-    <button class="tab" onclick="switchTab('config', this)">系統自訂</button>
+    <button class="tab" onclick="switchTab('config', this)">系統設定</button>
   </div>
 
   <div id="setupScreen" class="card sys-window setup-wrap" style="display:none;">
@@ -859,29 +712,9 @@
           <span id="streakBadge">STREAK: 0 DAYS</span>
         </div>
         <div class="hud-grid">
-          <div class="avatar-stage">
-            <div class="avatar-svg-wrap" id="avatarSvgWrap"></div>
-            <div class="avatar-caption" id="avatarCaption">EVO STAGE 0</div>
-            <div class="equipped-mini" id="equippedMini"></div>
-          </div>
           <div>
-            <div class="player-name" id="hudPlayerName">ChiBo CEO R. Silver</div>
-            <div><span class="rank-pill" id="hudRankPill">載入中...</span></div>
             <div class="passive-bar" id="hudPassiveBar"></div>
             <div class="goal-box" id="hudGoalBox"></div>
-            <div class="level-box">
-              <div class="level-num" id="hudLevel">LV. 1 / 99</div>
-              <div style="font-size:0.8rem;color:var(--muted)" id="hudNextRank">距離轉職...</div>
-            </div>
-            <div class="xp-bar-bg"><div class="xp-bar-fill" id="hudXpBar" style="width:0%"></div></div>
-            <div class="xp-meta">
-              <span id="hudXpText">ROLE XP: 0</span>
-              <span id="hudXpNext">NEXT LV</span>
-            </div>
-            <div class="xp-meta" style="margin-top:3px;">
-              <span id="hudEvoProg">轉職進度：0%</span>
-              <span id="hudEvoEta">預計進化：—</span>
-            </div>
             <details class="tier-drawer">
               <summary><span>📍 查看完整轉職階梯與門檻（Rank 0 → Rank 5）</span><span style="font-size:0.7rem;color:var(--muted)">點擊展開</span></summary>
               <div class="tier-list" id="rankLadderList"></div>
@@ -931,20 +764,12 @@
       </div>
     </section>
 
-    <!-- Armory, Transmog & Auto Audit -->
+    <!-- Armory & Auto Audit -->
     <section id="tab-armory" class="panel">
       <div class="card sys-window">
         <div class="sys-tag">
-          <span>[ WARDROBE &amp; ARMORY // 外觀幻化與 5 階武器庫 ]</span>
-          <span id="armorySlots">已裝備：0 / 2</span>
-        </div>
-        <!-- Outfit Transmog Bar -->
-        <div class="transmog-bar">
-          <div>
-            <strong style="font-size:0.88rem;">🎭 角色服裝外觀幻化（Transmog）</strong>
-            <div style="font-size:0.75rem;color:var(--muted);">可自由選用已解鎖嘅低階簡約造型，實際戰力同 XP 加成保持最高階不變</div>
-          </div>
-          <select id="outfitTransmogSelect" class="transmog-select" onchange="setOutfitVisual(this.value)"></select>
+          <span>[ ARMORY // 聖物裝備庫 ]</span>
+          <span id="armorySlots">已裝備 0 / 2</span>
         </div>
         <div class="weapons-grid" id="weaponsGrid"></div>
       </div>
@@ -1205,45 +1030,9 @@
       </div>
     </section>
 
-    <!-- System Customizer -->
+    <!-- System Settings -->
     <section id="tab-config" class="panel">
       <div class="card sys-window">
-        <div class="sys-tag"><span>[ SYSTEM CONFIG // 自訂當前身份設定 ]</span><span>Lv.1–99 滿級轉職循環</span></div>
-        <form id="configForm" onsubmit="saveConfigForm(event)">
-          <div class="form-grid">
-            <div class="field">
-              <label>正在編輯嘅身份</label>
-              <select id="cfg_preset" onchange="switchRole(this.value)"></select>
-            </div>
-            <div class="field"><label>身份顯示名稱</label><input type="text" id="cfg_name" /></div>
-            <div class="field">
-              <label>主色調</label>
-              <div class="swatch-row" id="swatchRow"></div>
-              <input type="hidden" id="cfg_accent" />
-            </div>
-            <div class="field"><label>飲水 XP（體）</label><input type="number" id="xp_water" /></div>
-            <div class="field"><label>蛋白質 XP（體）</label><input type="number" id="xp_protein" /></div>
-            <div class="field"><label>運動 Sport XP（體）</label><input type="number" id="xp_sport" /></div>
-            <div class="field"><label>睡眠 / 早睡 XP</label><input type="number" id="xp_sleep" /></div>
-            <div class="field"><label>深度工作 XP（智）</label><input type="number" id="xp_deep_work" /></div>
-            <div class="field"><label>知識輸入 XP（心/智）</label><input type="number" id="xp_read" /></div>
-            <div class="field"><label>語言修煉 XP（智）</label><input type="number" id="xp_german" /></div>
-            <div class="field"><label>冥想 XP（心）</label><input type="number" id="xp_meditation" /></div>
-            <div class="field"><label>每日洞察 XP（按分類歸屬）</label><input type="number" id="xp_insight" /></div>
-            <div class="field full">
-              <label>當前身份轉職階級線（每行一階，每階 Lv.1→99 觸發轉職；格式：每級所需XP: 階級名稱）</label>
-              <textarea id="cfg_ranks" rows="7"></textarea>
-            </div>
-          </div>
-          <div class="form-footer">
-            <button type="submit" class="btn-primary" id="cfgBtn">儲存並雲端同步設定</button>
-            <button type="button" class="btn-secondary" onclick="resetCurrentRole()">還原此身份預設</button>
-            <span id="cfgStatus" class="status-msg"></span>
-          </div>
-        </form>
-      </div>
-
-      <div class="card sys-window" style="margin-top:16px;">
         <h3 style="margin-top:0;">PWA 連線與離線同步管理</h3>
         <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px;font-size:13px;color:var(--muted);">
           <span>網絡狀態：<strong id="pwaNetState">—</strong></span>
@@ -1338,7 +1127,7 @@
         questTitle: '今日三柱核心任務',
         goalTitle: '終極藍圖（全人 · Holistic Reality）',
         goalText: '統合心、智、體三線：深度著書影響者 + HKGov Engineer & ChiBo Limited + 75kg <15% BF',
-        accent: '#e8c78a',
+        accent: '#00d4ff',
         quests: ['pillar_spirit', 'pillar_intel', 'pillar_body', 'sleep'],
         xp: { water: 20, protein: 35, sport: 35, sleep: 25, deep_work: 40, read: 25, german: 25, meditation: 30, insight: 25 },
         ranks: [
@@ -1358,7 +1147,7 @@
         questTitle: '今日心性修煉',
         goalTitle: '終極目標（心 · Spiritual Endgame）',
         goalText: '成為有深度、受人喜愛嘅教育影響者 ＋ 出版屬於自己嘅書',
-        accent: '#a78bfa',
+        accent: '#a855f7',
         quests: ['meditation', 'early_bed', 'insight_spirit', 'read'],
         xp: { water: 0, protein: 0, sport: 0, sleep: 25, deep_work: 0, read: 20, german: 0, meditation: 30, insight: 25 },
         ranks: [
@@ -1413,11 +1202,11 @@
     };
 
     const WEAPON_TIERS = [
-      { tier: 1, stars: '★☆☆☆☆', buff: 0.05, label: 'T1 素坯' },
-      { tier: 2, stars: '★★☆☆☆', buff: 0.08, label: 'T2 精工' },
-      { tier: 3, stars: '★★★☆☆', buff: 0.12, label: 'T3 鍛造' },
-      { tier: 4, stars: '★★★★☆', buff: 0.16, label: 'T4 典藏' },
-      { tier: 5, stars: '★★★★★', buff: 0.20, label: 'T5 傳世' }
+      { tier: 1, stars: '★☆☆☆☆', buff: 0.05, label: '素坯' },
+      { tier: 2, stars: '★★☆☆☆', buff: 0.08, label: '精工' },
+      { tier: 3, stars: '★★★☆☆', buff: 0.12, label: '鍛造' },
+      { tier: 4, stars: '★★★★☆', buff: 0.16, label: '典藏' },
+      { tier: 5, stars: '★★★★★', buff: 0.20, label: '傳世' }
     ];
 
     const WEAPONS = [
@@ -1428,44 +1217,11 @@
       { id: 'codex', icon: '📖', name: '真理手札', en: 'SOVEREIGN CODEX', quest: 'deep_work', questLabel: '深度工作 / 知識輸入 / 冥想', thresholds: [10, 30, 70, 140, 240], unit: '日修煉' }
     ];
 
-    const SWATCHES = ['#00d4ff', '#34d399', '#a855f7', '#fbbf24', '#fb7185'];
-
     let STATE = null;
     let CONFIG = null;
     let habitChartInst = null;
     let gymChartInst = null;
     let radarChartInst = null;
-
-    // Ambient holographic particles
-    (function initParticles() {
-      const c = document.getElementById('fxCanvas');
-      const ctx = c.getContext('2d');
-      let w, h;
-      const pts = Array.from({ length: 36 }, () => ({
-        x: Math.random(), y: Math.random(),
-        vx: (Math.random() - 0.5) * 0.0003,
-        vy: -0.00022 - Math.random() * 0.00045,
-        r: 1 + Math.random() * 1.7
-      }));
-      function resize() { w = c.width = window.innerWidth; h = c.height = window.innerHeight; }
-      window.addEventListener('resize', resize);
-      resize();
-      function loop() {
-        ctx.clearRect(0, 0, w, h);
-        const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#00d4ff';
-        ctx.fillStyle = accent;
-        for (const p of pts) {
-          p.x += p.vx; p.y += p.vy;
-          if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); }
-          if (p.x < 0) p.x = 1;
-          if (p.x > 1) p.x = 0;
-          ctx.globalAlpha = 0.22 + 0.45 * (1 - p.y);
-          ctx.beginPath(); ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2); ctx.fill();
-        }
-        requestAnimationFrame(loop);
-      }
-      loop();
-    })();
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1525,122 +1281,14 @@
       document.documentElement.style.setProperty('--bg-grid', hexToRgba(a, 0.045));
     }
 
-    function initStaticUI() {
-      document.getElementById('cfg_preset').innerHTML = Object.entries(ROLES)
-        .map(([k, v]) => `<option value="${k}">${v.short}</option>`).join('');
-      document.getElementById('swatchRow').innerHTML = SWATCHES.map(c =>
-        `<div class="swatch" data-color="${c}" style="background:${c}" onclick="pickAccent('${c}')"></div>`
-      ).join('');
-    }
-
-    function pickAccent(color) {
-      document.getElementById('cfg_accent').value = color;
-      document.querySelectorAll('.swatch').forEach(el => el.classList.toggle('active', el.dataset.color === color));
-      applyTheme(color);
-    }
-
-    function populateConfigForm() {
-      const rc = getRoleConfig(CONFIG.activeRole);
-      document.getElementById('cfg_preset').value = rc.key;
-      document.getElementById('cfg_name').value = rc.playerName;
-      pickAccent(rc.accent);
-      document.getElementById('xp_water').value = rc.xp.water ?? 0;
-      document.getElementById('xp_protein').value = rc.xp.protein ?? 0;
-      document.getElementById('xp_sport').value = rc.xp.sport ?? 0;
-      document.getElementById('xp_sleep').value = rc.xp.sleep ?? 0;
-      document.getElementById('xp_deep_work').value = rc.xp.deep_work ?? 0;
-      document.getElementById('xp_read').value = rc.xp.read ?? 0;
-      document.getElementById('xp_german').value = rc.xp.german ?? 0;
-      document.getElementById('xp_meditation').value = rc.xp.meditation ?? 0;
-      document.getElementById('xp_insight').value = rc.xp.insight ?? 0;
-      document.getElementById('cfg_ranks').value = rc.ranks.map(r => `${r.xpPerLv}: ${r.name}`).join('\n');
-    }
-
     function switchRole(roleKey) {
       if (!(roleKey in ROLES)) return;
       CONFIG.activeRole = roleKey;
       const rc = getRoleConfig(roleKey);
       applyTheme(rc.accent);
-      populateConfigForm();
       if (STATE) renderHUDAndArmory(STATE);
       showToast(`<strong>[ IDENTITY ]</strong> 切換至 ${esc(rc.short)}`);
       syncConfigBackground(CONFIG);
-    }
-
-    function setOutfitVisual(val) {
-      CONFIG.outfitVisualStage = CONFIG.outfitVisualStage || {};
-      CONFIG.outfitVisualStage[CONFIG.activeRole] = val === 'auto' ? 'auto' : Number(val);
-      if (STATE) renderHUDAndArmory(STATE);
-      showToast('<strong>[ TRANSMOG ]</strong> 已切換角色外觀（戰力數值保持最高階）');
-      syncConfigBackground(CONFIG);
-    }
-
-    function setWeaponVisual(wId, val) {
-      CONFIG.weaponVisualTier = CONFIG.weaponVisualTier || {};
-      CONFIG.weaponVisualTier[wId] = val === 'auto' ? 'auto' : Number(val);
-      if (STATE) renderHUDAndArmory(STATE);
-      showToast('<strong>[ TRANSMOG ]</strong> 已切換武器外觀（XP 加成保持最高階）');
-      syncConfigBackground(CONFIG);
-    }
-
-    function resetCurrentRole() {
-      if (CONFIG.roleOverrides) delete CONFIG.roleOverrides[CONFIG.activeRole];
-      if (CONFIG.outfitVisualStage) delete CONFIG.outfitVisualStage[CONFIG.activeRole];
-      populateConfigForm();
-      if (STATE) renderHUDAndArmory(STATE);
-      syncConfigBackground(CONFIG);
-      showToast('<strong>[ SYSTEM ]</strong> 已還原此身份預設');
-    }
-
-    function saveConfigForm(e) {
-      e.preventDefault();
-      const btn = document.getElementById('cfgBtn');
-      const st = document.getElementById('cfgStatus');
-      const roleKey = CONFIG.activeRole;
-      const lines = document.getElementById('cfg_ranks').value.split('\n').map(s => s.trim()).filter(Boolean);
-      const ranks = [];
-      for (const line of lines) {
-        const idx = line.indexOf(':');
-        if (idx === -1) continue;
-        const xpPerLv = Number(line.slice(0, idx).trim());
-        const name = line.slice(idx + 1).trim();
-        if (!isNaN(xpPerLv) && xpPerLv > 0 && name) ranks.push({ xpPerLv, name });
-      }
-      CONFIG.roleOverrides = CONFIG.roleOverrides || {};
-      CONFIG.roleOverrides[roleKey] = {
-        playerName: document.getElementById('cfg_name').value.trim(),
-        accent: document.getElementById('cfg_accent').value,
-        xp: {
-          water: Number(document.getElementById('xp_water').value) || 0,
-          protein: Number(document.getElementById('xp_protein').value) || 0,
-          sport: Number(document.getElementById('xp_sport').value) || 0,
-          sleep: Number(document.getElementById('xp_sleep').value) || 0,
-          deep_work: Number(document.getElementById('xp_deep_work').value) || 0,
-          read: Number(document.getElementById('xp_read').value) || 0,
-          german: Number(document.getElementById('xp_german').value) || 0,
-          meditation: Number(document.getElementById('xp_meditation').value) || 0,
-          insight: Number(document.getElementById('xp_insight').value) || 0
-        },
-        ranks: ranks.length ? ranks : ROLES[roleKey].ranks
-      };
-      const rc = getRoleConfig(roleKey);
-      applyTheme(rc.accent);
-      if (STATE) renderHUDAndArmory(STATE);
-      btn.disabled = true; st.textContent = '儲存中...'; st.className = 'status-msg';
-      (async () => {
-        try {
-          if (!navigator.onLine) throw new Error('offline');
-          await apiPost('saveConfig', { config: CONFIG });
-          if (STATE) { STATE.system_config = CONFIG; saveCachedDashboard(STATE); }
-          btn.disabled = false; st.textContent = '已同步儲存到你嘅 Google 帳號！'; st.className = 'status-msg ok';
-          showToast('<strong>[ SYSTEM ]</strong> 身份設定已雲端同步');
-        } catch (err) {
-          enqueueOp({ type: 'config', config: CONFIG });
-          if (STATE) { STATE.system_config = CONFIG; saveCachedDashboard(STATE); }
-          btn.disabled = false; st.textContent = '已離線暫存，有網會自動同步！'; st.className = 'status-msg ok';
-          showToast('<strong>[ OFFLINE ]</strong> 身份設定已加入待同步佇列');
-        }
-      })();
     }
 
     function toggleWeapon(wId) {
@@ -1870,306 +1518,6 @@
       });
 
       return { curStreak, titles, buffs, fx };
-    }
-
-    // Distinct Weapon SVG Visuals with Visual Tier Scaling (Transmog supports Junior Tier 1..5)
-    function buildWeaponSVG(wId, accent, xSide, visTier) {
-      const aura = visTier >= 3 ? `<circle cx="0" cy="36" r="18" fill="${accent}" fill-opacity="0.16" stroke="${accent}" stroke-opacity="0.45" stroke-dasharray="3 3"/>` : '';
-      const trim = visTier >= 5 ? '#fbbf24' : accent;
-      if (wId === 'barbell') {
-        return `<g transform="translate(${xSide}, 44)">
-          ${aura}
-          <rect x="-2" y="12" width="4" height="92" rx="1.5" fill="#e2e8f0" stroke="${trim}" stroke-width="1"/>
-          <polygon points="0,0 7,16 -7,16" fill="${trim}"/>
-          <rect x="-12" y="80" width="24" height="5" rx="2" fill="${trim}"/>
-          ${visTier >= 2 ? `<rect x="-15" y="18" width="6" height="14" rx="2" fill="${trim}" fill-opacity="0.85"/><rect x="9" y="18" width="6" height="14" rx="2" fill="${trim}" fill-opacity="0.85"/>` : ''}
-        </g>`;
-      }
-      if (wId === 'hourglass') {
-        return `<g transform="translate(${xSide}, 58)">
-          ${aura}
-          <rect x="-11" y="0" width="22" height="3" rx="1" fill="${trim}"/>
-          <rect x="-11" y="34" width="22" height="3" rx="1" fill="${trim}"/>
-          <polygon points="-9,3 9,3 0,18" fill="${trim}" fill-opacity="0.45" stroke="${trim}" stroke-width="1.2"/>
-          <polygon points="0,19 9,34 -9,34" fill="${trim}" fill-opacity="0.75" stroke="${trim}" stroke-width="1.2"/>
-          ${visTier >= 2 ? '<circle cx="0" cy="18.5" r="2.2" fill="#fff"/>' : ''}
-        </g>`;
-      }
-      if (wId === 'forge') {
-        return `<g transform="translate(${xSide}, 66)">
-          ${aura}
-          <circle cx="0" cy="0" r="${visTier >= 3 ? 15 : 12}" fill="${trim}" fill-opacity="0.22" stroke="${trim}" stroke-width="1.2"/>
-          <path d="M 0 -11 C 7 -3 9 5 0 11 C -9 5 -7 -3 0 -11 Z" fill="#fbbf24" stroke="#fff" stroke-width="0.8"/>
-          ${visTier >= 2 ? '<circle cx="0" cy="2" r="3.5" fill="#fff"/>' : ''}
-        </g>`;
-      }
-      if (wId === 'conduit') {
-        return `<g transform="translate(${xSide}, 46)">
-          ${aura}
-          <line x1="0" y1="14" x2="0" y2="102" stroke="${trim}" stroke-width="2.5" stroke-linecap="round"/>
-          <circle cx="0" cy="10" r="8" fill="#38bdf8" fill-opacity="0.55" stroke="#fff" stroke-width="1.2"/>
-          ${visTier >= 2 ? `<ellipse cx="0" cy="10" rx="14" ry="4" fill="none" stroke="${trim}" stroke-width="1.2"/>` : ''}
-        </g>`;
-      }
-      if (wId === 'codex') {
-        return `<g transform="translate(${xSide}, 60)">
-          ${aura}
-          <path d="M -14 4 Q -7 -2 0 4 Q 7 -2 14 4 L 14 24 Q 7 18 0 24 Q -7 18 -14 24 Z" fill="#0f172a" stroke="${trim}" stroke-width="1.6"/>
-          <line x1="0" y1="4" x2="0" y2="24" stroke="${trim}" stroke-width="1.2"/>
-          ${visTier >= 2 ? `<circle cx="0" cy="-6" r="3" fill="${trim}"/>` : ''}
-        </g>`;
-      }
-      return '';
-    }
-
-    // 4 Distinct Character Outfits + Transmog Stage + Title Visual Auras + Equipped Weapons
-    function buildAvatarSVG(roleKey, visStage, buildScale, accent, equippedList, titleFx) {
-      const cx = 95;
-      const sw = Math.round(38 + buildScale * 14);
-      const tw = Math.round(28 + buildScale * 10);
-      const wLeft = equippedList[0] ? buildWeaponSVG(equippedList[0].id, accent, 26, equippedList[0].visTier) : '';
-      const wRight = equippedList[1] ? buildWeaponSVG(equippedList[1].id, accent, 164, equippedList[1].visTier) : '';
-      let outfit = '', headGear = '', backFx = '';
-
-      if (roleKey === 'ceo') {
-        backFx = visStage >= 2 ? `<path d="M ${cx-sw*0.62} 66 L ${cx-sw*1.08} 170 L ${cx+sw*1.08} 170 L ${cx+sw*0.62} 66 Z" fill="${accent}" fill-opacity="0.16" stroke="${accent}" stroke-opacity="0.5"/>` : '';
-        outfit = `
-          <path d="M ${cx-sw*0.54} 60 L ${cx+sw*0.54} 60 L ${cx+tw*0.62} 152 L ${cx+8} 148 L ${cx} 122 L ${cx-8} 148 L ${cx-tw*0.62} 152 Z" fill="url(#bodyGrad)" stroke="${accent}" stroke-width="1.6"/>
-          <polygon points="${cx-12},60 ${cx},82 ${cx+12},60" fill="#070d1c" stroke="${accent}" stroke-width="1"/>
-          <polygon points="${cx},64 ${cx+3},88 ${cx},96 ${cx-3},88" fill="${accent}"/>
-          ${visStage >= 1 ? `<polygon points="${cx-sw*0.54},60 ${cx-sw*0.35},52 ${cx-12},60" fill="${accent}" fill-opacity="0.7"/><polygon points="${cx+sw*0.54},60 ${cx+sw*0.35},52 ${cx+12},60" fill="${accent}" fill-opacity="0.7"/>` : ''}
-        `;
-        headGear = `
-          <circle cx="${cx}" cy="39" r="15" fill="#0b1326" stroke="${accent}" stroke-width="1.8"/>
-          <circle cx="${cx+6}" cy="38" r="5" fill="none" stroke="${accent}" stroke-width="1.4"/>
-          <rect x="${cx-9}" y="37" width="6" height="2.6" rx="1" fill="${accent}"/>
-          ${visStage >= 4 ? `<path d="M ${cx-13} 23 L ${cx-7} 11 L ${cx} 18 L ${cx+7} 11 L ${cx+13} 23 Z" fill="#fbbf24" stroke="#fff" stroke-width="0.9"/>` : ''}
-        `;
-      } else if (roleKey === 'intellect') {
-        backFx = `
-          ${visStage >= 1 ? `<circle cx="${cx}" cy="92" r="${46 + visStage*4}" fill="none" stroke="${accent}" stroke-dasharray="5 4" stroke-opacity="0.48" stroke-width="1.3"/>` : ''}
-          ${visStage >= 2 ? `<rect x="${cx-44}" y="52" width="88" height="72" fill="none" stroke="${accent}" stroke-opacity="0.24" stroke-width="1"/>` : ''}
-        `;
-        outfit = `
-          <path d="M ${cx-sw*0.55} 62 L ${cx+sw*0.55} 62 L ${cx+tw*0.48} 126 L ${cx-tw*0.48} 126 Z" fill="url(#bodyGrad)" stroke="${accent}" stroke-width="1.6"/>
-          ${visStage >= 1 ? `<line x1="${cx-sw*0.45}" y1="66" x2="${cx+tw*0.42}" y2="122" stroke="${accent}" stroke-opacity="0.7" stroke-width="1.4"/><line x1="${cx+sw*0.45}" y1="66" x2="${cx-tw*0.42}" y2="122" stroke="${accent}" stroke-opacity="0.7" stroke-width="1.4"/>` : ''}
-          <rect x="${cx-11}" y="76" width="22" height="14" rx="3" fill="#070d1c" stroke="${accent}" stroke-width="1.2"/>
-          <line x1="${cx-7}" y1="83" x2="${cx+7}" y2="83" stroke="${accent}" stroke-width="1.5"/>
-          <path d="M ${cx-tw*0.42} 126 L ${cx-tw*0.45} 174 L ${cx-7} 174 L ${cx-5} 128 Z" fill="url(#bodyGrad)" stroke="${accent}" stroke-width="1.2"/>
-          <path d="M ${cx+tw*0.42} 126 L ${cx+tw*0.45} 174 L ${cx+7} 174 L ${cx+5} 128 Z" fill="url(#bodyGrad)" stroke="${accent}" stroke-width="1.2"/>
-        `;
-        headGear = `
-          <circle cx="${cx}" cy="41" r="14" fill="#0b1326" stroke="${accent}" stroke-width="1.6"/>
-          <path d="M ${cx-17} 36 C ${cx-16} 20 ${cx+16} 20 ${cx+17} 36 Z" fill="${accent}" stroke="#fff" stroke-width="0.9"/>
-          <rect x="${cx-20}" y="34" width="40" height="3.5" rx="1.5" fill="${accent}"/>
-          <rect x="${cx-9}" y="40" width="18" height="3.5" rx="1.5" fill="${accent}" fill-opacity="0.85"/>
-        `;
-      } else if (roleKey === 'body') {
-        backFx = visStage >= 2 ? `
-          <path d="M ${cx-18} 74 L 30 34 L 48 84 L 34 114 L ${cx-20} 102 Z" fill="${accent}" fill-opacity="0.25" stroke="${accent}" stroke-width="1.3"/>
-          <path d="M ${cx+18} 74 L 160 34 L 142 84 L 156 114 L ${cx+20} 102 Z" fill="${accent}" fill-opacity="0.25" stroke="${accent}" stroke-width="1.3"/>
-        ` : '';
-        outfit = `
-          <path d="M ${cx-sw*0.62} 60 L ${cx+sw*0.62} 60 L ${cx+tw*0.44} 124 L ${cx-tw*0.44} 124 Z" fill="url(#bodyGrad)" stroke="${accent}" stroke-width="1.7"/>
-          ${visStage >= 1 ? `<polygon points="${cx-sw*0.66},56 ${cx-sw*0.26},62 ${cx-sw*0.72},78" fill="${accent}" fill-opacity="0.8"/><polygon points="${cx+sw*0.66},56 ${cx+sw*0.26},62 ${cx+sw*0.72},78" fill="${accent}" fill-opacity="0.8"/>` : ''}
-          <polygon points="${cx},72 ${cx+9},88 ${cx},104 ${cx-9},88" fill="#ffffff" fill-opacity="0.65" stroke="${accent}" stroke-width="1.2"/>
-          <path d="M ${cx-tw*0.42} 124 L ${cx-tw*0.5} 176 L ${cx-6} 176 L ${cx-4} 126 Z" fill="url(#bodyGrad)" stroke="${accent}" stroke-width="1.2"/>
-          <path d="M ${cx+tw*0.42} 124 L ${cx+tw*0.5} 176 L ${cx+6} 176 L ${cx+4} 126 Z" fill="url(#bodyGrad)" stroke="${accent}" stroke-width="1.2"/>
-        `;
-        headGear = `
-          <path d="M ${cx-19} 54 L ${cx-16} 28 L ${cx} 17 L ${cx+16} 28 L ${cx+19} 54 Z" fill="#0b091c" stroke="${accent}" stroke-width="1.8"/>
-          <polygon points="${cx-9},39 ${cx-3},41 ${cx-9},42" fill="${accent}"/>
-          <polygon points="${cx+9},39 ${cx+3},41 ${cx+9},42" fill="${accent}"/>
-        `;
-      } else {
-        backFx = `
-          ${visStage >= 1 ? `<circle cx="${cx}" cy="44" r="30" fill="none" stroke="${accent}" stroke-width="1.4" stroke-opacity="0.65"/>` : ''}
-          ${visStage >= 2 ? `<circle cx="${cx}" cy="44" r="38" fill="none" stroke="${accent}" stroke-dasharray="3 5" stroke-width="1.1" stroke-opacity="0.45"/>` : ''}
-        `;
-        outfit = `
-          <path d="M ${cx-sw*0.48} 60 L ${cx+sw*0.48} 60 L ${cx+tw*0.75} 174 L ${cx-tw*0.75} 174 Z" fill="url(#bodyGrad)" stroke="${accent}" stroke-width="1.5"/>
-          <path d="M ${cx-sw*0.48} 60 L ${cx+tw*0.55} 134 L ${cx+tw*0.3} 142 L ${cx-sw*0.52} 76 Z" fill="${accent}" fill-opacity="0.35" stroke="${accent}" stroke-width="1"/>
-          <circle cx="${cx}" cy="92" r="7" fill="none" stroke="#fff" stroke-width="1.2"/>
-        `;
-        headGear = `
-          <circle cx="${cx}" cy="40" r="14" fill="#131018" stroke="${accent}" stroke-width="1.7"/>
-          ${visStage >= 1 ? `<path d="M ${cx-16} 34 Q ${cx-12} 22 ${cx} 25 Q ${cx+12} 22 ${cx+16} 34" fill="none" stroke="${accent}" stroke-width="2.2"/>` : ''}
-          <line x1="${cx-7}" y1="40" x2="${cx-2}" y2="40" stroke="${accent}" stroke-width="1.6"/>
-          <line x1="${cx+2}" y1="40" x2="${cx+7}" y2="40" stroke="${accent}" stroke-width="1.6"/>
-        `;
-      }
-
-      // Rank-Based Geometric Vector Armor Progression (Rank 0 -> 5)
-      const rankShoulderArmor = visStage >= 1 ? `
-        <polygon points="${cx-sw*0.64},58 ${cx-sw*0.42},49 ${cx-sw*0.26},62 ${cx-sw*0.58},72" fill="${accent}" fill-opacity="0.28" stroke="${accent}" stroke-width="1.2"/>
-        <polygon points="${cx+sw*0.64},58 ${cx+sw*0.42},49 ${cx+sw*0.26},62 ${cx+sw*0.58},72" fill="${accent}" fill-opacity="0.28" stroke="${accent}" stroke-width="1.2"/>
-      ` : '';
-      const rankChestCore = visStage >= 2 ? `
-        <g class="revo-svg-pulse">
-          <polygon points="${cx},77 ${cx+7},86 ${cx},95 ${cx-7},86" fill="${accent}" fill-opacity="0.35" stroke="#e0f2fe" stroke-width="1.1"/>
-          <circle cx="${cx}" cy="86" r="2.4" fill="#ffffff"/>
-        </g>
-      ` : '';
-      const rankBackWings = visStage >= 3 ? `
-        <g class="revo-svg-float">
-          <path d="M ${cx-24} 70 L 24 44 L 38 78 L 28 104 L ${cx-24} 96 Z" fill="${accent}" fill-opacity="0.14" stroke="${accent}" stroke-opacity="0.7" stroke-width="1.2"/>
-          <path d="M ${cx+24} 70 L 166 44 L 152 78 L 162 104 L ${cx+24} 96 Z" fill="${accent}" fill-opacity="0.14" stroke="${accent}" stroke-opacity="0.7" stroke-width="1.2"/>
-          ${visStage >= 4 ? `
-            <path d="M ${cx-22} 76 L 14 28 L 36 58 L ${cx-22} 84 Z" fill="#fbbf24" fill-opacity="0.16" stroke="#fbbf24" stroke-opacity="0.78" stroke-width="1.1"/>
-            <path d="M ${cx+22} 76 L 176 28 L 154 58 L ${cx+22} 84 Z" fill="#fbbf24" fill-opacity="0.16" stroke="#fbbf24" stroke-opacity="0.78" stroke-width="1.1"/>
-          ` : ''}
-        </g>
-      ` : '';
-      const rankMonarchHalo = visStage >= 4 ? `
-        <g class="revo-svg-spin" style="transform-origin:${cx}px 38px">
-          <circle cx="${cx}" cy="38" r="27" fill="none" stroke="#fbbf24" stroke-dasharray="4 5" stroke-width="1.3" stroke-opacity="0.78"/>
-          ${visStage >= 5 ? `<polygon points="${cx},7 ${cx+4},15 ${cx},19 ${cx-4},15" fill="#fbbf24"/><polygon points="${cx-26},38 ${cx-20},35 ${cx-20},41" fill="#fbbf24"/><polygon points="${cx+26},38 ${cx+20},35 ${cx+20},41" fill="#fbbf24"/>` : ''}
-        </g>
-      ` : '';
-
-      // Materialized Vector Title Aura Graphics
-      const titleEarlyRing = titleFx.earlyRing ? `
-        <g class="revo-svg-spin-rev" style="transform-origin:${cx}px 44px">
-          <circle cx="${cx}" cy="44" r="42" fill="none" stroke="#fbbf24" stroke-dasharray="2 6" stroke-width="1.4" stroke-opacity="0.8"/>
-          <path d="M ${cx+36} 21 A 7 7 0 1 0 ${cx+43} 28 A 5.2 5.2 0 1 1 ${cx+36} 21 Z" fill="#fde68a"/>
-          <circle cx="${cx-36}" cy="64" r="2.2" fill="#fde68a"/>
-        </g>
-      ` : '';
-      const titleProtCore = titleFx.protCore ? `
-        <g class="revo-svg-pulse">
-          <circle cx="${cx}" cy="88" r="11" fill="#fbbf24" fill-opacity="0.28" stroke="#fbbf24" stroke-width="1.4"/>
-          <circle cx="${cx}" cy="88" r="5" fill="#fef3c7" fill-opacity="0.75"/>
-        </g>
-      ` : '';
-      const titleWaterRipple = titleFx.waterRipple ? `
-        <g class="revo-svg-pulse">
-          <ellipse cx="${cx}" cy="186" rx="66" ry="12" fill="none" stroke="#38bdf8" stroke-opacity="0.72" stroke-width="1.4"/>
-          <ellipse cx="${cx}" cy="186" rx="78" ry="15" fill="none" stroke="#38bdf8" stroke-opacity="0.35" stroke-dasharray="5 5" stroke-width="1.1"/>
-        </g>
-      ` : '';
-      const titleStreakFlames = titleFx.streakFire ? `
-        <g class="revo-svg-rise">
-          <path d="M ${cx-54} 174 L ${cx-48} 150 L ${cx-42} 174 Z" fill="#f59e0b" fill-opacity="0.42" stroke="#fbbf24" stroke-width="1"/>
-          <path d="M ${cx+42} 174 L ${cx+48} 148 L ${cx+54} 174 Z" fill="#f59e0b" fill-opacity="0.42" stroke="#fbbf24" stroke-width="1"/>
-          <polygon points="${cx-62},142 ${cx-58},128 ${cx-54},142" fill="#fbbf24" fill-opacity="0.55"/>
-          <polygon points="${cx+54},136 ${cx+58},122 ${cx+62},136" fill="#fbbf24" fill-opacity="0.55"/>
-        </g>
-      ` : '';
-      const titleMindAura = titleFx.mindAura ? `
-        <g class="revo-svg-spin" style="transform-origin:${cx}px 96px">
-          <ellipse cx="${cx}" cy="96" rx="62" ry="24" fill="none" stroke="#a78bfa" stroke-dasharray="3 7" stroke-width="1.2" stroke-opacity="0.68"/>
-          <circle cx="${cx+62}" cy="96" r="2.6" fill="#c4b5fd"/>
-          <circle cx="${cx-62}" cy="96" r="2.2" fill="#38bdf8"/>
-        </g>
-      ` : '';
-      const titleSportArc = titleFx.sportArc ? `
-        <g class="revo-svg-arc">
-          <polyline points="${cx-58},78 ${cx-48},90 ${cx-55},96 ${cx-44},110" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-          <polyline points="${cx+58},78 ${cx+48},90 ${cx+55},96 ${cx+44},110" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-        </g>
-      ` : '';
-      const permStarsSvg = Array.from({ length: Math.min(3, titleFx.permStars) }, (_, i) => {
-        const sx = cx - 22 + i * 22;
-        return `<text x="${sx}" y="199" text-anchor="middle" fill="#fbbf24" font-size="11">★</text>`;
-      }).join('');
-
-      const evoGoldRing = (titleFx.realRankIdx || 0) >= 3 ? `
-        <g class="revo-svg-spin-rev" style="transform-origin:${cx}px 105px">
-          <ellipse cx="${cx}" cy="105" rx="72" ry="86" fill="none" stroke="#fbbf24" stroke-opacity="0.42" stroke-dasharray="6 4" stroke-width="1.5"/>
-        </g>
-      ` : '';
-      const auraOp = Math.min(0.75, 0.36 + (titleFx.realRankIdx || 0) * 0.08);
-      return `
-        <svg viewBox="0 0 190 206" width="185" height="200" xmlns="http://www.w3.org/2000/svg" style="overflow:visible;">
-          <defs>
-            <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="${accent}" stop-opacity="0.9"/>
-              <stop offset="100%" stop-color="#0a1122" stop-opacity="0.92"/>
-            </linearGradient>
-            <radialGradient id="auraGrad" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="${accent}" stop-opacity="${auraOp}"/>
-              <stop offset="100%" stop-color="${accent}" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <ellipse class="revo-svg-pulse" cx="${cx}" cy="105" rx="${54 + (titleFx.realRankIdx || visStage)*5}" ry="78" fill="url(#auraGrad)"/>
-          ${evoGoldRing}
-          ${titleWaterRipple}
-          <g class="revo-svg-spin" style="transform-origin:${cx}px 186px">
-            <ellipse cx="${cx}" cy="186" rx="52" ry="8.5" fill="none" stroke="${accent}" stroke-opacity="0.55" stroke-dasharray="10 6" stroke-width="1.4"/>
-          </g>
-          <ellipse cx="${cx}" cy="186" rx="42" ry="6.5" fill="none" stroke="${accent}" stroke-opacity="0.35" stroke-width="1"/>
-          ${titleStreakFlames}
-          ${titleEarlyRing}
-          ${titleMindAura}
-          <g class="revo-svg-float">
-            ${rankBackWings}
-            ${backFx}
-          </g>
-          <g class="revo-svg-breath">
-            ${outfit}
-            ${rankShoulderArmor}
-            ${rankChestCore}
-            ${titleProtCore}
-            ${rankMonarchHalo}
-            ${headGear}
-          </g>
-          ${titleSportArc}
-          <g class="revo-svg-float">
-            ${wLeft}
-            ${wRight}
-          </g>
-          ${permStarsSvg}
-        </svg>
-      `;
-    }
-
-    // Custom Glowing Neon-Vector SVG Weapon Relic Badges (Armory T0 -> T5)
-    function buildWeaponRelicSVG(wId, accent, visTier, unlocked) {
-      const t = unlocked ? Math.max(1, visTier || 1) : 0;
-      const col = unlocked ? (t >= 5 ? '#fbbf24' : accent) : '#64748b';
-      const sub = unlocked ? (t >= 4 ? '#fbbf24' : '#e0f2fe') : '#475569';
-      const halo = unlocked && t >= 2 ? `<circle cx="22" cy="22" r="18" fill="${col}" fill-opacity="${0.08 + t * 0.03}"/>` : '';
-      const runeRing = unlocked && t >= 3 ? `<circle class="revo-svg-spin" style="transform-origin:22px 22px" cx="22" cy="22" r="19.5" fill="none" stroke="${sub}" stroke-dasharray="4 4" stroke-width="1.1" stroke-opacity="0.78"/>` : '';
-      const crownTrim = unlocked && t >= 5 ? `<polygon points="22,2 24.5,6.5 19.5,6.5" fill="#fbbf24"/><polygon points="22,42 24.5,37.5 19.5,37.5" fill="#fbbf24"/>` : '';
-      let shape = '';
-      if (wId === 'barbell') {
-        shape = `
-          <line x1="8" y1="22" x2="36" y2="22" stroke="${sub}" stroke-width="2.2" stroke-linecap="round"/>
-          <rect x="9" y="13" width="4.5" height="18" rx="1.5" fill="${col}" fill-opacity="0.85" stroke="${sub}" stroke-width="1"/>
-          <rect x="30.5" y="13" width="4.5" height="18" rx="1.5" fill="${col}" fill-opacity="0.85" stroke="${sub}" stroke-width="1"/>
-          <rect x="5" y="16" width="3" height="12" rx="1" fill="${col}"/>
-          <rect x="36" y="16" width="3" height="12" rx="1" fill="${col}"/>
-        `;
-      } else if (wId === 'hourglass') {
-        shape = `
-          <line x1="13" y1="10" x2="31" y2="10" stroke="${sub}" stroke-width="2" stroke-linecap="round"/>
-          <line x1="13" y1="34" x2="31" y2="34" stroke="${sub}" stroke-width="2" stroke-linecap="round"/>
-          <polygon points="14,11 30,11 22,22" fill="${col}" fill-opacity="0.42" stroke="${col}" stroke-width="1.4"/>
-          <polygon points="22,22 30,33 14,33" fill="${col}" fill-opacity="0.72" stroke="${col}" stroke-width="1.4"/>
-          <circle cx="22" cy="22" r="2" fill="${sub}"/>
-        `;
-      } else if (wId === 'forge') {
-        shape = `
-          <polygon points="22,8 33,18 29,34 15,34 11,18" fill="${col}" fill-opacity="0.24" stroke="${col}" stroke-width="1.6"/>
-          <polygon points="22,14 27,22 22,30 17,22" fill="${col}" fill-opacity="0.78" stroke="${sub}" stroke-width="1.1"/>
-          <circle cx="22" cy="22" r="2.2" fill="#ffffff"/>
-        `;
-      } else if (wId === 'conduit') {
-        shape = `
-          <path d="M 22 8 C 29 17 32 23 32 27 A 10 10 0 0 1 12 27 C 12 23 15 17 22 8 Z" fill="${col}" fill-opacity="0.3" stroke="${col}" stroke-width="1.6"/>
-          <path d="M 17 27 A 5 5 0 0 0 26 29" fill="none" stroke="${sub}" stroke-width="1.5" stroke-linecap="round"/>
-          <circle cx="22" cy="21" r="2.4" fill="${sub}"/>
-        `;
-      } else {
-        shape = `
-          <path d="M 10 13 L 22 16 L 34 13 L 34 31 L 22 34 L 10 31 Z" fill="${col}" fill-opacity="0.26" stroke="${col}" stroke-width="1.5" stroke-linejoin="round"/>
-          <line x1="22" y1="16" x2="22" y2="34" stroke="${sub}" stroke-width="1.4"/>
-          <line x1="14" y1="19" x2="19" y2="20.5" stroke="${sub}" stroke-width="1.2" stroke-linecap="round"/>
-          <line x1="25" y1="20.5" x2="30" y2="19" stroke="${sub}" stroke-width="1.2" stroke-linecap="round"/>
-          <line x1="14" y1="24" x2="19" y2="25.5" stroke="${sub}" stroke-width="1.2" stroke-linecap="round"/>
-        `;
-      }
-      return `<svg class="revo-relic-svg ${unlocked ? '' : 'locked'}" viewBox="0 0 44 44" width="38" height="38" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${halo}${runeRing}${crownTrim}${shape}</svg>`;
     }
 
     function computeWeapons(data) {
@@ -2415,35 +1763,15 @@
       const allProgress = {};
       Object.keys(ROLES).forEach(k => { allProgress[k] = computeRoleProgress(data, k, weaponStates, titleData.buffs); });
 
-      // 4-Identity Switcher Bar
-      document.getElementById('roleBar').innerHTML = Object.keys(ROLES).map(k => {
-        const p = allProgress[k];
-        return `
-          <button class="role-card ${k === CONFIG.activeRole ? 'active' : ''}" onclick="switchRole('${k}')">
-            <div class="role-top"><span>${p.rc.short}</span><span class="role-lv">LV.${p.level}</span></div>
-            <div class="role-sub">${esc(p.curRankName)}</div>
-          </button>
-        `;
-      }).join('');
-
       const cur = allProgress[CONFIG.activeRole];
       const rc = cur.rc;
       const logs = data.daily_logs || [];
       const t = data.targets || {};
       const eq = CONFIG.equippedWeapons || [];
+      window.__V7_HUD__ = { allProgress, cur, titleData, weaponStates };
 
-      document.getElementById('headerTitle').textContent = rc.banner;
-      document.getElementById('headerSub').textContent = `${rc.playerName} — ${rc.desc}`;
       document.getElementById('sysBannerLabel').textContent = rc.banner;
       document.getElementById('questHeader').textContent = rc.questTitle;
-
-      const nameEl = document.getElementById('hudPlayerName');
-      nameEl.textContent = (titleData.fx.streakFire ? '🔥 ' : '') + rc.playerName;
-      nameEl.classList.toggle('streak-fire', titleData.fx.streakFire);
-
-      const pillEl = document.getElementById('hudRankPill');
-      pillEl.textContent = cur.curRankName;
-      pillEl.className = 'rank-pill' + (cur.prestige > 0 ? ' rank-apex' : (cur.rankIdx >= 4 ? ' rank-s4' : (cur.rankIdx >= 2 ? ' rank-s2' : '')));
 
       // Active Title + Evolution Passive Buffs Summary
       const passiveParts = [];
@@ -2465,13 +1793,6 @@
       }
       document.getElementById('hudGoalBox').innerHTML = `<span>${esc(rc.goalTitle)}</span><strong>${esc(rc.goalText)}${esc(goalExtra)}</strong>`;
 
-      document.getElementById('hudLevel').textContent = `LV. ${cur.level} / ${MAX_LV}`;
-      document.getElementById('hudNextRank').textContent = `滿 Lv.99 轉職 → ${cur.nextRankName}（尚需 ${cur.xpToEvolve.toLocaleString()} XP）`;
-      document.getElementById('hudXpBar').style.width = cur.lvPct + '%';
-      document.getElementById('hudXpText').textContent = `ROLE XP: ${cur.totalXP.toLocaleString()}${cur.bountyXP > 0 ? `（含賞金 +${cur.bountyXP}）` : ''}`;
-      document.getElementById('hudXpNext').textContent = `NEXT LV: ${cur.curLvXp} / ${cur.xpPerLv} XP`;
-      document.getElementById('hudEvoProg').textContent = `本階轉職進度：${cur.evoPct}%`;
-      document.getElementById('hudEvoEta').textContent = cur.evoDaysEst ? `按近 7 日速度預計 ${cur.evoDaysEst} 日進化` : '按近 7 日速度：累積中';
       document.getElementById('streakBadge').textContent = `STREAK: ${titleData.curStreak} DAYS`;
 
       // Render Full Rank Ladder (Rank 0 -> Rank 5, unlocked & locked thresholds + remaining XP)
@@ -2486,39 +1807,6 @@
         return `<div class="tier-row ${isCur ? 'cur' : (unlocked ? 'done' : '')}"><span>${esc(rk.name)} <span style="color:var(--amber)">+${i * 5}%</span></span><span>門檻 ${reqXP.toLocaleString()} XP · ${badge}</span></div>`;
       }).join('');
       document.getElementById('rankLadderList').innerHTML = ladderHtml;
-
-      // Outfit Transmog resolution
-      const maxUnlockedStage = Math.min(cur.rankIdx, rc.ranks.length - 1);
-      const savedStage = CONFIG.outfitVisualStage?.[CONFIG.activeRole];
-      const visStage = (savedStage !== undefined && savedStage !== 'auto' && savedStage <= maxUnlockedStage)
-        ? Number(savedStage) : maxUnlockedStage;
-
-      // Populate Outfit Transmog dropdown
-      const outfitOpts = [`<option value="auto" ${savedStage === undefined || savedStage === 'auto' ? 'selected' : ''}>自動跟隨最高階（Rank ${maxUnlockedStage}）</option>`];
-      for (let s = 0; s <= maxUnlockedStage; s++) {
-        outfitOpts.push(`<option value="${s}" ${savedStage === s ? 'selected' : ''}>${esc(rc.ranks[s].name)}</option>`);
-      }
-      document.getElementById('outfitTransmogSelect').innerHTML = outfitOpts.join('');
-
-      // Equipped Weapons with Cosmetic Tier
-      const equippedList = eq.filter(id => weaponStates[id]?.unlocked).map(id => {
-        const ws = weaponStates[id];
-        const savedWT = CONFIG.weaponVisualTier?.[id];
-        const visTier = (savedWT !== undefined && savedWT !== 'auto' && savedWT <= ws.tier) ? Number(savedWT) : ws.tier;
-        return { id, visTier, trueTier: ws.tier, buff: ws.buff };
-      });
-
-      const buildScale = latestIB && latestIB.smm
-        ? Math.max(0, Math.min(1, (latestIB.smm - 30) / 15))
-        : Math.max(0.25, Math.min(1, (data.gym_meta?.sessions || 0) / 150));
-      document.getElementById('avatarSvgWrap').innerHTML = buildAvatarSVG(CONFIG.activeRole, visStage, buildScale, rc.accent, equippedList, Object.assign({}, titleData.fx, { realRankIdx: cur.rankIdx }));
-      document.getElementById('avatarCaption').textContent = `${CONFIG.activeRole.toUpperCase()} · LOOK R${visStage} (REAL R${cur.rankIdx}) · BUILD ${Math.round(buildScale * 100)}%`;
-      document.getElementById('equippedMini').innerHTML = equippedList.length
-        ? equippedList.map(item => {
-            const w = WEAPONS.find(x => x.id === item.id);
-            return w ? `<span class="eq-chip">${w.icon} T${item.trueTier} +${Math.round(item.buff*100)}%</span>` : '';
-          }).join('')
-        : '<span class="eq-chip" style="opacity:0.6">未裝備武器</span>';
 
       // Delta Strip
       const gm = data.gym_months || [];
@@ -2639,9 +1927,9 @@
         <div class="titles-grid">${permTitles.map(renderTitleCard).join('')}</div>
       `;
 
-      // Armory v7.2 (Frameless Relic Showcase Cards + Pill Transmog)
+      // Armory v7.3 (1:1 Full Relic Showcase Cards, No T1-T5, No Transmog)
       const assetBase = window.__REVO_ASSET_BASE__ || './assets/v7/';
-      document.getElementById('armorySlots').textContent = `已裝備 ${eq.length} / 2 · 同步顯示於主舞台`;
+      document.getElementById('armorySlots').textContent = `已裝備 ${eq.length} / 2`;
       document.getElementById('weaponsGrid').innerHTML = WEAPONS.map(w => {
         const ws = weaponStates[w.id];
         const equipped = eq.includes(w.id);
@@ -2649,17 +1937,8 @@
         const tierChips = w.thresholds.map((th, idx) => {
           const done = ws.val >= th;
           const buffPct = Math.round(WEAPON_TIERS[idx].buff * 100);
-          return `<span class="tier-chip ${done ? 'done' : ''}">${done ? '✓' : '🔒'} T${idx+1}:${th} (+${buffPct}%)</span>`;
+          return `<span class="tier-chip ${done ? 'done' : ''}">${done ? '✓' : '🔒'} ${WEAPON_TIERS[idx].label}:${th} (+${buffPct}%)</span>`;
         }).join('');
-        const savedWT = CONFIG.weaponVisualTier?.[w.id];
-        let transmogHtml = '';
-        if (ws.unlocked && ws.tier >= 2) {
-          const pills = [`<button type="button" class="v7-tpill ${savedWT === undefined || savedWT === 'auto' ? 'active' : ''}" onclick="setWeaponVisual('${w.id}', 'auto')">最高 T${ws.tier}</button>`];
-          for (let ti = 1; ti <= ws.tier; ti++) {
-            pills.push(`<button type="button" class="v7-tpill ${savedWT === ti ? 'active' : ''}" onclick="setWeaponVisual('${w.id}', '${ti}')">T${ti}</button>`);
-          }
-          transmogHtml = `<div class="v7-pill-row">${pills.join('')}</div>`;
-        }
         const relicImg = `${assetBase}relic-${w.id}.jpg`;
         return `
           <div class="weapon-card ${equipped ? 'equipped' : ''} ${ws.unlocked ? '' : 'locked'}">
@@ -2672,12 +1951,11 @@
                 <div class="v7-relic-name">${esc(w.name)}</div>
                 <div class="v7-relic-en">${esc(w.en || '')}</div>
               </div>
-              <div class="weapon-stars" style="margin-top:0;">${ws.stars} ${ws.unlocked ? `<span style="color:var(--v7-champagne,#e8c78a);font-size:0.74rem;margin-left:4px;">+${Math.round(ws.buff*100)}% XP</span>` : ''}</div>
+              <div class="weapon-stars" style="margin-top:0;">${ws.stars} ${ws.unlocked ? `<span style="color:var(--v7-gold,#f5c451);font-size:0.74rem;margin-left:4px;">+${Math.round(ws.buff*100)}% XP</span>` : ''}</div>
               <div class="weapon-desc" style="margin-top:0;">${esc(w.questLabel)}</div>
               <div class="weapon-desc" style="margin-top:0;">${nextText}</div>
               <div class="mini-bar"><div class="mini-bar-fill" style="width:${ws.pct}%"></div></div>
               <div class="tier-chip-row">${tierChips}</div>
-              ${transmogHtml}
               <div style="margin-top:4px;">
                 ${ws.unlocked
                   ? `<button class="${equipped ? 'btn-secondary' : 'btn-primary'}" style="width:100%" onclick="toggleWeapon('${w.id}')">${equipped ? '卸下裝備' : '裝備出戰'}</button>`
@@ -2718,48 +1996,21 @@
       document.getElementById('auditList').innerHTML = audits.map(a => `<div class="audit-item audit-${a.level}">${esc(a.text)}</div>`).join('');
     }
 
-    let _forceSyncResetTimer = null;
-    function setForceSyncBtnState(state) {
-      const fb = document.getElementById('forceSyncBtn');
-      if (!fb) return;
-      if (_forceSyncResetTimer) { clearTimeout(_forceSyncResetTimer); _forceSyncResetTimer = null; }
-      fb.classList.remove('is-loading', 'is-success', 'is-offline', 'is-error');
-      if (state === 'loading') {
-        fb.disabled = true;
-        fb.classList.add('is-loading');
-        fb.innerHTML = '<span class="revo-spin"></span>同步中...';
-      } else if (state === 'success') {
-        fb.disabled = true;
-        fb.classList.add('is-success');
-        fb.textContent = '✓ 已同步';
-        _forceSyncResetTimer = setTimeout(() => setForceSyncBtnState('idle'), 1400);
-      } else if (state === 'offline') {
-        fb.disabled = true;
-        fb.classList.add('is-offline');
-        fb.textContent = '離線快取';
-        _forceSyncResetTimer = setTimeout(() => setForceSyncBtnState('idle'), 1800);
-      } else if (state === 'error') {
-        fb.disabled = true;
-        fb.classList.add('is-error');
-        fb.textContent = '⚠ 重試';
-        _forceSyncResetTimer = setTimeout(() => setForceSyncBtnState('idle'), 1800);
-      } else {
-        fb.disabled = false;
-        fb.textContent = '強制同步';
-      }
+    function setSyncStatus(text) {
+      window.__V7_SYNC_TEXT__ = text || '';
+      if (typeof window.__v7RefreshTopDock === 'function') window.__v7RefreshTopDock();
     }
 
     async function loadData(force) {
       const creds = getApiCreds();
       const setupEl = document.getElementById('setupScreen');
       const loadingEl = document.getElementById('loadingBox');
-      const badge = document.getElementById('syncBadge');
 
       if (!creds.url || !creds.key) {
         if (setupEl) setupEl.style.display = 'block';
         if (loadingEl) loadingEl.style.display = 'none';
         document.getElementById('appMain').style.display = 'none';
-        badge.textContent = '等待首次設定';
+        setSyncStatus('等待首次設定');
         return;
       }
       if (setupEl) setupEl.style.display = 'none';
@@ -2770,9 +2021,7 @@
       }
 
       if (!navigator.onLine) {
-        badge.textContent = '離線模式（本機快取）';
-        badge.classList.add('badge-offline');
-        if (force) setForceSyncBtnState('offline');
+        setSyncStatus('離線模式（本機快取）');
         if (!cached && loadingEl) {
           loadingEl.style.display = 'block';
           loadingEl.innerHTML = '<span class="bad">目前離線且未有本機快取，請連線後再試。</span>';
@@ -2781,12 +2030,8 @@
         return;
       }
 
-      badge.classList.remove('badge-offline');
-      badge.textContent = force ? '強制同步中...' : '同步中...';
-      if (force) {
-        if (typeof revoFeedback === 'function') revoFeedback('nav');
-        setForceSyncBtnState('loading');
-      }
+      setSyncStatus(force ? '強制同步中...' : '同步中...');
+      if (force && typeof revoFeedback === 'function') revoFeedback('nav');
       try {
         if (getSyncQueue().length > 0) {
           await flushSyncQueue(false);
@@ -2795,20 +2040,15 @@
         if (!res || !res.ok || !res.data) throw new Error((res && res.error) || 'API 回傳異常');
         saveCachedDashboard(res.data);
         renderAll(res.data);
-        if (force) {
-          setForceSyncBtnState('success');
-          if (typeof revoFeedback === 'function') revoFeedback('goal');
-        }
+        if (force && typeof revoFeedback === 'function') revoFeedback('goal');
       } catch (err) {
-        if (force) setForceSyncBtnState(cached ? 'offline' : 'error');
         if (cached) {
-          badge.textContent = '離線快取：' + (cached.synced_at || '—');
-          badge.classList.add('badge-offline');
+          setSyncStatus('離線快取：' + (cached.synced_at || '—'));
           showToast('<strong>[ OFFLINE ]</strong> 無法連線，已顯示本機快取');
         } else if (loadingEl) {
           loadingEl.style.display = 'block';
           loadingEl.innerHTML = '<span class="bad">載入失敗：' + esc(err.message || err) + '</span>';
-          badge.textContent = '載入失敗';
+          setSyncStatus('載入失敗');
         }
       }
     }
@@ -2818,14 +2058,11 @@
       CONFIG = normalizeConfig(data.system_config);
       const rc = getRoleConfig(CONFIG.activeRole);
       applyTheme(rc.accent);
-      populateConfigForm();
       populatePwaSettingsFields();
 
       document.getElementById('loadingBox').style.display = 'none';
       document.getElementById('appMain').style.display = 'block';
-      const badge = document.getElementById('syncBadge');
-      if (navigator.onLine) badge.classList.remove('badge-offline');
-      badge.textContent = (data.from_cache ? '快取同步：' : '已同步：') + (data.synced_at || '—');
+      setSyncStatus((data.from_cache ? '快取同步：' : '已同步：') + (data.synced_at || '—'));
 
       const t = data.targets || {};
       document.getElementById('d_water').placeholder = `目標 ${t.water || 3.5}`;
@@ -3457,13 +2694,13 @@
       }
     }
 
-    /* R.EVO v7.2 — Native Global Reality OS: 24 Ranks + 5 Relics + Floating Top Dock + Segmented HUD */
+    /* R.EVO v7.3 — Blue-Gold Sovereign OS: 24 Ranks + 1:1 Relics + Floating Top Dock + Segmented HUD */
     (function () {
       const V7_ROLES = {
-        ceo:       { label: 'GLOBAL · ENTREPRENEUR', short: '全人', prefix: 'ceo',       accent: '#e8c78a' },
+        ceo:       { label: 'GLOBAL · ENTREPRENEUR', short: '全人', prefix: 'ceo',       accent: '#00d4ff' },
         intellect: { label: 'GLOBAL · ENGINEER',     short: '智',   prefix: 'intellect', accent: '#38bdf8' },
         body:      { label: 'GLOBAL · HUNTER',       short: '體',   prefix: 'body',      accent: '#34d399' },
-        spiritual: { label: 'GLOBAL · MENTOR',       short: '心',   prefix: 'spiritual', accent: '#a78bfa' }
+        spiritual: { label: 'GLOBAL · MENTOR',       short: '心',   prefix: 'spiritual', accent: '#a855f7' }
       };
 
       const V7_ASSET_BASE = window.__REVO_ASSET_BASE__ || './assets/v7/';
@@ -3547,18 +2784,6 @@
         return logs.find(x => x.date === dt) || logs[logs.length - 1] || {};
       }
 
-      function parseStageInfo() {
-        const cap = (document.getElementById('avatarCaption')?.textContent || '').trim();
-        const m = cap.match(/LOOK R(\d+)\s*\(REAL R(\d+)\)/i);
-        if (m) {
-          return {
-            visStage: Math.max(0, Math.min(5, Number(m[1]))),
-            realRank: Math.max(0, Math.min(5, Number(m[2])))
-          };
-        }
-        return { visStage: 0, realRank: 0 };
-      }
-
       function stripRankPrefix(txt) {
         return String(txt || '').replace(/^Rank\s*\d+\s*[·:\-]\s*/i, '').trim();
       }
@@ -3579,25 +2804,19 @@
           }
           dock.style.display = 'flex';
 
-          const lvMap = {};
-          document.querySelectorAll('#roleBar .role-card').forEach(btn => {
-            const m = (btn.getAttribute('onclick') || '').match(/'([^']+)'/);
-            const lvEl = btn.querySelector('.role-lv');
-            if (m && lvEl) lvMap[m[1]] = lvEl.textContent.trim().replace(/^LV\./i, 'Lv.');
-          });
-
+          const allProg = (window.__V7_HUD__ && window.__V7_HUD__.allProgress) || {};
           const activeRole = (CONFIG && CONFIG.activeRole) || 'ceo';
           const order = ['ceo', 'intellect', 'body', 'spiritual'];
           const rolesHtml = order.map(k => {
             const r = V7_ROLES[k];
-            const lv = lvMap[k] || '';
+            const lv = allProg[k] ? ('Lv.' + allProg[k].level) : '';
             return '<button type="button" class="v7-top-role ' + (k === activeRole ? 'active' : '') + '" data-v7-role-btn="' + k + '">' +
               '<span>' + r.short + '</span>' +
               (lv ? '<span class="v7-tr-lv">' + esc(lv) + '</span>' : '') +
               '</button>';
           }).join('');
 
-          const syncTxt = (document.getElementById('syncBadge')?.textContent || '').trim();
+          const syncTxt = String(window.__V7_SYNC_TEXT__ || '').trim();
           const dotCls = !navigator.onLine ? 'offline' : (/同步中/.test(syncTxt) ? 'syncing' : '');
           const dotTitle = syncTxt || '點擊強制同步';
 
@@ -3767,12 +2986,12 @@
         });
 
         const palette = roleKey === 'ceo'
-          ? ['#e8c78a', '#fde68a', '#ffffff']
+          ? ['#00d4ff', '#38bdf8', '#f5c451']
           : roleKey === 'intellect'
             ? ['#38bdf8', '#7dd3fc', '#e0f2fe']
             : roleKey === 'body'
-              ? (isArcticBody ? ['#e0f2fe', '#7dd3fc', '#ffffff'] : ['#fbbf24', '#fb7185', '#fde68a'])
-              : ['#a78bfa', '#5eead4', '#e9d5ff'];
+              ? (isArcticBody ? ['#e0f2fe', '#7dd3fc', '#ffffff'] : ['#34d399', '#6ee7b7', '#f5c451'])
+              : ['#a855f7', '#c084fc', '#38bdf8'];
 
         let tick = 0;
         function frame() {
@@ -3835,38 +3054,38 @@
             _v7LastRole = rk;
           }
           const meta = V7_ROLES[rk] || V7_ROLES.ceo;
-          const stage = parseStageInfo();
-          const displayRank = _v7PreviewRank !== null ? _v7PreviewRank : stage.visStage;
-          const isPreview = _v7PreviewRank !== null && _v7PreviewRank !== stage.visStage;
+          const hud = window.__V7_HUD__ || {};
+          const cur = hud.cur || null;
+          const titleData = hud.titleData || { curStreak: 0 };
+          const realRank = Math.max(0, Math.min(5, cur ? cur.rankIdx : 0));
+          const displayRank = _v7PreviewRank !== null ? _v7PreviewRank : realRank;
+          const isPreview = _v7PreviewRank !== null && _v7PreviewRank !== realRank;
 
-          const custom = localStorage.getItem('revo_v7_portrait_' + rk) || '';
-          const rankImgUrl = V7_ASSET_BASE + meta.prefix + '-r' + displayRank + '.jpg';
-          const imgSrc = (custom && !isPreview) ? custom : rankImgUrl;
+          const imgSrc = V7_ASSET_BASE + meta.prefix + '-r' + displayRank + '.jpg';
 
           if (displayRank < 5) {
             const pre = new Image();
             pre.src = V7_ASSET_BASE + meta.prefix + '-r' + (displayRank + 1) + '.jpg';
           }
 
-          const rankEl = document.getElementById('hudRankPill');
-          const realRankTxt = stripRankPrefix(rankEl ? rankEl.textContent.trim() : ('Rank ' + stage.realRank));
           const rc = typeof getRoleConfig === 'function' ? getRoleConfig(rk) : null;
+          const realRankTxt = stripRankPrefix(cur ? cur.curRankName : ('Rank ' + realRank));
           const previewRankTxt = stripRankPrefix((rc && rc.ranks && rc.ranks[displayRank]) ? rc.ranks[displayRank].name : ('Rank ' + displayRank));
           const pillRankTxt = isPreview ? ('預覽 · ' + previewRankTxt) : realRankTxt;
 
-          const streakRaw = (document.getElementById('streakBadge')?.textContent || 'STREAK: 0 DAYS').replace(/^STREAK:\s*/i, '').trim();
-          const lvTxt = (document.getElementById('hudLevel')?.textContent || 'LV. 1 / 99').trim();
-          const xpNextTxt = (document.getElementById('hudXpNext')?.textContent || '').replace(/^NEXT LV:\s*/i, '').trim();
-          const evoProgTxt = (document.getElementById('hudEvoProg')?.textContent || '').replace(/^本階轉職進度：/, '轉職 ').trim();
-          const xpBarPct = document.getElementById('hudXpBar')?.style.width || '0%';
+          const streakRaw = (titleData.curStreak || 0) + ' DAYS';
+          const lvTxt = 'LV. ' + (cur ? cur.level : 1) + ' / ' + MAX_LV;
+          const xpNextTxt = cur ? (cur.curLvXp + ' / ' + cur.xpPerLv + ' XP') : '';
+          const evoProgTxt = cur ? ('轉職 ' + cur.evoPct + '%') : '';
+          const xpBarPct = (cur ? cur.lvPct : 0) + '%';
 
           const t = (data && data.targets) || {};
           const today = getTodayRec(data);
           const rings = [
             { name: '飲水', val: Number(today.water || 0), goal: Number(t.water || 3.0), unit: 'L', color: '#38bdf8', dec: 1 },
-            { name: '蛋白質', val: Number(today.protein || 0), goal: Number(t.protein || 110), unit: 'g', color: '#e8c78a', dec: 0 },
+            { name: '蛋白質', val: Number(today.protein || 0), goal: Number(t.protein || 110), unit: 'g', color: '#f5c451', dec: 0 },
             { name: '睡眠', val: Number(today.sleep || 0), goal: Number(t.sleep_min || 7.0), unit: 'h', color: '#34d399', dec: 1 },
-            { name: '深度工作', val: Number(today.deep_work_hr || 0), goal: Number(t.deep_work || 1.0), unit: 'h', color: '#a78bfa', dec: 1 }
+            { name: '深度工作', val: Number(today.deep_work_hr || 0), goal: Number(t.deep_work || 1.0), unit: 'h', color: '#a855f7', dec: 1 }
           ];
           const rad = 23, circ = 2 * Math.PI * rad;
           let metCount = 0;
@@ -3888,33 +3107,10 @@
           hero.className = 'v7-rank-r' + displayRank + (awakened ? ' v7-awakened' : '');
           hero.style.setProperty('--v7-role-accent', meta.accent);
 
-          const weaponStates = typeof computeWeapons === 'function' ? computeWeapons(data || STATE || {}) : {};
-          const eqIds = (CONFIG && Array.isArray(CONFIG.equippedWeapons)) ? CONFIG.equippedWeapons : [];
-          const eqItems = eqIds
-            .map(id => {
-              const w = (typeof WEAPONS !== 'undefined') ? WEAPONS.find(x => x.id === id) : null;
-              const ws = weaponStates[id];
-              if (!w || !ws || !ws.unlocked) return null;
-              const savedWT = CONFIG && CONFIG.weaponVisualTier ? CONFIG.weaponVisualTier[id] : undefined;
-              const visWT = (savedWT !== undefined && savedWT !== 'auto' && savedWT <= ws.tier) ? Number(savedWT) : ws.tier;
-              return { w, ws, visWT };
-            })
-            .filter(Boolean);
-
-          const relicOrbsHtml = eqItems.length
-            ? eqItems.map(item => {
-                const highCls = item.visWT >= 4 ? ' tier-high' : '';
-                const tip = esc(item.w.name + ' · ' + item.ws.label + ' (+' + Math.round(item.ws.buff * 100) + '% XP)');
-                return '<div class="v7-relic-orb' + highCls + '" data-v7-nav="armory" title="' + tip + '">' +
-                  '<img src="' + V7_ASSET_BASE + 'relic-' + item.w.id + '.jpg" alt="' + esc(item.w.name) + '" />' +
-                  '<span class="v7-relic-tier">T' + item.ws.tier + '</span></div>';
-              }).join('')
-            : '<div class="v7-relic-orb is-empty" data-v7-nav="armory" title="前往武器庫裝備聖物"><span style="font-size:16px;line-height:1;">🛡️</span><span>裝備</span></div>';
-
           const rankPills = [0, 1, 2, 3, 4, 5].map(r => {
             const cls = [
               'v7-rpill',
-              r <= stage.realRank ? 'unlocked' : '',
+              r <= realRank ? 'unlocked' : '',
               r === displayRank ? 'active' : '',
               (isPreview && r === displayRank) ? 'previewing' : ''
             ].filter(Boolean).join(' ');
@@ -3928,8 +3124,7 @@
               '<div class="v7-stage-vignette"></div>' +
               '<div class="v7-stage-top"><span class="v7-stage-kicker">R.EVO // ' + meta.label + '</span><span class="v7-stage-streak">🔥 ' + esc(streakRaw) + '</span></div>' +
               '<div class="v7-stage-flanks">' +
-                '<div class="v7-relic-stack">' + relicOrbsHtml + '</div>' +
-                '<div class="v7-rank-pill" data-v7-nav="armory"><span class="v7-rank-dot" style="background:' + meta.accent + ';box-shadow:0 0 10px ' + meta.accent + '"></span><span class="v7-rank-text">' + esc(pillRankTxt) + '</span><span class="v7-rank-sub">R' + displayRank + '</span></div>' +
+                '<div class="v7-rank-pill" data-v7-nav="armory"><span class="v7-rank-dot" style="background:' + meta.accent + ';box-shadow:0 0 10px ' + meta.accent + '"></span><span class="v7-rank-text">' + esc(pillRankTxt) + '</span></div>' +
               '</div>' +
             '</div>' +
             '<div class="v7-telemetry-deck">' +
@@ -3959,7 +3154,7 @@
             btn.addEventListener('click', () => {
               const targetR = Number(btn.dataset.v7Preview);
               window.revoFeedback(targetR === 5 ? 'goal' : 'nav');
-              _v7PreviewRank = (targetR === stage.visStage) ? null : targetR;
+              _v7PreviewRank = (targetR === realRank) ? null : targetR;
               renderV7Hero(STATE || data);
             });
           });
@@ -3979,67 +3174,7 @@
         } catch (e) {}
       }
 
-      function mountV7PortraitCard() {
-        if (document.getElementById('revoV7PortraitCard')) return;
-        const host = document.getElementById('tab-config') || document.getElementById('tab-settings');
-        if (!host) return;
-        const card = document.createElement('div');
-        card.id = 'revoV7PortraitCard';
-        card.className = 'card';
-        card.style.marginTop = '16px';
-        const slots = [
-          { key: 'ceo', name: '👑 全人 · Entrepreneur' },
-          { key: 'intellect', name: '🧠 智 · Engineer' },
-          { key: 'body', name: '💪 體 · Hunter' },
-          { key: 'spiritual', name: '🧘 心 · Mentor' }
-        ];
-        card.innerHTML =
-          '<h3 style="margin:0 0 6px;font-size:0.95rem;">🎨 R.EVO v7.2 自訂覆蓋立繪（本機私密）</h3>' +
-          '<div style="font-size:0.78rem;color:#94a3b8;line-height:1.5;">系統已內置 24 張 Rank 0–5 專屬進化原畫及 5 件聖物美術；如需以個人相片覆蓋指定身份，可在此匯入（只存於此裝置本機）。</div>' +
-          '<div class="v7-portrait-grid">' +
-          slots.map(s =>
-            '<div class="v7-portrait-slot"><label>' + s.name + '</label>' +
-            '<div style="display:flex;gap:4px;">' +
-            '<label class="v7-mini-btn">匯入<input type="file" accept="image/*" data-v7-role="' + s.key + '" style="display:none"/></label>' +
-            '<button type="button" class="v7-mini-btn" data-v7-clear="' + s.key + '" style="background:rgba(255,255,255,0.06);color:#cbd5e1;border-color:rgba(255,255,255,0.14);">還原原畫</button>' +
-            '</div></div>'
-          ).join('') + '</div>';
-        host.appendChild(card);
-
-        card.querySelectorAll('input[data-v7-role]').forEach(inp => {
-          inp.addEventListener('change', () => {
-            const f = inp.files && inp.files[0];
-            if (!f) return;
-            const rk = inp.dataset.v7Role;
-            const reader = new FileReader();
-            reader.onload = ev => {
-              const im = new Image();
-              im.onload = () => {
-                const sc = Math.min(1, 960 / Math.max(im.width, im.height));
-                const cv = document.createElement('canvas');
-                cv.width = Math.round(im.width * sc);
-                cv.height = Math.round(im.height * sc);
-                cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
-                try {
-                  localStorage.setItem('revo_v7_portrait_' + rk, cv.toDataURL('image/jpeg', 0.82));
-                  window.revoFeedback('goal');
-                  if (STATE) renderHUDAndArmory(STATE);
-                } catch (err) {}
-              };
-              im.src = ev.target.result;
-            };
-            reader.readAsDataURL(f);
-          });
-        });
-
-        card.querySelectorAll('button[data-v7-clear]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            localStorage.removeItem('revo_v7_portrait_' + btn.dataset.v7Clear);
-            window.revoFeedback('nav');
-            if (STATE) renderHUDAndArmory(STATE);
-          });
-        });
-      }
+      window.__v7RefreshTopDock = renderV7TopDock;
 
       const _origRenderHUD = renderHUDAndArmory;
       renderHUDAndArmory = function (data) {
@@ -4067,12 +3202,10 @@
       renderAll = function (data) {
         const res = _origRenderAll.apply(this, arguments);
         renderV7TopDock();
-        mountV7PortraitCard();
         return res;
       };
     })();
 
-    initStaticUI();
     populatePwaSettingsFields();
     loadData(false);
   </script>
