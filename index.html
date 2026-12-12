@@ -968,6 +968,11 @@
           </div>
           <div class="field" style="margin-bottom:12px;">
             <div class="revo-sec-head" style="margin-bottom:6px;"><span class="revo-sec-title" style="font-size:12px;">記錄日期</span><span class="revo-sec-hint">切換日期自動載入</span></div>
+            <div class="v7-date-pills">
+              <button type="button" class="v7-date-pill" onclick="v7ShiftDate(-1)">◀ 尋日</button>
+              <button type="button" class="v7-date-pill active" onclick="v7ShiftDate(0)">今日</button>
+              <button type="button" class="v7-date-pill" onclick="v7ShiftDate(1)">聽日 ▶</button>
+            </div>
             <input type="date" id="d_date" required onchange="loadDayIntoForm(this.value)" />
           </div>
           <div class="revo-prot-inline">
@@ -1326,34 +1331,34 @@
     const MAX_LV = 99;
     const ROLES = {
       ceo: {
-        short: '👑 全人 · Holistic',
+        short: '全人',
         desc: '全人 · 統合心智體三線（XP = 心 + 智 + 體）',
         playerName: 'R. Silver · Entrepreneur',
-        banner: '[ CHIBO OS // 全人 · HOLISTIC ]',
-        questTitle: '[ 全人 MASTER DIRECTIVE // 三柱主動連勝任務 ]',
+        banner: '全人 · HOLISTIC REALITY',
+        questTitle: '今日三柱核心任務',
         goalTitle: '終極藍圖（全人 · Holistic Reality）',
         goalText: '統合心、智、體三線：深度著書影響者 + HKGov Engineer & ChiBo Limited + 75kg <15% BF',
-        accent: '#00d4ff',
+        accent: '#e8c78a',
         quests: ['pillar_spirit', 'pillar_intel', 'pillar_body', 'sleep'],
         xp: { water: 20, protein: 35, sport: 35, sleep: 25, deep_work: 40, read: 25, german: 25, meditation: 30, insight: 25 },
         ranks: [
-          { xpPerLv: 90, name: 'Rank 0 · 休眠者' },
-          { xpPerLv: 160, name: 'Rank 1 · 覺醒執行官' },
-          { xpPerLv: 260, name: 'Rank 2 · 系統掌舵者' },
-          { xpPerLv: 400, name: 'Rank 3 · 破局總裁' },
-          { xpPerLv: 600, name: 'Rank 4 · 戰略掌控者' },
-          { xpPerLv: 850, name: 'Rank 5 · ChiBo CEO R. Silver' }
+          { xpPerLv: 90, name: 'Rank 0 · 潛行者' },
+          { xpPerLv: 160, name: 'Rank 1 · 啟程者' },
+          { xpPerLv: 260, name: 'Rank 2 · 破局者' },
+          { xpPerLv: 400, name: 'Rank 3 · 遠航決策者' },
+          { xpPerLv: 600, name: 'Rank 4 · 格局掌控者' },
+          { xpPerLv: 850, name: 'Rank 5 · ChiBo CEO' }
         ]
       },
       spiritual: {
-        short: '🕊️ 心 · Spiritual',
+        short: '心',
         desc: 'Meditation × Self-Reflection × Stoic Discipline',
-        playerName: 'R. Silver · Teacher',
-        banner: '[ SPIRITUAL OS // 心 · STOIC & ACTIVE RELOAD ]',
-        questTitle: '[ DAILY CONTEMPLATION // 心性與主動重啟 ]',
+        playerName: 'R. Silver · Mentor',
+        banner: '心 · STOIC MENTOR',
+        questTitle: '今日心性修煉',
         goalTitle: '終極目標（心 · Spiritual Endgame）',
         goalText: '成為有深度、受人喜愛嘅教育影響者 ＋ 出版屬於自己嘅書',
-        accent: '#a855f7',
+        accent: '#a78bfa',
         quests: ['meditation', 'early_bed', 'insight_spirit', 'read'],
         xp: { water: 0, protein: 0, sport: 0, sleep: 25, deep_work: 0, read: 20, german: 0, meditation: 30, insight: 25 },
         ranks: [
@@ -1366,19 +1371,19 @@
         ]
       },
       intellect: {
-        short: '🧠 智 · Intellect',
+        short: '智',
         desc: 'Deep Work × Knowledge Input × Language',
         playerName: 'R. Silver · Engineer',
-        banner: '[ INTELLECT OS // 智 · AI · INVEST · CIVIL ENG ]',
-        questTitle: '[ INTELLECT DIRECTIVE // 深度產出與知識輸入 ]',
+        banner: '智 · ARCHITECT & CAPITAL',
+        questTitle: '今日深度產出',
         goalTitle: '終極目標（智 · Intellect Endgame）',
         goalText: '晉升 HKGov Engineer ＋ 創立個人版 Berkshire「ChiBo Limited」',
-        accent: '#34d399',
+        accent: '#38bdf8',
         quests: ['deep_work', 'read', 'german', 'insight_intel'],
         xp: { water: 0, protein: 0, sport: 0, sleep: 20, deep_work: 40, read: 25, german: 25, meditation: 0, insight: 25 },
         ranks: [
           { xpPerLv: 40, name: 'Rank 0 · 見習工程師' },
-          { xpPerLv: 75, name: 'Rank 1 · 智算構築者' },
+          { xpPerLv: 75, name: 'Rank 1 · 現場構築者' },
           { xpPerLv: 120, name: 'Rank 2 · 特許工程師' },
           { xpPerLv: 190, name: 'Rank 3 · 政府工程師' },
           { xpPerLv: 290, name: 'Rank 4 · 資本配置者' },
@@ -1386,41 +1391,41 @@
         ]
       },
       body: {
-        short: '⚔️ 體 · Body',
+        short: '體',
         desc: 'Sport (Gym ⊂ Sport) × Nutrition × Recovery',
         playerName: 'R. Silver · Hunter',
-        banner: '[ HUNTER SYSTEM // 體 · BODY & STRENGTH ]',
-        questTitle: '[ DAILY QUEST: SPORT, NUTRITION & RECOVERY ]',
+        banner: '體 · APEX HUNTER',
+        questTitle: '今日體能與恢復',
         goalTitle: '終極目標（體 · Body Endgame）',
         goalText: '體重 75 kg ＋ 體脂率 < 15%（精壯力量體格）',
-        accent: '#fbbf24',
+        accent: '#34d399',
         quests: ['sport', 'protein', 'water', 'sleep'],
         xp: { water: 20, protein: 35, sport: 35, sleep: 25, deep_work: 0, read: 0, german: 0, meditation: 0, insight: 20 },
         ranks: [
-          { xpPerLv: 55, name: 'Rank 0 · 體能覺醒者' },
-          { xpPerLv: 100, name: 'Rank 1 · 鋼鐵學徒' },
-          { xpPerLv: 165, name: 'Rank 2 · 肌肥大戰士' },
-          { xpPerLv: 260, name: 'Rank 3 · 破壁獵人' },
-          { xpPerLv: 390, name: 'Rank 4 · 重力支配者' },
-          { xpPerLv: 560, name: 'Rank 5 · 75kg <15% 體格君主' }
+          { xpPerLv: 55, name: 'Rank 0 · 起步者' },
+          { xpPerLv: 100, name: 'Rank 1 · 疾行者' },
+          { xpPerLv: 165, name: 'Rank 2 · 鍛體者' },
+          { xpPerLv: 260, name: 'Rank 3 · 鋼鐵戰士' },
+          { xpPerLv: 390, name: 'Rank 4 · 密林獵人' },
+          { xpPerLv: 560, name: 'Rank 5 · 極地君主' }
         ]
       }
     };
 
     const WEAPON_TIERS = [
-      { tier: 1, stars: '★☆☆☆☆', buff: 0.05, label: 'Tier I 凡鐵' },
-      { tier: 2, stars: '★★☆☆☆', buff: 0.08, label: 'Tier II 精鋼' },
-      { tier: 3, stars: '★★★☆☆', buff: 0.12, label: 'Tier III 秘銀' },
-      { tier: 4, stars: '★★★★☆', buff: 0.16, label: 'Tier IV 史詩' },
-      { tier: 5, stars: '★★★★★', buff: 0.20, label: 'Tier V 傳說' }
+      { tier: 1, stars: '★☆☆☆☆', buff: 0.05, label: 'T1 素坯' },
+      { tier: 2, stars: '★★☆☆☆', buff: 0.08, label: 'T2 精工' },
+      { tier: 3, stars: '★★★☆☆', buff: 0.12, label: 'T3 鍛造' },
+      { tier: 4, stars: '★★★★☆', buff: 0.16, label: 'T4 典藏' },
+      { tier: 5, stars: '★★★★★', buff: 0.20, label: 'T5 傳世' }
     ];
 
     const WEAPONS = [
-      { id: 'barbell', icon: '⚔️', name: 'Titan Barbell · 重力巨劍', quest: 'sport', questLabel: '運動 Sport（由 Gym CSV 鍛造）', thresholds: [20, 60, 120, 220, 360], unit: '次 Gym' },
-      { id: 'hourglass', icon: '⏳', name: 'Midnight Aegis · 午夜沙漏', quest: 'sleep', questLabel: '規律睡眠（00:00 前 / 7–9hr）', thresholds: [10, 30, 60, 120, 200], unit: '日達標' },
-      { id: 'forge', icon: '🔥', name: 'Bio-Core · 鍛造熔爐', quest: 'protein', questLabel: '蛋白質達標', thresholds: [10, 30, 70, 140, 240], unit: '日達標' },
-      { id: 'conduit', icon: '💧', name: 'Hydro Conduit · 蔚藍法杖', quest: 'water', questLabel: '飲水達標', thresholds: [15, 45, 90, 160, 260], unit: '日達標' },
-      { id: 'codex', icon: '📖', name: 'Truth Codex · 真理法典', quest: 'deep_work', questLabel: '深度工作 / 知識輸入 / 冥想', thresholds: [10, 30, 70, 140, 240], unit: '日修煉' }
+      { id: 'barbell', icon: '🏋️', name: '競技重槓', en: 'CALIBRATED IRON', quest: 'sport', questLabel: '運動 Sport（由 Gym CSV 鍛造）', thresholds: [20, 60, 120, 220, 360], unit: '次 Gym' },
+      { id: 'hourglass', icon: '⏳', name: '午夜時計', en: 'NOCTURNE HOURGLASS', quest: 'sleep', questLabel: '規律睡眠（00:00 前 / 7–9hr）', thresholds: [10, 30, 60, 120, 200], unit: '日達標' },
+      { id: 'forge', icon: '🔥', name: '動能金核', en: 'KINETIC CORE', quest: 'protein', questLabel: '蛋白質達標', thresholds: [10, 30, 70, 140, 240], unit: '日達標' },
+      { id: 'conduit', icon: '💧', name: '冰川水脈', en: 'GLACIER VESSEL', quest: 'water', questLabel: '飲水達標', thresholds: [15, 45, 90, 160, 260], unit: '日達標' },
+      { id: 'codex', icon: '📖', name: '真理手札', en: 'SOVEREIGN CODEX', quest: 'deep_work', questLabel: '深度工作 / 知識輸入 / 冥想', thresholds: [10, 30, 70, 140, 240], unit: '日修煉' }
     ];
 
     const SWATCHES = ['#00d4ff', '#34d399', '#a855f7', '#fbbf24', '#fb7185'];
@@ -2634,42 +2639,50 @@
         <div class="titles-grid">${permTitles.map(renderTitleCard).join('')}</div>
       `;
 
-      // Armory (5-Tier Forging + Full T1-T5 Threshold Roadmap + Cosmetic Tier Selector)
-      document.getElementById('armorySlots').textContent = `已裝備：${eq.length} / 2（裝備後直接顯示於角色舞台）`;
+      // Armory v7.2 (Frameless Relic Showcase Cards + Pill Transmog)
+      const assetBase = window.__REVO_ASSET_BASE__ || './assets/v7/';
+      document.getElementById('armorySlots').textContent = `已裝備 ${eq.length} / 2 · 同步顯示於主舞台`;
       document.getElementById('weaponsGrid').innerHTML = WEAPONS.map(w => {
         const ws = weaponStates[w.id];
         const equipped = eq.includes(w.id);
-        const nextText = ws.nextThreshold ? `目前 ${ws.val} ${w.unit} · 尚差 ${ws.nextThreshold - ws.val} ${w.unit} 進階` : `已鍛造至傳說滿階（${ws.val} ${w.unit}）`;
+        const nextText = ws.nextThreshold ? `${ws.val} / ${ws.nextThreshold} ${w.unit}（尚差 ${ws.nextThreshold - ws.val}）` : `已鍛造至傳世滿階（${ws.val} ${w.unit}）`;
         const tierChips = w.thresholds.map((th, idx) => {
           const done = ws.val >= th;
           const buffPct = Math.round(WEAPON_TIERS[idx].buff * 100);
-          return `<span class="tier-chip ${done ? 'done' : ''}">${done ? '✓' : '🔒'} T${idx+1}:${th}(+${buffPct}%)</span>`;
+          return `<span class="tier-chip ${done ? 'done' : ''}">${done ? '✓' : '🔒'} T${idx+1}:${th} (+${buffPct}%)</span>`;
         }).join('');
         const savedWT = CONFIG.weaponVisualTier?.[w.id];
-        const visWT = (savedWT !== undefined && savedWT !== 'auto' && savedWT <= ws.tier) ? Number(savedWT) : ws.tier;
         let transmogHtml = '';
         if (ws.unlocked && ws.tier >= 2) {
-          const wOpts = [`<option value="auto" ${savedWT === undefined || savedWT === 'auto' ? 'selected' : ''}>外觀：最高階 (T${ws.tier})</option>`];
+          const pills = [`<button type="button" class="v7-tpill ${savedWT === undefined || savedWT === 'auto' ? 'active' : ''}" onclick="setWeaponVisual('${w.id}', 'auto')">最高 T${ws.tier}</button>`];
           for (let ti = 1; ti <= ws.tier; ti++) {
-            wOpts.push(`<option value="${ti}" ${savedWT === ti ? 'selected' : ''}>外觀：Tier ${ti} (${WEAPON_TIERS[ti-1].label})</option>`);
+            pills.push(`<button type="button" class="v7-tpill ${savedWT === ti ? 'active' : ''}" onclick="setWeaponVisual('${w.id}', '${ti}')">T${ti}</button>`);
           }
-          transmogHtml = `<select class="transmog-select" style="width:100%;margin-top:6px;font-size:0.75rem;" onchange="setWeaponVisual('${w.id}', this.value)">${wOpts.join('')}</select>`;
+          transmogHtml = `<div class="v7-pill-row">${pills.join('')}</div>`;
         }
+        const relicImg = `${assetBase}relic-${w.id}.jpg`;
         return `
           <div class="weapon-card ${equipped ? 'equipped' : ''} ${ws.unlocked ? '' : 'locked'}">
-            <div>
-              <div class="weapon-head revo-relic-head"><span class="revo-relic-left">${buildWeaponRelicSVG(w.id, rc.accent, visWT, ws.unlocked)}<span class="revo-relic-title">${esc(w.name)}</span></span><span>${ws.label}</span></div>
-              <div class="weapon-stars">${ws.stars} ${ws.unlocked ? `<span style="color:var(--accent);font-size:0.74rem">+${Math.round(ws.buff*100)}% XP</span>` : ''}</div>
-              <div class="weapon-desc">對應任務：<strong>${esc(w.questLabel)}</strong></div>
-              <div class="weapon-desc">${nextText}</div>
+            <div class="v7-relic-hero">
+              <img src="${relicImg}" alt="${esc(w.name)}" loading="lazy" />
+              <span class="v7-relic-badge">${equipped ? '✦ 已裝備 · ' : ''}${esc(ws.label)}</span>
+            </div>
+            <div class="v7-relic-body">
+              <div>
+                <div class="v7-relic-name">${esc(w.name)}</div>
+                <div class="v7-relic-en">${esc(w.en || '')}</div>
+              </div>
+              <div class="weapon-stars" style="margin-top:0;">${ws.stars} ${ws.unlocked ? `<span style="color:var(--v7-champagne,#e8c78a);font-size:0.74rem;margin-left:4px;">+${Math.round(ws.buff*100)}% XP</span>` : ''}</div>
+              <div class="weapon-desc" style="margin-top:0;">${esc(w.questLabel)}</div>
+              <div class="weapon-desc" style="margin-top:0;">${nextText}</div>
               <div class="mini-bar"><div class="mini-bar-fill" style="width:${ws.pct}%"></div></div>
               <div class="tier-chip-row">${tierChips}</div>
               ${transmogHtml}
-            </div>
-            <div>
-              ${ws.unlocked
-                ? `<button class="${equipped ? 'btn-secondary' : 'btn-primary'}" style="width:100%" onclick="toggleWeapon('${w.id}')">${equipped ? '卸下武器' : '裝備出戰'}</button>`
-                : `<button class="btn-secondary" style="width:100%" disabled>尚差 ${ws.nextThreshold - ws.val} ${w.unit}解鎖</button>`}
+              <div style="margin-top:4px;">
+                ${ws.unlocked
+                  ? `<button class="${equipped ? 'btn-secondary' : 'btn-primary'}" style="width:100%" onclick="toggleWeapon('${w.id}')">${equipped ? '卸下裝備' : '裝備出戰'}</button>`
+                  : `<button class="btn-secondary" style="width:100%" disabled>尚差 ${ws.nextThreshold - ws.val} ${w.unit}解鎖</button>`}
+              </div>
             </div>
           </div>
         `;
@@ -3444,13 +3457,13 @@
       }
     }
 
-    /* R.EVO v7.1 — Global Reality OS: 24-Artwork 6-Rank Evolution + Dynamic Scene Particles + WHOOP Awakening */
+    /* R.EVO v7.2 — Native Global Reality OS: 24 Ranks + 5 Relics + Floating Top Dock + Segmented HUD */
     (function () {
       const V7_ROLES = {
-        ceo:       { label: 'GLOBAL · ENTREPRENEUR', prefix: 'ceo',       accent: '#e8c78a' },
-        intellect: { label: 'GLOBAL · ENGINEER',     prefix: 'intellect', accent: '#38bdf8' },
-        body:      { label: 'GLOBAL · ATHLETE',      prefix: 'body',      accent: '#34d399' },
-        spiritual: { label: 'GLOBAL · MENTOR',       prefix: 'spiritual', accent: '#a78bfa' }
+        ceo:       { label: 'GLOBAL · ENTREPRENEUR', short: '全人', prefix: 'ceo',       accent: '#e8c78a' },
+        intellect: { label: 'GLOBAL · ENGINEER',     short: '智',   prefix: 'intellect', accent: '#38bdf8' },
+        body:      { label: 'GLOBAL · HUNTER',       short: '體',   prefix: 'body',      accent: '#34d399' },
+        spiritual: { label: 'GLOBAL · MENTOR',       short: '心',   prefix: 'spiritual', accent: '#a78bfa' }
       };
 
       const V7_ASSET_BASE = window.__REVO_ASSET_BASE__ || './assets/v7/';
@@ -3459,6 +3472,7 @@
       let _v7FxRaf = null;
       let _v7PreviewRank = null;
       let _v7LastRole = null;
+      let _v7OvTab = 'today';
 
       function playV7Tone(kind) {
         try {
@@ -3502,6 +3516,29 @@
         playV7Tone(kind || 'nav');
       };
 
+      function syncV7DatePills(iso) {
+        const pills = document.querySelectorAll('.v7-date-pills .v7-date-pill');
+        if (pills.length !== 3) return;
+        const base = new Date();
+        const mkIso = offset => {
+          const d = new Date(base.getTime() + offset * 86400000);
+          return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+        };
+        const targets = [mkIso(-1), mkIso(0), mkIso(1)];
+        pills.forEach((btn, idx) => btn.classList.toggle('active', targets[idx] === iso));
+      }
+
+      window.v7ShiftDate = function (delta) {
+        const dEl = document.getElementById('d_date');
+        if (!dEl) return;
+        const d = new Date(Date.now() + Number(delta || 0) * 86400000);
+        const iso = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+        dEl.value = iso;
+        syncV7DatePills(iso);
+        window.revoFeedback('nav');
+        if (typeof loadDayIntoForm === 'function') loadDayIntoForm(iso);
+      };
+
       function getTodayRec(data) {
         const logs = (data && data.daily_logs) || [];
         if (!logs.length) return {};
@@ -3520,6 +3557,167 @@
           };
         }
         return { visStage: 0, realRank: 0 };
+      }
+
+      function stripRankPrefix(txt) {
+        return String(txt || '').replace(/^Rank\s*\d+\s*[·:\-]\s*/i, '').trim();
+      }
+
+      function renderV7TopDock() {
+        try {
+          const appMain = document.getElementById('appMain');
+          if (!appMain) return;
+          let dock = document.getElementById('v7TopDock');
+          if (!dock) {
+            dock = document.createElement('div');
+            dock.id = 'v7TopDock';
+            appMain.parentNode.insertBefore(dock, appMain);
+          }
+          if (appMain.style.display === 'none') {
+            dock.style.display = 'none';
+            return;
+          }
+          dock.style.display = 'flex';
+
+          const lvMap = {};
+          document.querySelectorAll('#roleBar .role-card').forEach(btn => {
+            const m = (btn.getAttribute('onclick') || '').match(/'([^']+)'/);
+            const lvEl = btn.querySelector('.role-lv');
+            if (m && lvEl) lvMap[m[1]] = lvEl.textContent.trim().replace(/^LV\./i, 'Lv.');
+          });
+
+          const activeRole = (CONFIG && CONFIG.activeRole) || 'ceo';
+          const order = ['ceo', 'intellect', 'body', 'spiritual'];
+          const rolesHtml = order.map(k => {
+            const r = V7_ROLES[k];
+            const lv = lvMap[k] || '';
+            return '<button type="button" class="v7-top-role ' + (k === activeRole ? 'active' : '') + '" data-v7-role-btn="' + k + '">' +
+              '<span>' + r.short + '</span>' +
+              (lv ? '<span class="v7-tr-lv">' + esc(lv) + '</span>' : '') +
+              '</button>';
+          }).join('');
+
+          const syncTxt = (document.getElementById('syncBadge')?.textContent || '').trim();
+          const dotCls = !navigator.onLine ? 'offline' : (/同步中/.test(syncTxt) ? 'syncing' : '');
+          const dotTitle = syncTxt || '點擊強制同步';
+
+          dock.innerHTML =
+            '<div class="v7-top-roles">' + rolesHtml + '</div>' +
+            '<button type="button" class="v7-sync-dot-btn" id="v7SyncDotBtn" title="' + esc(dotTitle) + '" aria-label="強制同步">' +
+              '<span class="v7-sync-dot ' + dotCls + '"></span>' +
+            '</button>';
+
+          dock.querySelectorAll('[data-v7-role-btn]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              window.revoFeedback('nav');
+              if (typeof switchRole === 'function') switchRole(btn.dataset.v7RoleBtn);
+            });
+          });
+          const syncBtn = document.getElementById('v7SyncDotBtn');
+          if (syncBtn) {
+            syncBtn.addEventListener('click', () => {
+              const dot = syncBtn.querySelector('.v7-sync-dot');
+              if (dot) dot.className = 'v7-sync-dot syncing';
+              if (typeof loadData === 'function') loadData(true);
+            });
+          }
+        } catch (e) {}
+      }
+
+      function applyV7OverviewSeg(tab) {
+        _v7OvTab = tab || _v7OvTab || 'today';
+        const host = document.getElementById('tab-overview');
+        if (!host) return;
+        const seg = document.getElementById('v7OvSeg');
+        if (seg) {
+          seg.querySelectorAll('.v7-seg-btn').forEach(b => b.classList.toggle('active', b.dataset.ovTab === _v7OvTab));
+        }
+
+        const children = Array.from(host.children);
+        const hudCard = children.find(el => el.classList.contains('sys-window') && el.id !== 'revoV7Hero');
+        const twoCol = children.find(el => el.classList.contains('two-col'));
+        const kpiGrid = document.getElementById('kpiGrid');
+        const trendCards = children.filter(el => el.classList.contains('card') && !el.classList.contains('sys-window'));
+
+        if (hudCard) hudCard.classList.toggle('v7-ov-hidden', _v7OvTab !== 'stats');
+        if (twoCol) {
+          const showTwo = _v7OvTab === 'today' || _v7OvTab === 'stats';
+          twoCol.classList.toggle('v7-ov-hidden', !showTwo);
+          twoCol.style.gridTemplateColumns = '1fr';
+          const qCard = twoCol.children[0];
+          const tCard = twoCol.children[1];
+          if (qCard) qCard.classList.toggle('v7-ov-hidden', _v7OvTab !== 'today');
+          if (tCard) tCard.classList.toggle('v7-ov-hidden', _v7OvTab !== 'stats');
+        }
+        if (kpiGrid) kpiGrid.classList.toggle('v7-ov-hidden', _v7OvTab !== 'trends');
+        trendCards.forEach(c => c.classList.toggle('v7-ov-hidden', _v7OvTab !== 'trends'));
+
+        if (_v7OvTab === 'stats' || _v7OvTab === 'trends') {
+          setTimeout(() => { window.dispatchEvent(new Event('resize')); }, 30);
+        }
+      }
+
+      function mountV7OverviewSeg() {
+        const host = document.getElementById('tab-overview');
+        const hero = document.getElementById('revoV7Hero');
+        if (!host || !hero) return;
+        let seg = document.getElementById('v7OvSeg');
+        if (!seg) {
+          seg = document.createElement('div');
+          seg.id = 'v7OvSeg';
+          seg.className = 'v7-ov-seg';
+          seg.innerHTML =
+            '<button type="button" class="v7-seg-btn" data-ov-tab="today">今日任務</button>' +
+            '<button type="button" class="v7-seg-btn" data-ov-tab="stats">能力與稱號</button>' +
+            '<button type="button" class="v7-seg-btn" data-ov-tab="trends">趨勢紀錄</button>';
+          hero.insertAdjacentElement('afterend', seg);
+          seg.querySelectorAll('.v7-seg-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              window.revoFeedback('nav');
+              applyV7OverviewSeg(btn.dataset.ovTab);
+            });
+          });
+        }
+        applyV7OverviewSeg(_v7OvTab);
+      }
+
+      function renderV7MobileLogs(data) {
+        try {
+          const tbody = document.getElementById('recentTable');
+          if (!tbody) return;
+          const wrap = tbody.closest('.table-wrap');
+          if (!wrap) return;
+          wrap.id = 'recentTableWrap';
+          let list = document.getElementById('v7MobileLogs');
+          if (!list) {
+            list = document.createElement('div');
+            list.id = 'v7MobileLogs';
+            list.className = 'v7-mobile-list';
+            wrap.parentNode.insertBefore(list, wrap);
+          }
+          const last14 = ((data && data.daily_logs) || []).slice(-14).reverse();
+          if (!last14.length) {
+            list.innerHTML = '<div class="v7-log-row"><span style="color:#94a3b8;font-size:12px;">暫無每日記錄</span></div>';
+            return;
+          }
+          list.innerHTML = last14.map(r => {
+            const sleepTxt = r.sleep != null ? ('🌙 ' + r.sleep + 'h' + (r.bed ? ' (' + r.bed + ')' : '')) : (r.bed ? '🛏️ ' + r.bed : '—');
+            const pills = [];
+            if (r.water != null) pills.push('💧 ' + r.water + 'L');
+            if (r.protein != null) pills.push('🥩 ' + r.protein + 'g');
+            if (r.deep_work_hr) pills.push('💻 ' + r.deep_work_hr + 'h');
+            if (r.sport_hr) pills.push('🏃 ' + r.sport_hr + 'h');
+            if (r.read_hr) pills.push('📚 ' + r.read_hr + 'h');
+            if (r.meditation_min) pills.push('🧘 ' + r.meditation_min + 'm');
+            if (r.german) pills.push('🇩🇪 ' + r.german + 'm');
+            if (r.remarks) pills.push('📝 ' + r.remarks);
+            return '<div class="v7-log-row">' +
+              '<div class="v7-log-head"><span>' + esc(r.date) + '</span><span style="color:#94a3b8;font-weight:600;">' + esc(sleepTxt) + '</span></div>' +
+              '<div class="v7-log-pills">' +
+                (pills.length ? pills.map(p => '<span class="v7-log-pill">' + esc(p) + '</span>').join('') : '<span class="v7-log-pill" style="color:#64748b;">無數值</span>') +
+              '</div></div>';
+          }).join('');
+        } catch (e) {}
       }
 
       function startV7Particles(canvas, roleKey, displayRank, awakened) {
@@ -3587,8 +3785,8 @@
             p.y += p.vy;
             if (p.y < -12) { p.y = h + 10; p.x = Math.random() * w; }
             if (p.y > h + 12) { p.y = -10; p.x = Math.random() * w; }
-            if (p.x < -12) p.x = w + 10;
-            if (p.x > w + 12) p.x = -10;
+            if (p.x < -12) { p.x = w + 10; p.y = Math.random() * h; }
+            if (p.x > w + 12) { p.x = -10; p.y = Math.random() * h; }
 
             const pulse = 0.65 + 0.35 * Math.sin(tick * 1.4 + p.phase);
             ctx.globalAlpha = Math.min(0.95, p.a * pulse * (awakened ? 1.2 : 1));
@@ -3651,12 +3849,16 @@
           }
 
           const rankEl = document.getElementById('hudRankPill');
-          const realRankTxt = rankEl ? rankEl.textContent.trim() : ('Rank ' + stage.realRank);
+          const realRankTxt = stripRankPrefix(rankEl ? rankEl.textContent.trim() : ('Rank ' + stage.realRank));
           const rc = typeof getRoleConfig === 'function' ? getRoleConfig(rk) : null;
-          const previewRankTxt = (rc && rc.ranks && rc.ranks[displayRank]) ? rc.ranks[displayRank].name : ('Rank ' + displayRank);
-          const pillRankTxt = isPreview ? ('PREVIEW · ' + previewRankTxt) : realRankTxt;
+          const previewRankTxt = stripRankPrefix((rc && rc.ranks && rc.ranks[displayRank]) ? rc.ranks[displayRank].name : ('Rank ' + displayRank));
+          const pillRankTxt = isPreview ? ('預覽 · ' + previewRankTxt) : realRankTxt;
 
           const streakRaw = (document.getElementById('streakBadge')?.textContent || 'STREAK: 0 DAYS').replace(/^STREAK:\s*/i, '').trim();
+          const lvTxt = (document.getElementById('hudLevel')?.textContent || 'LV. 1 / 99').trim();
+          const xpNextTxt = (document.getElementById('hudXpNext')?.textContent || '').replace(/^NEXT LV:\s*/i, '').trim();
+          const evoProgTxt = (document.getElementById('hudEvoProg')?.textContent || '').replace(/^本階轉職進度：/, '轉職 ').trim();
+          const xpBarPct = document.getElementById('hudXpBar')?.style.width || '0%';
 
           const t = (data && data.targets) || {};
           const today = getTodayRec(data);
@@ -3686,7 +3888,28 @@
           hero.className = 'v7-rank-r' + displayRank + (awakened ? ' v7-awakened' : '');
           hero.style.setProperty('--v7-role-accent', meta.accent);
 
-          const plateSvg = '<svg width="32" height="32" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="15" fill="#0b1220" stroke="' + meta.accent + '" stroke-width="2"/><circle cx="22" cy="22" r="5" fill="none" stroke="#94a3b8" stroke-width="2"/><text x="22" y="13" text-anchor="middle" fill="#cbd5e1" font-size="5" font-weight="700">20KG</text></svg>';
+          const weaponStates = typeof computeWeapons === 'function' ? computeWeapons(data || STATE || {}) : {};
+          const eqIds = (CONFIG && Array.isArray(CONFIG.equippedWeapons)) ? CONFIG.equippedWeapons : [];
+          const eqItems = eqIds
+            .map(id => {
+              const w = (typeof WEAPONS !== 'undefined') ? WEAPONS.find(x => x.id === id) : null;
+              const ws = weaponStates[id];
+              if (!w || !ws || !ws.unlocked) return null;
+              const savedWT = CONFIG && CONFIG.weaponVisualTier ? CONFIG.weaponVisualTier[id] : undefined;
+              const visWT = (savedWT !== undefined && savedWT !== 'auto' && savedWT <= ws.tier) ? Number(savedWT) : ws.tier;
+              return { w, ws, visWT };
+            })
+            .filter(Boolean);
+
+          const relicOrbsHtml = eqItems.length
+            ? eqItems.map(item => {
+                const highCls = item.visWT >= 4 ? ' tier-high' : '';
+                const tip = esc(item.w.name + ' · ' + item.ws.label + ' (+' + Math.round(item.ws.buff * 100) + '% XP)');
+                return '<div class="v7-relic-orb' + highCls + '" data-v7-nav="armory" title="' + tip + '">' +
+                  '<img src="' + V7_ASSET_BASE + 'relic-' + item.w.id + '.jpg" alt="' + esc(item.w.name) + '" />' +
+                  '<span class="v7-relic-tier">T' + item.ws.tier + '</span></div>';
+              }).join('')
+            : '<div class="v7-relic-orb is-empty" data-v7-nav="armory" title="前往武器庫裝備聖物"><span style="font-size:16px;line-height:1;">🛡️</span><span>裝備</span></div>';
 
           const rankPills = [0, 1, 2, 3, 4, 5].map(r => {
             const cls = [
@@ -3705,13 +3928,17 @@
               '<div class="v7-stage-vignette"></div>' +
               '<div class="v7-stage-top"><span class="v7-stage-kicker">R.EVO // ' + meta.label + '</span><span class="v7-stage-streak">🔥 ' + esc(streakRaw) + '</span></div>' +
               '<div class="v7-stage-flanks">' +
-                '<div class="v7-relic-orb" data-v7-nav="armory" title="武器庫與幻化">' + plateSvg + '</div>' +
-                '<div class="v7-rank-pill" data-v7-nav="armory"><span class="v7-rank-dot" style="background:' + meta.accent + ';box-shadow:0 0 10px ' + meta.accent + '"></span><span class="v7-rank-text">' + esc(pillRankTxt.slice(0, 22)) + '</span><span class="v7-rank-sub">R' + displayRank + '</span></div>' +
+                '<div class="v7-relic-stack">' + relicOrbsHtml + '</div>' +
+                '<div class="v7-rank-pill" data-v7-nav="armory"><span class="v7-rank-dot" style="background:' + meta.accent + ';box-shadow:0 0 10px ' + meta.accent + '"></span><span class="v7-rank-text">' + esc(pillRankTxt) + '</span><span class="v7-rank-sub">R' + displayRank + '</span></div>' +
               '</div>' +
             '</div>' +
             '<div class="v7-telemetry-deck">' +
               '<div class="v7-deck-head"><span class="v7-deck-title">TODAY TELEMETRY · ' + (awakened ? '✨ 全滿覺醒' : '點擊前往記錄') + '</span><span class="v7-deck-pct">' + pctAll + '% · ' + metCount + '/4 達標</span></div>' +
               '<div class="v7-rings-grid">' + ringCards + '</div>' +
+              '<div class="v7-xp-strip">' +
+                '<div class="v7-xp-row"><span class="v7-xp-lv">' + esc(lvTxt) + '</span><span class="v7-xp-meta">' + esc([xpNextTxt, evoProgTxt].filter(Boolean).join(' · ')) + '</span></div>' +
+                '<div class="v7-xp-track"><div class="v7-xp-fill" style="width:' + esc(xpBarPct) + '"></div></div>' +
+              '</div>' +
               '<div class="v7-rank-strip">' +
                 '<span class="v7-rank-strip-lbl">' + (isPreview ? '✨ 進化預覽中' : 'EVOLUTION ARC') + '</span>' +
                 '<div class="v7-rank-pills">' + rankPills + '</div>' +
@@ -3747,6 +3974,8 @@
             });
             stageEl.addEventListener('pointerleave', () => { imgEl.style.transform = ''; });
           }
+
+          mountV7OverviewSeg();
         } catch (e) {}
       }
 
@@ -3761,12 +3990,12 @@
         const slots = [
           { key: 'ceo', name: '👑 全人 · Entrepreneur' },
           { key: 'intellect', name: '🧠 智 · Engineer' },
-          { key: 'body', name: '💪 體 · Athlete' },
+          { key: 'body', name: '💪 體 · Hunter' },
           { key: 'spiritual', name: '🧘 心 · Mentor' }
         ];
         card.innerHTML =
-          '<h3 style="margin:0 0 6px;font-size:0.95rem;">🎨 R.EVO v7.1 自訂覆蓋立繪（本機私密）</h3>' +
-          '<div style="font-size:0.78rem;color:#94a3b8;line-height:1.5;">系統已內置 24 張 Rank 0–5 專屬進化原畫；如需以個人相片覆蓋指定身份，可在此匯入（只存於此裝置本機）。</div>' +
+          '<h3 style="margin:0 0 6px;font-size:0.95rem;">🎨 R.EVO v7.2 自訂覆蓋立繪（本機私密）</h3>' +
+          '<div style="font-size:0.78rem;color:#94a3b8;line-height:1.5;">系統已內置 24 張 Rank 0–5 專屬進化原畫及 5 件聖物美術；如需以個人相片覆蓋指定身份，可在此匯入（只存於此裝置本機）。</div>' +
           '<div class="v7-portrait-grid">' +
           slots.map(s =>
             '<div class="v7-portrait-slot"><label>' + s.name + '</label>' +
@@ -3815,13 +4044,29 @@
       const _origRenderHUD = renderHUDAndArmory;
       renderHUDAndArmory = function (data) {
         const res = _origRenderHUD.apply(this, arguments);
+        renderV7TopDock();
         renderV7Hero(data);
+        return res;
+      };
+
+      const _origRenderOverview = renderOverview;
+      renderOverview = function (data) {
+        const res = _origRenderOverview.apply(this, arguments);
+        renderV7MobileLogs(data);
+        return res;
+      };
+
+      const _origLoadDay = loadDayIntoForm;
+      loadDayIntoForm = function (dateStr) {
+        const res = _origLoadDay.apply(this, arguments);
+        syncV7DatePills(dateStr);
         return res;
       };
 
       const _origRenderAll = renderAll;
       renderAll = function (data) {
         const res = _origRenderAll.apply(this, arguments);
+        renderV7TopDock();
         mountV7PortraitCard();
         return res;
       };
