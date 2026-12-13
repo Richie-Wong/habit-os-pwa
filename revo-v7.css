@@ -23,30 +23,37 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
   -webkit-user-select: none;
 }
 
-/* Unified Thin-Line Glowing SVG Icons */
+/* Unified High-Legibility Glowing SVG Icons */
 .revo-ico {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
   display: inline-block;
-  vertical-align: -2px;
+  vertical-align: -3px;
   flex-shrink: 0;
   stroke: currentColor;
   fill: none;
-  stroke-width: 1.85;
+  stroke-width: 2.1;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .revo-ico-sm {
-  width: 13px;
-  height: 13px;
-  vertical-align: -2px;
+  width: 14px;
+  height: 14px;
+  vertical-align: -2.5px;
 }
 .revo-ico-lg {
-  width: 20px;
-  height: 20px;
+  width: 21px;
+  height: 21px;
+}
+.revo-ico-fill {
+  stroke: none;
+  fill: currentColor;
 }
 .revo-ico-glow {
-  filter: drop-shadow(0 0 5px color-mix(in srgb, currentColor 55%, transparent));
+  filter: drop-shadow(0 0 6px color-mix(in srgb, currentColor 70%, transparent));
+}
+.nowrap {
+  white-space: nowrap;
 }
 
 /* =====================================================================
@@ -61,8 +68,9 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background:
-    radial-gradient(circle at 50% 42%, rgba(29, 78, 216, 0.24) 0%, rgba(5, 10, 24, 0.96) 54%, #02050e 100%);
+  background-color: #02050e;
+  background-image:
+    radial-gradient(circle at 50% 42%, #0e2248 0%, #050a18 54%, #02050e 100%);
   cursor: pointer;
   overflow: hidden;
   transition: opacity 0.42s ease, visibility 0.42s ease;
@@ -173,7 +181,8 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
   align-items: center;
   justify-content: center;
   gap: 14px;
-  background: radial-gradient(circle at 50% 45%, rgba(14, 30, 62, 0.96), #030712 75%);
+  background-color: #030712;
+  background-image: radial-gradient(circle at 50% 45%, #0e1e3e 0%, #030712 75%);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -183,6 +192,15 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
+}
+body.revo-booting #appMain,
+body.revo-booting #v7TopDock,
+body.revo-booting .tabs,
+body.revo-booting #mobileNav,
+body.revo-booting #revoSaveDock {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 .revo-boot-brand {
   font-size: 14px;
@@ -444,17 +462,162 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
   opacity: 0;
   transition: opacity 0.36s ease, transform 0.24s ease-out, filter 0.35s ease;
   will-change: transform, opacity;
-  animation: v7Breath 7s ease-in-out infinite;
+  animation: v7KenBurns 12s ease-in-out infinite;
 }
 .v7-stage-img.is-active {
   opacity: 1;
 }
 .v7-stage-visual.is-locked-preview .v7-stage-img.is-active {
   filter: grayscale(0.95) blur(3.5px) brightness(0.42);
+  animation: none;
 }
-@keyframes v7Breath {
-  0%, 100% { transform: scale(1.01) translateY(0px); }
-  50% { transform: scale(1.028) translateY(-3px); }
+@keyframes v7KenBurns {
+  0%, 100% { transform: scale(1.00) translate3d(0px, 0px, 0); }
+  33% { transform: scale(1.036) translate3d(-4px, -3px, 0); }
+  66% { transform: scale(1.024) translate3d(4px, -2px, 0); }
+}
+
+/* Living Diagonal Light Sweep + Thematic Atmosphere + Custom Role Frame Corners */
+.v7-stage-sweep {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    118deg,
+    transparent 24%,
+    color-mix(in srgb, var(--v7-role-accent) 16%, rgba(255, 255, 255, 0.08)) 48%,
+    rgba(245, 196, 81, 0.12) 53%,
+    transparent 74%
+  );
+  background-size: 260% 100%;
+  mix-blend-mode: screen;
+  opacity: 0.72;
+  animation: v7StageSweep 7.5s ease-in-out infinite;
+}
+@keyframes v7StageSweep {
+  0%, 100% { background-position: 140% 0; opacity: 0.28; }
+  50% { background-position: -40% 0; opacity: 0.85; }
+}
+.v7-atmo-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.v7-frame-corners {
+  position: absolute;
+  inset: 9px;
+  z-index: 4;
+  pointer-events: none;
+  border-radius: 18px;
+}
+.v7-stage-visual.is-locked-preview .v7-stage-sweep,
+.v7-stage-visual.is-locked-preview .v7-atmo-layer {
+  opacity: 0.18;
+}
+
+/* CEO: Diagonal Blue-Gold God Rays + Double Blue-Gold Cruising Frame */
+#revoV7Hero.v7-role-ceo .v7-atmo-layer {
+  background:
+    linear-gradient(125deg, rgba(0, 212, 255, 0.24) 0%, transparent 34%),
+    linear-gradient(140deg, transparent 22%, rgba(245, 196, 81, 0.16) 40%, transparent 56%),
+    radial-gradient(ellipse 85% 42% at 50% 0%, rgba(0, 212, 255, 0.28), transparent 72%);
+  animation: v7CeoRays 6s ease-in-out infinite;
+}
+#revoV7Hero.v7-role-ceo.v7-rank-r4 .v7-atmo-layer,
+#revoV7Hero.v7-role-ceo.v7-rank-r5 .v7-atmo-layer {
+  background:
+    linear-gradient(125deg, rgba(0, 212, 255, 0.34) 0%, rgba(245, 196, 81, 0.22) 28%, transparent 56%),
+    radial-gradient(ellipse 100% 45% at 50% 0%, rgba(0, 212, 255, 0.42), rgba(245, 196, 81, 0.22) 55%, transparent 82%);
+}
+@keyframes v7CeoRays {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
+}
+#revoV7Hero.v7-role-ceo .v7-frame-corners {
+  border: 1.5px solid rgba(0, 212, 255, 0.42);
+  box-shadow: inset 0 0 18px rgba(0, 212, 255, 0.22), 0 0 12px rgba(245, 196, 81, 0.18);
+}
+#revoV7Hero.v7-role-ceo.v7-rank-r4 .v7-frame-corners,
+#revoV7Hero.v7-role-ceo.v7-rank-r5 .v7-frame-corners {
+  border: 2px solid rgba(245, 196, 81, 0.76);
+  box-shadow: inset 0 0 24px rgba(0, 212, 255, 0.32), 0 0 22px rgba(245, 196, 81, 0.42);
+}
+
+/* INTELLECT: Side-Wing Blueprint Precision Ticks + Clean Center Portrait */
+#revoV7Hero.v7-role-intellect .v7-atmo-layer {
+  background:
+    linear-gradient(90deg, rgba(56, 189, 248, 0.26) 0%, transparent 24%, transparent 76%, rgba(56, 189, 248, 0.26) 100%),
+    radial-gradient(ellipse 65% 32% at 50% 100%, rgba(56, 189, 248, 0.24), transparent 72%);
+  animation: v7IntelPulse 5s ease-in-out infinite;
+}
+@keyframes v7IntelPulse {
+  0%, 100% { opacity: 0.62; }
+  50% { opacity: 0.96; }
+}
+#revoV7Hero.v7-role-intellect .v7-frame-corners {
+  border-radius: 12px;
+  background:
+    linear-gradient(#38bdf8, #38bdf8) top left / 22px 2.5px no-repeat,
+    linear-gradient(#38bdf8, #38bdf8) top left / 2.5px 22px no-repeat,
+    linear-gradient(#38bdf8, #38bdf8) top right / 22px 2.5px no-repeat,
+    linear-gradient(#38bdf8, #38bdf8) top right / 2.5px 22px no-repeat,
+    linear-gradient(#38bdf8, #38bdf8) bottom left / 22px 2.5px no-repeat,
+    linear-gradient(#38bdf8, #38bdf8) bottom left / 2.5px 22px no-repeat,
+    linear-gradient(#38bdf8, #38bdf8) bottom right / 22px 2.5px no-repeat,
+    linear-gradient(#38bdf8, #38bdf8) bottom right / 2.5px 22px no-repeat;
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.85));
+}
+
+/* BODY: Bottom Emerald Surge Glow (R5 Arctic Ice-Blue Frost Frame) */
+#revoV7Hero.v7-role-body .v7-atmo-layer {
+  background:
+    radial-gradient(ellipse 95% 44% at 50% 100%, rgba(52, 211, 153, 0.42), transparent 72%),
+    linear-gradient(150deg, transparent 58%, rgba(52, 211, 153, 0.22) 100%);
+  animation: v7BodySurge 4.2s ease-in-out infinite;
+}
+#revoV7Hero.v7-role-body.v7-rank-r5 .v7-atmo-layer {
+  background:
+    radial-gradient(ellipse 100% 48% at 50% 100%, rgba(125, 211, 252, 0.46), transparent 74%),
+    radial-gradient(ellipse 90% 36% at 50% 0%, rgba(186, 230, 253, 0.34), transparent 70%);
+}
+@keyframes v7BodySurge {
+  0%, 100% { opacity: 0.68; }
+  50% { opacity: 1; }
+}
+#revoV7Hero.v7-role-body .v7-frame-corners {
+  border-bottom: 2.5px solid rgba(52, 211, 153, 0.72);
+  border-left: 1.5px solid rgba(52, 211, 153, 0.36);
+  border-right: 1.5px solid rgba(52, 211, 153, 0.36);
+  box-shadow: inset 0 -22px 28px rgba(52, 211, 153, 0.24);
+}
+#revoV7Hero.v7-role-body.v7-rank-r5 .v7-frame-corners {
+  border: 2px solid rgba(186, 230, 253, 0.82);
+  box-shadow: inset 0 0 28px rgba(125, 211, 252, 0.36), 0 0 22px rgba(125, 211, 252, 0.42);
+}
+
+/* SPIRITUAL: 5s Violet-Cyan Breathing Light Tide + Dual Halo Frame */
+#revoV7Hero.v7-role-spiritual .v7-atmo-layer {
+  background:
+    radial-gradient(ellipse 90% 48% at 50% 12%, rgba(168, 85, 247, 0.38), transparent 72%),
+    radial-gradient(ellipse 85% 42% at 50% 92%, rgba(56, 189, 248, 0.26), transparent 74%);
+  animation: v7SpiritTide 5s ease-in-out infinite;
+}
+@keyframes v7SpiritTide {
+  0%, 100% { opacity: 0.56; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.03); }
+}
+#revoV7Hero.v7-role-spiritual .v7-frame-corners {
+  border-radius: 24px;
+  border: 1.5px solid rgba(168, 85, 247, 0.56);
+  box-shadow: inset 0 0 26px rgba(168, 85, 247, 0.26), 0 0 18px rgba(56, 189, 248, 0.24);
+  animation: v7SpiritHalo 5s ease-in-out infinite;
+}
+@keyframes v7SpiritHalo {
+  0%, 100% { border-color: rgba(168, 85, 247, 0.45); box-shadow: inset 0 0 18px rgba(168, 85, 247, 0.22), 0 0 14px rgba(168, 85, 247, 0.25); }
+  50% { border-color: rgba(192, 132, 252, 0.88); box-shadow: inset 0 0 30px rgba(168, 85, 247, 0.38), 0 0 26px rgba(56, 189, 248, 0.36); }
 }
 
 .v7-lock-overlay {
@@ -688,26 +851,29 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
 }
 
 /* Rank 0 -> Rank 5 Progressive Rim & Aura Evolution */
-#revoV7Hero.v7-rank-r0 { border-color: color-mix(in srgb, var(--v7-role-accent) 20%, transparent); }
+#revoV7Hero.v7-rank-r0 {
+  border-color: color-mix(in srgb, var(--v7-role-accent) 38%, transparent);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.58), 0 0 18px color-mix(in srgb, var(--v7-role-accent) 18%, transparent);
+}
 #revoV7Hero.v7-rank-r1 {
-  border-color: color-mix(in srgb, var(--v7-role-accent) 32%, transparent);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.58), 0 0 18px color-mix(in srgb, var(--v7-role-accent) 16%, transparent);
+  border-color: color-mix(in srgb, var(--v7-role-accent) 52%, transparent);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.6), 0 0 24px color-mix(in srgb, var(--v7-role-accent) 28%, transparent);
 }
 #revoV7Hero.v7-rank-r2 {
-  border-color: color-mix(in srgb, var(--v7-role-accent) 44%, transparent);
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.6), 0 0 24px color-mix(in srgb, var(--v7-role-accent) 24%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--v7-role-accent) 68%, transparent);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.62), 0 0 30px color-mix(in srgb, var(--v7-role-accent) 36%, transparent);
 }
 #revoV7Hero.v7-rank-r3 {
-  border-color: color-mix(in srgb, var(--v7-role-accent) 58%, transparent);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.62), 0 0 32px color-mix(in srgb, var(--v7-role-accent) 32%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--v7-role-accent) 82%, #ffffff);
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.64), 0 0 38px color-mix(in srgb, var(--v7-role-accent) 44%, transparent);
 }
 #revoV7Hero.v7-rank-r4 {
-  border-color: rgba(245, 196, 81, 0.58);
-  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.64), 0 0 36px color-mix(in srgb, var(--v7-role-accent) 36%, rgba(245, 196, 81, 0.3));
+  border: 2px solid rgba(245, 196, 81, 0.78);
+  box-shadow: 0 20px 54px rgba(0, 0, 0, 0.66), 0 0 42px color-mix(in srgb, var(--v7-role-accent) 44%, rgba(245, 196, 81, 0.38));
 }
 #revoV7Hero.v7-rank-r5 {
-  border-color: rgba(245, 196, 81, 0.82);
-  box-shadow: 0 22px 58px rgba(0, 0, 0, 0.68), 0 0 42px rgba(245, 196, 81, 0.36), inset 0 0 24px color-mix(in srgb, var(--v7-role-accent) 22%, transparent);
+  border: 2px solid rgba(245, 196, 81, 0.94);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.7), 0 0 48px rgba(245, 196, 81, 0.48), 0 0 26px color-mix(in srgb, var(--v7-role-accent) 38%, transparent);
 }
 #revoV7Hero.v7-awakened {
   border-color: rgba(52, 211, 153, 0.72);
@@ -758,57 +924,128 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
 .v7-rings-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
+  gap: 6px;
 }
 
 .v7-ring-item {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 6px 2px;
-  border-radius: 16px;
-  background: rgba(15, 23, 42, 0.55);
-  border: 1px solid rgba(148, 163, 184, 0.14);
+  padding: 6px 2px 5px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.62);
+  border: 1px solid rgba(148, 163, 184, 0.16);
   cursor: pointer;
   transition: transform 0.18s cubic-bezier(.2, .8, .2, 1), border-color 0.2s, background 0.2s, box-shadow 0.2s;
 }
 .v7-ring-item:active { transform: scale(0.93); }
-.v7-ring-item.sem-low { border-color: rgba(251, 113, 133, 0.24); }
-.v7-ring-item.sem-mid { border-color: rgba(245, 196, 81, 0.28); }
+.v7-ring-item.sem-low { border-color: rgba(251, 113, 133, 0.28); }
+.v7-ring-item.sem-mid { border-color: rgba(245, 196, 81, 0.34); }
 .v7-ring-item.sem-hit {
-  background: rgba(52, 211, 153, 0.1);
-  border-color: rgba(52, 211, 153, 0.44);
-  box-shadow: 0 0 14px rgba(52, 211, 153, 0.18);
+  background: rgba(52, 211, 153, 0.12);
+  border-color: rgba(52, 211, 153, 0.52);
+  box-shadow: 0 0 14px rgba(52, 211, 153, 0.22);
 }
 
 .v7-ring-svg {
-  width: 56px;
-  height: 56px;
+  width: 48px;
+  height: 48px;
   transform: rotate(-90deg);
   overflow: visible;
 }
 .v7-ring-bg {
   fill: none;
-  stroke: rgba(148, 163, 184, 0.14);
-  stroke-width: 5;
+  stroke: rgba(148, 163, 184, 0.16);
+  stroke-width: 4.5;
 }
 .v7-ring-fg {
   fill: none;
-  stroke-width: 5;
+  stroke-width: 4.5;
   stroke-linecap: round;
   transition: stroke-dashoffset 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), stroke 0.3s ease;
 }
 .v7-ring-val {
-  margin-top: -36px;
-  margin-bottom: 21px;
-  font-size: 11px;
+  margin-top: -31px;
+  margin-bottom: 16px;
+  font-size: 10.5px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   color: #f8fafc;
 }
 .v7-ring-lbl {
-  font-size: 10px;
+  font-size: 9.8px;
+  color: #cbd5e1;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Multi-line Ultimate Blueprint + Clean Title Typography */
+.v7-goal-list {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.v7-goal-list li {
+  position: relative;
+  padding-left: 14px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #f1f5f9;
+}
+.v7-goal-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent, #00d4ff);
+  box-shadow: 0 0 8px var(--accent, #00d4ff);
+}
+.v7-goal-single {
+  display: block;
+  margin-top: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #f1f5f9;
+}
+.v7-goal-sub {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.22);
+  font-size: 11.5px;
   color: #94a3b8;
+  font-weight: 600;
+}
+.title-subhead-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+.title-subhead-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+}
+.title-subhead-note {
+  font-size: 11px;
+  font-weight: 600;
+  color: #94a3b8;
+}
+.title-prog-line {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: #cbd5e1;
   font-weight: 600;
 }
 
@@ -967,45 +1204,49 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
 }
 .title-badge.title-lv-1 {
   opacity: 1;
-  border-color: color-mix(in srgb, var(--accent, #00d4ff) 52%, transparent);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--accent, #00d4ff) 20%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--accent, #00d4ff) 74%, #ffffff);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent, #00d4ff) 16%, #0b162c), rgba(8, 15, 32, 0.96));
+  box-shadow: 0 0 20px color-mix(in srgb, var(--accent, #00d4ff) 36%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 .title-badge.title-lv-2 {
   opacity: 1;
-  border-color: color-mix(in srgb, var(--accent, #00d4ff) 80%, #ffffff);
-  box-shadow: 0 0 18px color-mix(in srgb, var(--accent, #00d4ff) 32%, transparent);
-  animation: v7TitlePulse 2.8s ease-in-out infinite;
+  border: 1.5px solid color-mix(in srgb, var(--accent, #00d4ff) 88%, #ffffff);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent, #00d4ff) 24%, #0d1c38), rgba(9, 17, 36, 0.96));
+  box-shadow: 0 0 26px color-mix(in srgb, var(--accent, #00d4ff) 48%, transparent), inset 0 0 16px color-mix(in srgb, var(--accent, #00d4ff) 18%, transparent);
+  animation: v7TitlePulse 2.4s ease-in-out infinite;
 }
 @keyframes v7TitlePulse {
-  0%, 100% { box-shadow: 0 0 12px color-mix(in srgb, var(--accent, #00d4ff) 26%, transparent); }
-  50% { box-shadow: 0 0 22px color-mix(in srgb, var(--accent, #00d4ff) 46%, transparent); }
+  0%, 100% { box-shadow: 0 0 18px color-mix(in srgb, var(--accent, #00d4ff) 36%, transparent), inset 0 0 12px color-mix(in srgb, var(--accent, #00d4ff) 14%, transparent); }
+  50% { box-shadow: 0 0 32px color-mix(in srgb, var(--accent, #00d4ff) 64%, transparent), inset 0 0 20px color-mix(in srgb, var(--accent, #00d4ff) 26%, transparent); }
 }
 .title-badge.title-lv-3 {
   opacity: 1;
-  border-color: rgba(56, 189, 248, 0.82);
-  background: linear-gradient(145deg, rgba(14, 30, 58, 0.94), rgba(9, 18, 38, 0.96));
-  box-shadow: 0 0 20px rgba(0, 212, 255, 0.32), inset 0 1px 0 rgba(186, 230, 253, 0.3);
+  border: 2px solid rgba(56, 189, 248, 0.92);
+  background: linear-gradient(145deg, rgba(16, 40, 78, 0.96), rgba(10, 22, 46, 0.98));
+  box-shadow: 0 0 30px rgba(0, 212, 255, 0.48), inset 0 0 20px rgba(56, 189, 248, 0.24);
 }
 .title-badge.title-lv-3::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(115deg, transparent 28%, rgba(56, 189, 248, 0.16) 50%, transparent 72%);
-  animation: revoManaFlow 3.4s linear infinite;
+  background: linear-gradient(115deg, transparent 22%, rgba(56, 189, 248, 0.28) 50%, transparent 78%);
+  background-size: 220% 100%;
+  animation: revoManaFlow 2.8s linear infinite;
   pointer-events: none;
 }
 .title-badge.title-lv-4 {
   opacity: 1;
-  border: 1.5px solid rgba(245, 196, 81, 0.85);
-  background: linear-gradient(145deg, rgba(16, 32, 64, 0.95), rgba(22, 18, 10, 0.88));
-  box-shadow: 0 0 24px rgba(245, 196, 81, 0.34), 0 0 14px rgba(0, 212, 255, 0.24);
+  border: 2px solid rgba(245, 196, 81, 0.95);
+  background: linear-gradient(145deg, rgba(24, 42, 76, 0.96), rgba(38, 28, 10, 0.94));
+  box-shadow: 0 0 34px rgba(245, 196, 81, 0.54), 0 0 20px rgba(0, 212, 255, 0.36), inset 0 0 22px rgba(245, 196, 81, 0.24);
 }
 .title-badge.title-lv-4::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(115deg, transparent 22%, rgba(245, 196, 81, 0.2) 48%, rgba(0, 212, 255, 0.16) 56%, transparent 78%);
-  animation: revoManaFlow 2.8s linear infinite;
+  background: linear-gradient(115deg, transparent 18%, rgba(245, 196, 81, 0.34) 46%, rgba(0, 212, 255, 0.26) 58%, transparent 82%);
+  background-size: 220% 100%;
+  animation: revoManaFlow 2.4s linear infinite;
   pointer-events: none;
 }
 .title-type.lv4-crown {
@@ -1109,45 +1350,68 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
   transition: transform 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 .weapon-card.relic-tier-1 {
-  border-color: rgba(59, 130, 246, 0.36);
+  border: 1.5px solid rgba(96, 165, 250, 0.68);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), 0 0 20px rgba(59, 130, 246, 0.3), inset 0 0 14px rgba(59, 130, 246, 0.16);
 }
 .weapon-card.relic-tier-2 {
-  border-color: rgba(0, 212, 255, 0.52);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), 0 0 16px rgba(0, 212, 255, 0.18);
+  border: 1.5px solid rgba(0, 212, 255, 0.84);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.54), 0 0 26px rgba(0, 212, 255, 0.4), inset 0 0 18px rgba(0, 212, 255, 0.2);
+}
+.weapon-card.relic-tier-2 .v7-relic-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(115deg, transparent 30%, rgba(0, 212, 255, 0.2) 50%, transparent 70%);
+  background-size: 240% 100%;
+  animation: revoManaFlow 4.2s linear infinite;
+  pointer-events: none;
 }
 .weapon-card.relic-tier-3 {
-  border-color: rgba(56, 189, 248, 0.72);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.54), 0 0 22px rgba(0, 212, 255, 0.28), inset 0 0 18px rgba(37, 99, 235, 0.16);
+  border: 2px solid rgba(56, 189, 248, 0.92);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.58), 0 0 32px rgba(0, 212, 255, 0.5), inset 0 0 24px rgba(56, 189, 248, 0.26);
+}
+.weapon-card.relic-tier-3 .v7-relic-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(115deg, transparent 24%, rgba(56, 189, 248, 0.28) 50%, transparent 76%);
+  background-size: 220% 100%;
+  animation: revoManaFlow 3.4s linear infinite;
+  pointer-events: none;
 }
 .weapon-card.relic-tier-4 {
-  border-color: rgba(245, 196, 81, 0.68);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.56), 0 0 26px rgba(245, 196, 81, 0.24), 0 0 16px rgba(0, 212, 255, 0.2);
+  border: 2px solid rgba(245, 196, 81, 0.88);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.6), 0 0 36px rgba(245, 196, 81, 0.44), 0 0 22px rgba(0, 212, 255, 0.32);
 }
 .weapon-card.relic-tier-4 .v7-relic-hero::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(115deg, transparent 26%, rgba(245, 196, 81, 0.16) 50%, transparent 74%);
-  animation: revoManaFlow 3.6s linear infinite;
+  background: linear-gradient(115deg, transparent 22%, rgba(245, 196, 81, 0.3) 50%, transparent 78%);
+  background-size: 220% 100%;
+  animation: revoManaFlow 3.0s linear infinite;
   pointer-events: none;
 }
 .weapon-card.relic-tier-5 {
-  border: 1.5px solid rgba(245, 196, 81, 0.88);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.62), 0 0 34px rgba(245, 196, 81, 0.34), 0 0 20px rgba(0, 212, 255, 0.28);
+  border: 2px solid rgba(245, 196, 81, 0.98);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65), 0 0 44px rgba(245, 196, 81, 0.56), 0 0 28px rgba(0, 212, 255, 0.42), inset 0 0 24px rgba(245, 196, 81, 0.26);
 }
 .weapon-card.relic-tier-5 .v7-relic-hero::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(115deg, transparent 20%, rgba(0, 212, 255, 0.16) 44%, rgba(245, 196, 81, 0.24) 56%, transparent 80%);
-  animation: revoManaFlow 2.6s linear infinite;
+  background: linear-gradient(115deg, transparent 18%, rgba(0, 212, 255, 0.26) 42%, rgba(245, 196, 81, 0.38) 56%, transparent 82%);
+  background-size: 220% 100%;
+  animation: revoManaFlow 2.4s linear infinite;
   pointer-events: none;
 }
 .weapon-card.equipped {
-  border-color: rgba(245, 196, 81, 0.82);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.58), 0 0 28px rgba(245, 196, 81, 0.28);
+  border: 2px solid rgba(245, 196, 81, 0.94);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.62), 0 0 36px rgba(245, 196, 81, 0.46), 0 0 18px rgba(0, 212, 255, 0.26);
 }
 .v7-relic-hero {
   position: relative;

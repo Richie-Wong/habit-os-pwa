@@ -219,13 +219,14 @@ function _revoFinishBootLoader() {
   if (fill) fill.style.width = '100%';
   setTimeout(() => {
     if (loader) loader.classList.remove('active');
+    document.body.classList.remove('revo-booting');
   }, 260);
 }
 
 function _revoShowBootLoader() {
   const loader = document.getElementById('revoBootLoader');
   const fill = document.getElementById('revoBootFill');
-  if (!loader) { _revoBootState.done = true; return; }
+  if (!loader) { _revoBootState.done = true; document.body.classList.remove('revo-booting'); return; }
   _revoBootState.loaderShown = true;
   loader.classList.add('active');
   if (fill) {
@@ -269,6 +270,7 @@ function revoReplayCover() {
   const cover = document.getElementById('revoCover');
   const loader = document.getElementById('revoBootLoader');
   if (!cover) return;
+  document.body.classList.add('revo-booting');
   _revoBootState.entered = false;
   _revoBootState.loaderShown = false;
   _revoBootState.done = false;
