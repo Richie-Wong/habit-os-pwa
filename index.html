@@ -136,7 +136,9 @@
       background: rgba(255,255,255,0.02); font-weight: 700;
     }
     .rep-acc summary::-webkit-details-marker { display: none; }
-    .rep-title { color: var(--accent); font-size: 0.98rem; letter-spacing: 0.01em; }
+    .rep-head-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .rep-title { color: var(--accent); font-size: 1.02rem; font-weight: 800; letter-spacing: 0.02em; line-height: 1.25; }
+    .rep-dates { font-size: 0.8rem; font-weight: 600; color: #cbd5e1; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     .rep-meta { font-size: 0.75rem; color: var(--muted); font-weight: 500; white-space: nowrap; }
     .rep-body {
       padding: 18px 20px; border-top: 1px solid rgba(148,163,184,0.14);
@@ -168,29 +170,31 @@
     .rep-sec-hdr-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; }
     .rep-sec-sub { font-size: 0.73rem; color: var(--amber); font-weight: 600; }
     .rep-quest-list { display: flex; flex-direction: column; }
-    .rep-quest-item { display: flex; align-items: flex-start; gap: 12px; padding: 11px 0; border-bottom: 1px solid rgba(148,163,184,0.12); }
+    .rep-quest-item { display: flex; flex-direction: column; gap: 8px; padding: 13px 0; border-bottom: 1px solid rgba(148,163,184,0.12); text-align: left; }
     .rep-quest-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .rep-q-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; }
+    .rep-q-left { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
     .rep-q-num {
       min-width: 22px; height: 22px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 16%, transparent);
       color: var(--accent); font-weight: 800; font-size: 0.75rem;
-      display: flex; align-items: center; justify-content: center; margin-top: 2px;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .rep-q-content { flex: 1; font-size: 0.86rem; color: var(--text); line-height: 1.6; }
+    .rep-q-body { font-size: 0.87rem; color: var(--text); line-height: 1.65; text-align: left; }
     .rep-q-tag {
-      display: inline-block; font-size: 0.69rem; font-weight: 700; padding: 1px 6px;
-      border-radius: 5px; margin-right: 6px; vertical-align: 1px;
+      display: inline-block; font-size: 0.69rem; font-weight: 700; padding: 2px 7px;
+      border-radius: 5px;
       background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent);
     }
     .rep-q-tag.done { background: rgba(52,211,153,0.16); color: var(--green); }
     .rep-q-tag.top { background: rgba(245,196,81,0.16); color: var(--amber); }
     .rep-q-xp {
-      display: inline-block; font-size: 0.69rem; font-weight: 700; padding: 1px 7px;
-      border-radius: 5px; margin-left: 6px; vertical-align: 1px;
+      display: inline-block; font-size: 0.69rem; font-weight: 700; padding: 2px 8px;
+      border-radius: 5px; flex-shrink: 0;
       background: rgba(148,163,184,0.14); color: var(--muted);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap;
     }
     .rep-q-xp.earned { background: rgba(52,211,153,0.18); color: var(--green); }
-    .rep-q-tgt { display: block; margin-top: 4px; font-size: 0.77rem; color: var(--amber); }
+    .rep-q-tgt { display: block; font-size: 0.78rem; color: var(--amber); line-height: 1.5; text-align: left; }
     .rep-bounty-clear {
       margin-top: 10px; padding: 8px 12px; border-radius: 8px;
       background: rgba(245,196,81,0.12); border: 1px solid rgba(245,196,81,0.35);
@@ -349,8 +353,8 @@
     h1, h2, h3, .revo-balance { text-wrap: balance; line-break: strict; }
     #d_insight, #d_remarks, #tab-weekly p, #tab-weekly li, .revo-justify {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang HK", "Noto Sans TC", sans-serif;
-      text-align: justify; text-justify: inter-ideograph;
-      word-break: normal; overflow-wrap: break-word; line-break: strict; line-height: 1.65;
+      text-align: left;
+      word-break: normal; overflow-wrap: break-word; line-break: strict; line-height: 1.7;
     }
     #d_insight, #d_remarks { padding: 11px 14px; }
 
@@ -556,8 +560,8 @@
     <button class="tab active" onclick="switchTab('overview', this)">系統狀態</button>
     <button class="tab" onclick="switchTab('armory', this)">聖物裝備庫</button>
     <button class="tab" onclick="switchTab('daily', this)">每日打卡</button>
-    <button class="tab" onclick="switchTab('gym', this)">力量分析</button>
-    <button class="tab" onclick="switchTab('inbody', this)">體組成記錄</button>
+    <button class="tab" onclick="switchTab('gym', this)">重訓</button>
+    <button class="tab" onclick="switchTab('inbody', this)">InBody</button>
     <button class="tab" onclick="switchTab('weekly', this)">每週覆盤</button>
     <button class="tab" onclick="switchTab('config', this)">系統設定</button>
   </div>
@@ -581,8 +585,8 @@
 
   <main id="appMain" style="display:none;">
     <div class="revo-seg-bar" id="revoDataSeg">
-      <button type="button" class="active" data-sub="gym" onclick="revoSwitchDataSub('gym')">力量分析</button>
-      <button type="button" data-sub="inbody" onclick="revoSwitchDataSub('inbody')">體組成</button>
+      <button type="button" class="active" data-sub="gym" onclick="revoSwitchDataSub('gym')">重訓</button>
+      <button type="button" data-sub="inbody" onclick="revoSwitchDataSub('inbody')">InBody</button>
       <button type="button" data-sub="weekly" onclick="revoSwitchDataSub('weekly')">每週覆盤</button>
     </div>
 
@@ -1460,8 +1464,8 @@
         },
         mkPerm('intel_m', '深潛構築者', '單月 ≥20 日深度工作 ≥1.0 hr', maxMonthDeep, 20, '日'),
         mkPerm('intel_acc', '複利先知', '累積 ≥100 日深度工作 ≥1.0 hr', totalDeepDays, 100, '日'),
-        mkPerm('iron', '鋼鐵狂潮', '單月力量訓練 ≥16 次', maxMonthGym, 16, '次'),
-        mkPerm('centurion', '百戰破壁者', '累積力量訓練 ≥100 次', totalGym, 100, '次'),
+        mkPerm('iron', '鋼鐵狂潮', '單月重訓 ≥16 次', maxMonthGym, 16, '次'),
+        mkPerm('centurion', '百戰破壁者', '累積重訓 ≥100 次', totalGym, 100, '次'),
         {
           id: 'physique', name: '精鋼之軀', reqLabel: 'InBody 體重 ≥73 kg 且體脂 <16%',
           pct: ibPct,
@@ -1710,7 +1714,7 @@
       }
       if (roleKey === 'body') {
         return {
-          labels: ['運動頻率', '蛋白質', '飲水', '充足睡眠', '月度力量'],
+          labels: ['運動頻率', '蛋白質', '飲水', '充足睡眠', '月度重訓'],
           values: [
             Math.min(100, Math.round((last14.filter(r => (r.sport_hr || 0) > 0).length / 8) * 100)),
             pct14(r => r.protein != null && r.protein >= t.protein),
@@ -1764,7 +1768,7 @@
         ? `<ul class="v7-goal-list">${gItems.map(it => `<li>${esc(it)}</li>`).join('')}</ul>`
         : `<strong class="v7-goal-single">${esc(gItems[0])}</strong>`;
       const goalSubHtml = (CONFIG.activeRole === 'body' && latestIB)
-        ? `<div class="v7-goal-sub">當前體組成：${esc(String(latestIB.weight ?? '—'))} kg · 體脂 ${esc(latestIB.pbf != null ? latestIB.pbf + '%' : '—')}</div>`
+        ? `<div class="v7-goal-sub">最新 InBody：${esc(String(latestIB.weight ?? '—'))} kg · 體脂 ${esc(latestIB.pbf != null ? latestIB.pbf + '%' : '—')}</div>`
         : '';
       document.getElementById('hudGoalBox').innerHTML = `<span>${esc(rc.goalTitle)}</span>${goalBodyHtml}${goalSubHtml}`;
 
@@ -1793,13 +1797,13 @@
             ? `<span class="ok">本週較上週提升 +${cur.weekPct}% · <span class="nowrap">速率 ${cur.weekRatio}x</span></span>`
             : `<span class="warn">本週較上週回落 ${cur.weekPct}% · <span class="nowrap">速率 ${cur.weekRatio}x</span></span>`);
       const gmText = gymVolPct === null
-        ? (curGymM ? `本月訓練 ${curGymM.sessions} 次 · <span class="nowrap">${curGymM.volume.toLocaleString()}&nbsp;kg</span>` : '尚無月度力量數據')
+        ? (curGymM ? `本月訓練 ${curGymM.sessions} 次 · <span class="nowrap">${curGymM.volume.toLocaleString()}&nbsp;kg</span>` : '尚無月度重訓數據')
         : (gymVolPct >= 0
-            ? `<span class="ok">本月力量訓練量較上月提升 +${gymVolPct}% · <span class="nowrap">${curGymM.volume.toLocaleString()}&nbsp;kg</span></span>`
-            : `<span class="warn">本月力量訓練量較上月回落 ${gymVolPct}% · <span class="nowrap">${curGymM.volume.toLocaleString()}&nbsp;kg</span></span>`);
+            ? `<span class="ok">本月重訓總量較上月提升 +${gymVolPct}% · <span class="nowrap">${curGymM.volume.toLocaleString()}&nbsp;kg</span></span>`
+            : `<span class="warn">本月重訓總量較上月回落 ${gymVolPct}% · <span class="nowrap">${curGymM.volume.toLocaleString()}&nbsp;kg</span></span>`);
       document.getElementById('deltaStrip').innerHTML = `
         <div class="delta-box"><span style="color:var(--muted)">週度身份增速 · 本週 ${cur.xp7} XP / 上週 ${cur.xpPrev7} XP</span><strong>${wkText}</strong></div>
-        <div class="delta-box"><span style="color:var(--muted)">月度力量對比 · ${curGymM ? esc(curGymM.month) : 'Gym'}</span><strong>${gmText}</strong></div>
+        <div class="delta-box"><span style="color:var(--muted)">月度重訓對比 · ${curGymM ? esc(curGymM.month) : 'Gym'}</span><strong>${gmText}</strong></div>
       `;
 
       // Crisp Glowing Polygon Radar (pointRadius: 0)
@@ -1851,7 +1855,7 @@
         pillar_body: { label: '體柱主動達標 · 運動／飲水／蛋白質／體態洞察', cur: pAct.bodyActive ? '已達標' : '未達標', tgt: '≥1 項', unit: '', ok: pAct.bodyActive, bq: 'sport' },
         water: { label: '飲水', cur: latest?.water ?? 0, tgt: t.water, unit: 'L', ok: latest?.water != null && latest.water >= t.water, bq: 'water' },
         protein: { label: '蛋白質', cur: latest?.protein ?? 0, tgt: t.protein, unit: 'g', ok: latest?.protein != null && latest.protein >= t.protein, bq: 'protein' },
-        sport: { label: '運動（含力量訓練）', cur: latest?.sport_hr ?? 0, tgt: 1.0, unit: 'hr', ok: (latest?.sport_hr || 0) > 0, bq: 'sport' },
+        sport: { label: '運動（含重訓）', cur: latest?.sport_hr ?? 0, tgt: 1.0, unit: 'hr', ok: (latest?.sport_hr || 0) > 0, bq: 'sport' },
         sleep: { label: '充足睡眠', cur: latest?.sleep ?? 0, tgt: `${t.sleep_min}–${t.sleep_max}`, unit: 'hr', ok: latest?.sleep != null && latest.sleep >= t.sleep_min && latest.sleep <= t.sleep_max, bq: 'sleep' },
         early_bed: { label: '規律入睡（00:00 前）', cur: latest?.bed || '—', tgt: t.bed_guide, unit: '', ok: isBeforeMidnight(latest?.bed), bq: 'sleep' },
         meditation: { label: '冥想靜修', cur: latest?.meditation_min ?? 0, tgt: t.meditation_min || 10, unit: 'min', ok: (latest?.meditation_min || 0) >= (t.meditation_min || 10), bq: 'deep_work' },
@@ -2238,13 +2242,15 @@
       };
 
       const formatBulletLine = line => {
-        const colonIdx = line.search(/[：:]/);
-        if (colonIdx > 0 && colonIdx <= 18) {
-          return `<strong>${esc(line.slice(0, colonIdx + 1))}</strong>${esc(line.slice(colonIdx + 1))}`;
+        // Only bold genuine short Chinese/label prefixes before a colon (never inside times like 01:00)
+        const colonM = line.match(/^([\u4e00-\u9fff]{2,10}(?:[（(][^）)]{1,10}[）)])?)[：:](\s*.+)$/);
+        if (colonM) {
+          return `<strong>${esc(colonM[1])}：</strong>${esc(colonM[2].trimStart())}`;
         }
-        const leadM = line.match(/^([^0-9\s(（]{2,12}(?:[（(][^）)]{1,14}[）)])?)(.+)$/);
+        // Only bold leading Chinese metric labels followed by space + value (never English phrases like Gym Database)
+        const leadM = line.match(/^([\u4e00-\u9fff]{2,8})\s+(.+)$/);
         if (leadM) {
-          return `<strong>${esc(leadM[1])}</strong>${esc(leadM[2])}`;
+          return `<strong>${esc(leadM[1])}</strong> ${esc(leadM[2])}`;
         }
         return esc(line);
       };
@@ -2324,8 +2330,15 @@
           }
           return `
             <div class="rep-quest-item">
-              <div class="rep-q-num">${i + 1}</div>
-              <div class="rep-q-content">${topBadge}${tagHtml}${esc(body)}${xpBadge}${targetHtml}</div>
+              <div class="rep-q-top">
+                <div class="rep-q-left">
+                  <span class="rep-q-num">${i + 1}</span>
+                  ${topBadge}${tagHtml}
+                </div>
+                ${xpBadge}
+              </div>
+              <div class="rep-q-body">${esc(body)}</div>
+              ${targetHtml}
             </div>
           `;
         }).join('');
@@ -2385,7 +2398,10 @@
         return `
           <details class="rep-acc" ${idx === 0 ? 'open' : ''}>
             <summary>
-              <span class="rep-title">${esc(weekId)}${dateRange ? ' · ' + esc(dateRange) : ''}</span>
+              <div class="rep-head-main">
+                <span class="rep-title">${esc(weekId)}</span>
+                ${dateRange ? `<span class="rep-dates">${esc(dateRange)}</span>` : ''}
+              </div>
               ${updatedAt ? `<span class="rep-meta">更新：${esc(updatedAt)}</span>` : ''}
             </summary>
             <div class="rep-body">
@@ -3011,37 +3027,39 @@
             const alpha = Math.min(0.95, p.a * flicker);
 
             if (roleKey === 'intellect') {
-              ctx.strokeStyle = `rgba(56, 189, 248, ${alpha * 0.55})`;
-              ctx.lineWidth = 1.2;
+              // Pure translucent vertical light streaks (no round heads)
+              const lg = ctx.createLinearGradient(p.x, p.y, p.x, p.y + p.len * 1.45);
+              lg.addColorStop(0, `rgba(186, 230, 253, 0)`);
+              lg.addColorStop(0.45, `rgba(56, 189, 248, ${alpha * 0.72})`);
+              lg.addColorStop(1, `rgba(56, 189, 248, 0)`);
+              ctx.strokeStyle = lg;
+              ctx.lineWidth = 1.25;
+              ctx.lineCap = 'round';
               ctx.beginPath();
               ctx.moveTo(p.x, p.y);
-              ctx.lineTo(p.x, p.y + p.len);
+              ctx.lineTo(p.x, p.y + p.len * 1.45);
               ctx.stroke();
-              ctx.fillStyle = `rgba(186, 230, 253, ${alpha})`;
-              ctx.beginPath();
-              ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-              ctx.fill();
             } else if (isArcticBody) {
-              ctx.strokeStyle = `rgba(186, 230, 253, ${alpha * 0.42})`;
-              ctx.lineWidth = 1;
+              // Pure soft-focus snow motes (no tails)
+              const sr = p.r * 1.6;
+              const rg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, sr);
+              rg.addColorStop(0, `rgba(224, 242, 254, ${alpha})`);
+              rg.addColorStop(0.5, `rgba(186, 230, 253, ${alpha * 0.45})`);
+              rg.addColorStop(1, `rgba(186, 230, 253, 0)`);
+              ctx.fillStyle = rg;
               ctx.beginPath();
-              ctx.moveTo(p.x, p.y);
-              ctx.lineTo(p.x - p.vx * 8, p.y - p.vy * 8);
-              ctx.stroke();
-              ctx.fillStyle = `rgba(224, 242, 254, ${alpha})`;
-              ctx.beginPath();
-              ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+              ctx.arc(p.x, p.y, sr, 0, Math.PI * 2);
               ctx.fill();
-            } else if (roleKey === 'body' && !isForestBody) {
-              ctx.strokeStyle = `rgba(52, 211, 153, ${alpha * 0.72})`;
-              ctx.lineWidth = 1.5;
+            } else if (roleKey === 'body') {
+              // Soft rising emerald energy motes / forest fireflies (no tails)
+              const br = isForestBody ? p.r * 1.5 : p.r * 1.65;
+              const rg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, br);
+              rg.addColorStop(0, `rgba(167, 243, 208, ${alpha})`);
+              rg.addColorStop(0.45, `rgba(52, 211, 153, ${alpha * 0.52})`);
+              rg.addColorStop(1, `rgba(52, 211, 153, 0)`);
+              ctx.fillStyle = rg;
               ctx.beginPath();
-              ctx.moveTo(p.x, p.y);
-              ctx.lineTo(p.x - p.vx * 11, p.y - p.vy * 11);
-              ctx.stroke();
-              ctx.fillStyle = `rgba(167, 243, 208, ${alpha})`;
-              ctx.beginPath();
-              ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+              ctx.arc(p.x, p.y, br, 0, Math.PI * 2);
               ctx.fill();
             } else if (roleKey === 'spiritual') {
               const rg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
@@ -3053,12 +3071,16 @@
               ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
               ctx.fill();
             } else {
-              const col = isForestBody
-                ? '167, 243, 208'
-                : (p.gold ? '245, 196, 81' : '0, 212, 255');
-              ctx.fillStyle = `rgba(${col}, ${alpha})`;
+              // CEO: ultra-fine soft blue-gold dust motes (no tails)
+              const col = p.gold ? '245, 196, 81' : '0, 212, 255';
+              const cr = p.r * 1.45;
+              const rg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, cr);
+              rg.addColorStop(0, `rgba(${col}, ${alpha})`);
+              rg.addColorStop(0.55, `rgba(${col}, ${alpha * 0.4})`);
+              rg.addColorStop(1, `rgba(${col}, 0)`);
+              ctx.fillStyle = rg;
               ctx.beginPath();
-              ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+              ctx.arc(p.x, p.y, cr, 0, Math.PI * 2);
               ctx.fill();
             }
           }
