@@ -239,6 +239,7 @@ function _revoShowBootLoader() {
   if (_revoBootState.dataReady) {
     setTimeout(_revoFinishBootLoader, 480);
   }
+  setTimeout(() => { if (!_revoBootState.done) _revoFinishBootLoader(); }, 6000);
 }
 
 function revoEnterApp() {

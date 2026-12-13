@@ -3041,6 +3041,40 @@
         _v7FxRaf = requestAnimationFrame(step);
       }
 
+      function navigateV7(tab) {
+        if (typeof revoFeedback === 'function') revoFeedback('nav');
+        if (typeof window.revoSwitchMain === 'function') window.revoSwitchMain(tab);
+        else if (typeof switchTabById === 'function') switchTabById(tab);
+      }
+
+      // Anti-Flicker Double-Buffered Crossfade
+      function swapHeroImage(hero, nextSrc, altText) {
+        if (!nextSrc || _v7CurrentImgSrc === nextSrc) return;
+        const imgA = hero.querySelector('#v7HeroImgA');
+        const imgB = hero.querySelector('#v7HeroImgB');
+        if (!imgA || !imgB) return;
+
+        const targetImg = _v7ActiveImgSlot === 0 ? imgB : imgA;
+        const prevImg = _v7ActiveImgSlot === 0 ? imgA : imgB;
+        const nextSlot = _v7ActiveImgSlot === 0 ? 1 : 0;
+
+        const commitSwap = () => {
+          _v7ActiveImgSlot = nextSlot;
+          _v7CurrentImgSrc = nextSrc;
+          targetImg.alt = altText;
+          targetImg.classList.add('is-active');
+          prevImg.classList.remove('is-active');
+        };
+
+        targetImg.onload = commitSwap;
+        targetImg.onerror = () => { targetImg.classList.remove('is-active'); };
+        if (targetImg.getAttribute('src') === nextSrc && targetImg.complete && targetImg.naturalWidth > 0) {
+          commitSwap();
+        } else {
+          targetImg.src = nextSrc;
+        }
+      }
+
       function ensureHeroSkeleton(host) {
         let hero = document.getElementById('revoV7Hero');
         if (hero && hero.dataset.v7Init === '1') return hero;
