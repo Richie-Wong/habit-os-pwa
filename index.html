@@ -159,27 +159,42 @@
     .rep-kpi-badge.ok { color: var(--green); }
     .rep-kpi-badge.warn { color: var(--amber); }
     .rep-kpi-badge.bad { color: var(--rose); }
-    .rep-focus-item { padding: 11px 13px; border-left: 3px solid var(--accent); background: rgba(15,23,42,0.45); border-radius: 0 10px 10px 0; }
+    .rep-focus-item { padding: 12px 14px; border-left: 3px solid var(--accent); background: rgba(15,23,42,0.45); border-radius: 0 10px 10px 0; }
     .rep-focus-item.bad { border-left-color: var(--rose); background: rgba(244,63,94,0.06); }
-    .rep-focus-title { font-size: 0.76rem; font-weight: 800; color: var(--text); margin-bottom: 6px; letter-spacing: 0.02em; }
-    .rep-focus-body { display: flex; flex-direction: column; gap: 6px; font-size: 0.86rem; color: #e2e8f0; line-height: 1.68; text-align: left; text-wrap: pretty; }
-    .rep-bullets { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+    .rep-focus-title { font-size: 0.76rem; font-weight: 800; color: var(--text); margin-bottom: 8px; letter-spacing: 0.02em; }
+    .rep-focus-body { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+    .rep-focus-lead { font-size: 0.88rem; font-weight: 700; color: #f8fafc; line-height: 1.6; text-wrap: pretty; }
+    .rep-focus-sub {
+      font-size: 0.82rem; color: #cbd5e1; line-height: 1.6; padding-left: 10px;
+      border-left: 2px solid rgba(148,163,184,0.28); text-wrap: pretty;
+    }
+    .rep-bullets { list-style: none; display: flex; flex-direction: column; gap: 10px; }
     .rep-bullets li { display: flex; align-items: flex-start; gap: 8px; font-size: 0.85rem; color: #cbd5e1; line-height: 1.65; text-wrap: pretty; }
-    .rep-m-list { display: flex; flex-direction: column; gap: 8px; }
+    .rep-m-list { display: flex; flex-direction: column; gap: 12px; }
     .rep-m-card {
-      padding: 10px 12px; border-radius: 10px;
-      background: rgba(15,23,42,0.52); border: 1px solid rgba(148,163,184,0.12);
-      display: flex; flex-direction: column; gap: 5px; text-align: left;
+      padding: 12px 14px; border-radius: 11px;
+      background: rgba(15,23,42,0.55); border: 1px solid rgba(148,163,184,0.14);
+      display: flex; flex-direction: column; gap: 8px; text-align: left;
     }
     .rep-m-card.is-note { background: rgba(15,23,42,0.34); border-style: dashed; }
     .rep-m-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-    .rep-m-lbl { font-size: 0.84rem; font-weight: 700; color: var(--text); flex-shrink: 0; }
+    .rep-m-lbl { font-size: 0.86rem; font-weight: 700; color: var(--text); flex-shrink: 0; }
     .rep-m-val {
-      font-size: 0.94rem; font-weight: 800; color: var(--accent);
+      font-size: 0.96rem; font-weight: 800; color: var(--accent);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace; text-align: right; white-space: nowrap;
     }
-    .rep-m-sub { font-size: 0.78rem; color: #94a3b8; line-height: 1.58; text-align: left; text-wrap: pretty; }
-    .rep-m-note { font-size: 0.82rem; color: #cbd5e1; line-height: 1.62; text-align: left; text-wrap: pretty; }
+    .rep-m-sub { font-size: 0.78rem; color: #94a3b8; line-height: 1.6; text-align: left; text-wrap: pretty; }
+    .rep-chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .rep-chip {
+      display: inline-flex; align-items: center; padding: 4px 9px; border-radius: 7px;
+      background: rgba(148,163,184,0.09); border: 1px solid rgba(148,163,184,0.14);
+      font-size: 0.76rem; color: #cbd5e1; line-height: 1.45; text-wrap: pretty;
+    }
+    .rep-note-points { display: flex; flex-direction: column; gap: 7px; }
+    .rep-note-pt {
+      font-size: 0.82rem; color: #cbd5e1; line-height: 1.58; text-align: left; text-wrap: pretty;
+      padding-left: 10px; border-left: 2px solid rgba(56,189,248,0.32);
+    }
     .rep-mini-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 3px; }
     .rep-mini-cell {
       display: flex; align-items: baseline; justify-content: space-between; gap: 6px;
@@ -190,7 +205,12 @@
     .rep-sec-hdr-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; }
     .rep-sec-sub { font-size: 0.73rem; color: var(--amber); font-weight: 600; }
     .rep-quest-list { display: flex; flex-direction: column; }
-    .rep-quest-item { display: flex; flex-direction: column; gap: 8px; padding: 13px 0; border-bottom: 1px solid rgba(148,163,184,0.12); text-align: left; }
+    .rep-quest-item { display: flex; flex-direction: column; gap: 10px; padding: 15px 0; border-bottom: 1px solid rgba(148,163,184,0.12); text-align: left; }
+    .rep-q-points { display: flex; flex-direction: column; gap: 7px; }
+    .rep-q-pt {
+      font-size: 0.85rem; color: var(--text); line-height: 1.62; text-align: left; text-wrap: pretty;
+      padding-left: 10px; border-left: 2px solid color-mix(in srgb, var(--accent) 42%, transparent);
+    }
     .rep-quest-item:last-child { border-bottom: none; padding-bottom: 0; }
     .rep-q-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; }
     .rep-q-left { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
@@ -2275,16 +2295,52 @@
         return s;
       };
 
-      const cleanSubText = raw => {
-        let s = String(raw || '').trim().replace(/^[，,、；;：:]+/, '').trim();
-        // Strip single outer full-width/half-width parentheses wrapper
+      const unwrapOuterParen = str => {
+        let s = String(str || '').trim().replace(/^[，,、；;：:·]+/, '').trim();
         if ((s.startsWith('（') && s.endsWith('）')) || (s.startsWith('(') && s.endsWith(')'))) {
           const inner = s.slice(1, -1).trim();
-          if (!inner.includes('）') && !inner.includes(')')) s = inner;
+          if (!inner.includes('）') && !inner.includes(')')) return inner;
         }
-        // Clean comma separators between short clauses into airy middle dots
-        s = s.replace(/[，,]\s*/g, ' · ');
-        return tidyInline(s);
+        return s;
+      };
+
+      const splitToChips = raw => {
+        let s = unwrapOuterParen(raw);
+        if (!s) return [];
+        const leadParen = s.match(/^[（(]([^）)]+)[）)][，,、；;]\s*(.+)$/);
+        let parts = [];
+        if (leadParen) {
+          parts.push(leadParen[1].trim());
+          parts = parts.concat(splitTopLevel(leadParen[2], ['，', ',', '；', ';', '·']));
+        } else {
+          parts = splitTopLevel(s, ['，', ',', '；', ';', '·']);
+        }
+        const expanded = [];
+        for (const p of parts) {
+          const t = p.trim();
+          if (!t) continue;
+          const colSplit = t.split(/：\s*/);
+          if (colSplit.length > 1) {
+            colSplit.forEach(c => { if (c.trim()) expanded.push(c.trim()); });
+          } else {
+            expanded.push(t);
+          }
+        }
+        const merged = [];
+        for (const seg of expanded) {
+          if (merged.length && /^\d+(?:\.\d+)?%$/.test(seg)) {
+            merged[merged.length - 1] += `（${seg}）`;
+          } else {
+            merged.push(seg);
+          }
+        }
+        return merged;
+      };
+
+      const renderChipsHtml = raw => {
+        const chips = splitToChips(raw);
+        if (!chips.length) return '';
+        return `<div class="rep-chip-list">${chips.map(c => `<span class="rep-chip">${tidyInline(c)}</span>`).join('')}</div>`;
       };
 
       const renderMetricCard = line => {
@@ -2311,19 +2367,19 @@
                 <div class="rep-mini-grid">
                   ${pairs.map(p => `<div class="rep-mini-cell"><span class="rep-mini-k">${esc(p.k)}</span><span class="rep-mini-v">${esc(p.v)}</span></div>`).join('')}
                 </div>
-                ${foot ? `<div class="rep-m-sub">${cleanSubText(foot)}</div>` : ''}
+                ${foot ? renderChipsHtml(foot) : ''}
               </div>
             `;
           }
           return `
             <div class="rep-m-card">
               <div class="rep-m-lbl">${esc(lbl)}</div>
-              <div class="rep-m-sub">${tidyInline(rest)}${foot ? ` · ${cleanSubText(foot)}` : ''}</div>
+              ${renderChipsHtml(rest + (foot ? '，' + foot : ''))}
             </div>
           `;
         }
 
-        // Pattern 2: Metric label + headline numeric value + optional detail (e.g. "蛋白質均值 95.7g（...）")
+        // Pattern 2: Metric label + headline numeric value + classified detail chips
         const metM = line.match(/^([\u4e00-\u9fff]{2,8})\s+([^（(，,；;]+)(.*)$/);
         if (metM && /\d/.test(metM[2])) {
           const lbl = metM[1].trim();
@@ -2335,13 +2391,20 @@
                 <span class="rep-m-lbl">${esc(lbl)}</span>
                 <span class="rep-m-val">${esc(val)}</span>
               </div>
-              ${sub ? `<div class="rep-m-sub">${cleanSubText(sub)}</div>` : ''}
+              ${sub ? renderChipsHtml(sub) : ''}
             </div>
           `;
         }
 
-        // Pattern 3: Narrative note (e.g. "Gym Database 最新紀錄停於...")
-        return `<div class="rep-m-card is-note"><div class="rep-m-note">${tidyInline(line)}</div></div>`;
+        // Pattern 3: Narrative note -> split comma clauses into spaced concise point lines
+        const notePts = splitTopLevel(line, ['，', '；']).map(s => s.trim()).filter(Boolean);
+        return `
+          <div class="rep-m-card is-note">
+            <div class="rep-note-points">
+              ${notePts.map(pt => `<div class="rep-note-pt">${tidyInline(pt)}</div>`).join('')}
+            </div>
+          </div>
+        `;
       };
 
       const toBullets = txt => {
@@ -2353,11 +2416,32 @@
       };
 
       const toFocusLines = txt => {
-        const items = splitTopLevel(txt, ['\n', '；', '。', '|', '｜'])
+        const rawItems = splitTopLevel(txt, ['\n', '；', '。', '|', '｜'])
           .map(s => s.replace(/^[\s•·\-–—]+/, '').trim())
           .filter(Boolean);
-        if (!items.length) return '';
-        return `<div class="rep-focus-body">${items.map(line => `<div>${tidyInline(line)}</div>`).join('')}</div>`;
+        if (!rawItems.length) return '';
+        const pts = [];
+        for (const item of rawItems) {
+          if (item.length > 26) {
+            const subs = splitTopLevel(item, ['，']).map(s => s.trim()).filter(Boolean);
+            subs.forEach(s => pts.push(s));
+          } else {
+            pts.push(item);
+          }
+        }
+        return `
+          <div class="rep-focus-body">
+            ${pts.map((pt, idx) => `<div class="${idx === 0 ? 'rep-focus-lead' : 'rep-focus-sub'}">${tidyInline(pt)}</div>`).join('')}
+          </div>
+        `;
+      };
+
+      const splitQuestActions = body => {
+        const normalized = String(body || '')
+          .replace(/[，,]\s*(?:同時|且於|且在|且|並)/g, '\n')
+          .replace(/([）)])\s*(?:並|且|同時)/g, '$1\n');
+        const pts = normalized.split(/\n+/).map(s => s.trim()).filter(Boolean);
+        return pts.length > 1 ? pts : [String(body || '').trim()];
       };
 
       const renderKpiRow = raw => {
@@ -2435,7 +2519,12 @@
                 </div>
                 ${xpBadge}
               </div>
-              <div class="rep-q-body">${tidyInline(body)}</div>
+              ${(() => {
+                const qPts = splitQuestActions(body);
+                return qPts.length > 1
+                  ? `<div class="rep-q-points">${qPts.map(p => `<div class="rep-q-pt">${tidyInline(p)}</div>`).join('')}</div>`
+                  : `<div class="rep-q-body">${tidyInline(body)}</div>`;
+              })()}
               ${targetHtml}
             </div>
           `;
