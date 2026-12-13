@@ -837,6 +837,17 @@ function revoCloseRankUp() {
   revoFeedback('nav');
 }
 
+function revoDemoLevelUp() {
+  const rk = (typeof CONFIG !== 'undefined' && CONFIG && CONFIG.activeRole && _REVO_ROLE_LABELS[CONFIG.activeRole])
+    ? CONFIG.activeRole
+    : 'ceo';
+  const curAll = _revoReadAllProgress(null);
+  const cur = (curAll && curAll[rk]) || null;
+  const curLv = (cur && typeof cur.level === 'number') ? cur.level : 11;
+  const title = (cur && cur.title) || '啟程者';
+  revoShowRankUp(curLv, curLv + 1, title);
+}
+
 function revoDemoRankUp() {
   const rk = (typeof CONFIG !== 'undefined' && CONFIG && CONFIG.activeRole && _REVO_ROLE_LABELS[CONFIG.activeRole])
     ? CONFIG.activeRole

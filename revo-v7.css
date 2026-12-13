@@ -537,32 +537,32 @@ body.revo-booting #revoSaveDock {
   opacity: 0.18;
 }
 
-/* CEO: Diagonal Blue-Gold God Rays + Double Blue-Gold Cruising Frame */
+/* CEO: Diagonal Sovereign Gold God Rays + Gold-Ocean Cruising Frame */
 #revoV7Hero.v7-role-ceo .v7-atmo-layer {
   background:
-    linear-gradient(125deg, rgba(0, 212, 255, 0.24) 0%, transparent 34%),
-    linear-gradient(140deg, transparent 22%, rgba(245, 196, 81, 0.16) 40%, transparent 56%),
-    radial-gradient(ellipse 85% 42% at 50% 0%, rgba(0, 212, 255, 0.28), transparent 72%);
+    linear-gradient(125deg, rgba(245, 196, 81, 0.24) 0%, transparent 34%),
+    linear-gradient(140deg, transparent 22%, rgba(56, 189, 248, 0.14) 40%, transparent 56%),
+    radial-gradient(ellipse 85% 42% at 50% 0%, rgba(245, 196, 81, 0.26), transparent 72%);
   animation: v7CeoRays 6s ease-in-out infinite;
 }
 #revoV7Hero.v7-role-ceo.v7-rank-r4 .v7-atmo-layer,
 #revoV7Hero.v7-role-ceo.v7-rank-r5 .v7-atmo-layer {
   background:
-    linear-gradient(125deg, rgba(0, 212, 255, 0.34) 0%, rgba(245, 196, 81, 0.22) 28%, transparent 56%),
-    radial-gradient(ellipse 100% 45% at 50% 0%, rgba(0, 212, 255, 0.42), rgba(245, 196, 81, 0.22) 55%, transparent 82%);
+    linear-gradient(125deg, rgba(245, 196, 81, 0.34) 0%, rgba(253, 230, 138, 0.22) 28%, transparent 56%),
+    radial-gradient(ellipse 100% 45% at 50% 0%, rgba(245, 196, 81, 0.42), rgba(56, 189, 248, 0.18) 55%, transparent 82%);
 }
 @keyframes v7CeoRays {
   0%, 100% { opacity: 0.65; }
   50% { opacity: 1; }
 }
 #revoV7Hero.v7-role-ceo .v7-frame-corners {
-  border: 1.5px solid rgba(0, 212, 255, 0.42);
-  box-shadow: inset 0 0 18px rgba(0, 212, 255, 0.22), 0 0 12px rgba(245, 196, 81, 0.18);
+  border: 1.5px solid rgba(245, 196, 81, 0.46);
+  box-shadow: inset 0 0 18px rgba(245, 196, 81, 0.2), 0 0 14px rgba(245, 196, 81, 0.18);
 }
 #revoV7Hero.v7-role-ceo.v7-rank-r4 .v7-frame-corners,
 #revoV7Hero.v7-role-ceo.v7-rank-r5 .v7-frame-corners {
-  border: 2px solid rgba(245, 196, 81, 0.76);
-  box-shadow: inset 0 0 24px rgba(0, 212, 255, 0.32), 0 0 22px rgba(245, 196, 81, 0.42);
+  border: 2px solid rgba(245, 196, 81, 0.84);
+  box-shadow: inset 0 0 24px rgba(245, 196, 81, 0.3), 0 0 24px rgba(245, 196, 81, 0.46);
 }
 
 /* INTELLECT: Side-Wing Blueprint Precision Ticks + Clean Center Portrait */

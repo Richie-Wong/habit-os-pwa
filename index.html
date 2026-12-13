@@ -530,7 +530,7 @@
     .revo-mb-lbl span:last-child { color: #e2e8f0; }
     .revo-mb-track { height: 6px; border-radius: 999px; background: rgba(148, 163, 184, 0.16); overflow: hidden; }
     .revo-mb-fill { height: 100%; width: 0%; border-radius: 999px; transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
-    #revoMbCeo { background: linear-gradient(90deg, #2563eb, #00d4ff 55%, #f5c451); }
+    #revoMbCeo { background: linear-gradient(90deg, #b45309, #f5c451 60%, #fde68a); }
     #revoMbBody { background: linear-gradient(90deg, #059669, #34d399); }
     #revoMbInt { background: linear-gradient(90deg, #0284c7, #38bdf8); }
     #revoMbSpi { background: linear-gradient(90deg, #7c3aed, #c084fc); }
@@ -1057,7 +1057,8 @@
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
           <button type="button" class="btn-secondary" onclick="revoReplayCover()">重播啟動封面</button>
-          <button type="button" class="btn-secondary" onclick="revoDemoRankUp()">預覽進階覺醒</button>
+          <button type="button" class="btn-secondary" onclick="revoDemoLevelUp()">預覽等級提升</button>
+          <button type="button" class="btn-secondary" onclick="revoDemoRankUp()">預覽階級進化</button>
         </div>
       </div>
     </section>
@@ -1156,7 +1157,7 @@
         goalTitle: '終極藍圖（全人 · Holistic Reality）',
         goalText: '統合心、智、體三線終極目標',
         goalItems: ['深度著書影響者', 'HKGov Engineer 與 ChiBo Limited CEO', '體重 75 kg 且體脂率低於 15%'],
-        accent: '#00d4ff',
+        accent: '#f5c451',
         quests: ['pillar_spirit', 'pillar_intel', 'pillar_body', 'sleep'],
         xp: { water: 20, protein: 35, sport: 35, sleep: 25, deep_work: 40, read: 25, german: 25, meditation: 30, insight: 25 },
         ranks: [
@@ -2943,7 +2944,7 @@
     /* R.EVO v7.4 — Anti-Flicker Double-Buffered Stage, Locked Preview, Refactored Particles & Role Accent */
     (function () {
       const V7_ROLES = {
-        ceo:       { badge: 'ENTREPRENEUR', short: '全人', prefix: 'ceo',       accent: '#00d4ff' },
+        ceo:       { badge: 'ENTREPRENEUR', short: '全人', prefix: 'ceo',       accent: '#f5c451' },
         intellect: { badge: 'ENGINEER',     short: '智',   prefix: 'intellect', accent: '#38bdf8' },
         body:      { badge: 'HUNTER',       short: '體',   prefix: 'body',      accent: '#34d399' },
         spiritual: { badge: 'MENTOR',       short: '心',   prefix: 'spiritual', accent: '#a855f7' }
