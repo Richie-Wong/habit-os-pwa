@@ -242,8 +242,9 @@ body.revo-booting #revoSaveDock {
    ===================================================================== */
 .toast {
   position: fixed;
-  top: calc(14px + env(safe-area-inset-top, 0px));
+  top: calc(72px + env(safe-area-inset-top, 0px));
   bottom: auto;
+  pointer-events: none;
   left: 50%;
   right: auto;
   transform: translateX(-50%);

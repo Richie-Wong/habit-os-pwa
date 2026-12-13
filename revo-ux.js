@@ -168,16 +168,59 @@ function _revoMuteOnLeave() {
   } catch (e) {}
 }
 
+let _revoNeedTapResume = false;
+let _revoEdgePreMuted = false;
+
+function _revoEnsureAmbientOnGesture() {
+  if (!_revoNeedTapResume) return;
+  _revoNeedTapResume = false;
+  if (document.visibilityState === 'visible' && REVO_PREFS.ambient && _revoBootState.entered && !_revoAmbientNodes) {
+    revoStartAmbient();
+  }
+}
+
 function _revoRestoreOnReturn() {
   if (_revoReturnTimer) { clearTimeout(_revoReturnTimer); _revoReturnTimer = null; }
+  _revoEdgePreMuted = false;
   if (!REVO_PREFS.ambient || !_revoBootState.entered) return;
+  _revoNeedTapResume = true;
   _revoReturnTimer = setTimeout(() => {
     _revoReturnTimer = null;
-    if (document.visibilityState === 'visible' && REVO_PREFS.ambient && _revoBootState.entered) {
+    if (document.visibilityState === 'visible' && REVO_PREFS.ambient && _revoBootState.entered && !_revoAmbientNodes) {
       revoStartAmbient();
+      if (_revoAudioCtx && _revoAudioCtx.state === 'running') _revoNeedTapResume = false;
     }
   }, 480);
 }
+
+// iOS Home-Bar bottom-edge swipe pre-fade (cuts ambient 30ms before iOS fires visibilitychange)
+window.addEventListener('touchstart', (e) => {
+  if (_revoNeedTapResume) _revoEnsureAmbientOnGesture();
+  try {
+    const t = e.touches && e.touches[0];
+    if (t && t.clientY >= window.innerHeight - 40 && _revoAmbientNodes && _revoAudioCtx) {
+      _revoEdgePreMuted = true;
+      const now = _revoAudioCtx.currentTime;
+      _revoAmbientNodes.master.gain.cancelScheduledValues(now);
+      _revoAmbientNodes.master.gain.setTargetAtTime(0.00001, now, 0.008);
+    }
+  } catch (err) {}
+}, { capture: true, passive: true });
+
+window.addEventListener('touchend', () => {
+  if (_revoEdgePreMuted && document.visibilityState === 'visible') {
+    _revoEdgePreMuted = false;
+    setTimeout(() => {
+      if (document.visibilityState === 'visible' && _revoAmbientNodes && _revoAudioCtx && REVO_PREFS.ambient) {
+        const now = _revoAudioCtx.currentTime;
+        _revoAmbientNodes.master.gain.cancelScheduledValues(now);
+        _revoAmbientNodes.master.gain.linearRampToValueAtTime(0.026, now + 0.45);
+      }
+    }, 220);
+  }
+}, { capture: true, passive: true });
+
+window.addEventListener('pointerdown', _revoEnsureAmbientOnGesture, { capture: true, passive: true });
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') _revoMuteOnLeave();

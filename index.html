@@ -1245,7 +1245,6 @@
       const rc = getRoleConfig(roleKey);
       applyTheme(rc.accent);
       if (STATE) renderHUDAndArmory(STATE);
-      showToast(`已切換至：${esc(rc.short)}`);
       syncConfigBackground(CONFIG);
     }
 
