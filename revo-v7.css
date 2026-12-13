@@ -537,46 +537,46 @@ body.revo-booting #revoSaveDock {
   opacity: 0.18;
 }
 
-/* CEO: Diagonal Electric Cyan God Rays + Deep-Ocean Cruising Frame */
+/* CEO: Liquid Platinum Silver God Rays + Mirror Chrome Frame */
 #revoV7Hero.v7-role-ceo .v7-atmo-layer {
   background:
-    linear-gradient(125deg, rgba(0, 212, 255, 0.26) 0%, transparent 34%),
-    linear-gradient(140deg, transparent 22%, rgba(125, 211, 252, 0.16) 40%, transparent 56%),
-    radial-gradient(ellipse 85% 42% at 50% 0%, rgba(0, 212, 255, 0.28), transparent 72%);
+    linear-gradient(125deg, rgba(226, 232, 240, 0.28) 0%, transparent 34%),
+    linear-gradient(140deg, transparent 22%, rgba(203, 213, 225, 0.16) 40%, transparent 56%),
+    radial-gradient(ellipse 85% 42% at 50% 0%, rgba(226, 232, 240, 0.28), transparent 72%);
   animation: v7CeoRays 6s ease-in-out infinite;
 }
 #revoV7Hero.v7-role-ceo.v7-rank-r4 .v7-atmo-layer,
 #revoV7Hero.v7-role-ceo.v7-rank-r5 .v7-atmo-layer {
   background:
-    linear-gradient(125deg, rgba(0, 212, 255, 0.38) 0%, rgba(186, 230, 253, 0.22) 28%, transparent 56%),
-    radial-gradient(ellipse 100% 45% at 50% 0%, rgba(0, 212, 255, 0.46), rgba(56, 189, 248, 0.22) 55%, transparent 82%);
+    linear-gradient(125deg, rgba(255, 255, 255, 0.36) 0%, rgba(226, 232, 240, 0.22) 28%, transparent 56%),
+    radial-gradient(ellipse 100% 45% at 50% 0%, rgba(248, 250, 252, 0.44), rgba(186, 230, 253, 0.18) 55%, transparent 82%);
 }
 @keyframes v7CeoRays {
   0%, 100% { opacity: 0.65; }
   50% { opacity: 1; }
 }
 #revoV7Hero.v7-role-ceo .v7-frame-corners {
-  border: 1.5px solid rgba(0, 212, 255, 0.46);
-  box-shadow: inset 0 0 18px rgba(0, 212, 255, 0.22), 0 0 14px rgba(0, 212, 255, 0.2);
+  border: 1.5px solid rgba(226, 232, 240, 0.56);
+  box-shadow: inset 0 0 18px rgba(226, 232, 240, 0.22), 0 0 14px rgba(203, 213, 225, 0.24);
 }
 #revoV7Hero.v7-role-ceo.v7-rank-r4 .v7-frame-corners,
 #revoV7Hero.v7-role-ceo.v7-rank-r5 .v7-frame-corners {
-  border: 2px solid rgba(125, 211, 252, 0.88);
-  box-shadow: inset 0 0 26px rgba(0, 212, 255, 0.36), 0 0 26px rgba(0, 212, 255, 0.52);
+  border: 2px solid rgba(248, 250, 252, 0.92);
+  box-shadow: inset 0 0 26px rgba(226, 232, 240, 0.38), 0 0 28px rgba(226, 232, 240, 0.56);
 }
 
-/* INTELLECT: Emerald Blueprint Precision Ticks + Clean Center Portrait */
+/* INTELLECT: Side-Wing Blueprint Precision Ticks + Clean Center Portrait */
 #revoV7Hero.v7-role-intellect .v7-atmo-layer {
   background:
-    linear-gradient(90deg, rgba(52, 211, 153, 0.26) 0%, transparent 24%, transparent 76%, rgba(52, 211, 153, 0.26) 100%),
-    radial-gradient(ellipse 65% 32% at 50% 100%, rgba(52, 211, 153, 0.24), transparent 72%);
+    linear-gradient(90deg, rgba(56, 189, 248, 0.26) 0%, transparent 24%, transparent 76%, rgba(56, 189, 248, 0.26) 100%),
+    radial-gradient(ellipse 65% 32% at 50% 100%, rgba(56, 189, 248, 0.24), transparent 72%);
   animation: v7IntelPulse 5s ease-in-out infinite;
 }
 #revoV7Hero.v7-role-intellect.v7-rank-r4 .v7-atmo-layer,
 #revoV7Hero.v7-role-intellect.v7-rank-r5 .v7-atmo-layer {
   background:
-    linear-gradient(90deg, rgba(52, 211, 153, 0.38) 0%, transparent 28%, transparent 72%, rgba(52, 211, 153, 0.38) 100%),
-    radial-gradient(ellipse 90% 42% at 50% 0%, rgba(52, 211, 153, 0.36), transparent 76%);
+    linear-gradient(90deg, rgba(56, 189, 248, 0.38) 0%, transparent 28%, transparent 72%, rgba(56, 189, 248, 0.38) 100%),
+    radial-gradient(ellipse 90% 42% at 50% 0%, rgba(56, 189, 248, 0.36), transparent 76%);
 }
 @keyframes v7IntelPulse {
   0%, 100% { opacity: 0.62; }
@@ -585,56 +585,63 @@ body.revo-booting #revoSaveDock {
 #revoV7Hero.v7-role-intellect .v7-frame-corners {
   border-radius: 12px;
   background:
-    linear-gradient(#34d399, #34d399) top left / 22px 2.5px no-repeat,
-    linear-gradient(#34d399, #34d399) top left / 2.5px 22px no-repeat,
-    linear-gradient(#34d399, #34d399) top right / 22px 2.5px no-repeat,
-    linear-gradient(#34d399, #34d399) top right / 2.5px 22px no-repeat,
-    linear-gradient(#34d399, #34d399) bottom left / 22px 2.5px no-repeat,
-    linear-gradient(#34d399, #34d399) bottom left / 2.5px 22px no-repeat,
-    linear-gradient(#34d399, #34d399) bottom right / 22px 2.5px no-repeat,
-    linear-gradient(#34d399, #34d399) bottom right / 2.5px 22px no-repeat;
-  filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.85));
+    linear-gradient(#38bdf8, #38bdf8) top left / 22px 2.5px no-repeat,
+    linear-gradient(#38bdf8, #38bdf8) top left / 2.5px 22px no-repeat,
+    linear-gradient(#38bdf8, #38bdf8) top right / 22px 2.5px no-repeat,
+    linear-gradient(#38bdf8, #38bdf8) top right / 2.5px 22px no-repeat,
+    linear-gradient(#38bdf8, #38bdf8) bottom left / 22px 2.5px no-repeat,
+    linear-gradient(#38bdf8, #38bdf8) bottom left / 2.5px 22px no-repeat,
+    linear-gradient(#38bdf8, #38bdf8) bottom right / 22px 2.5px no-repeat,
+    linear-gradient(#38bdf8, #38bdf8) bottom right / 2.5px 22px no-repeat;
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.85));
 }
 #revoV7Hero.v7-role-intellect.v7-rank-r4 .v7-frame-corners,
 #revoV7Hero.v7-role-intellect.v7-rank-r5 .v7-frame-corners {
-  border: 1.5px solid rgba(52, 211, 153, 0.68);
-  box-shadow: inset 0 0 24px rgba(52, 211, 153, 0.28), 0 0 22px rgba(52, 211, 153, 0.42);
+  border: 1.5px solid rgba(56, 189, 248, 0.72);
+  box-shadow: inset 0 0 24px rgba(56, 189, 248, 0.28), 0 0 24px rgba(56, 189, 248, 0.44);
 }
 
-/* BODY: Sovereign Gold Surge Glow + Radiant Gold Frame */
+/* BODY: Bottom Emerald Surge Glow (R4 Forest Emerald, R5 Arctic Ice-Blue Frost Frame) */
 #revoV7Hero.v7-role-body .v7-atmo-layer {
   background:
-    radial-gradient(ellipse 95% 44% at 50% 100%, rgba(245, 196, 81, 0.4), transparent 72%),
-    linear-gradient(150deg, transparent 58%, rgba(245, 196, 81, 0.22) 100%);
+    radial-gradient(ellipse 95% 44% at 50% 100%, rgba(52, 211, 153, 0.42), transparent 72%),
+    linear-gradient(150deg, transparent 58%, rgba(52, 211, 153, 0.22) 100%);
   animation: v7BodySurge 4.2s ease-in-out infinite;
 }
-#revoV7Hero.v7-role-body.v7-rank-r4 .v7-atmo-layer,
+#revoV7Hero.v7-role-body.v7-rank-r4 .v7-atmo-layer {
+  background:
+    radial-gradient(ellipse 100% 48% at 50% 100%, rgba(52, 211, 153, 0.5), transparent 74%),
+    radial-gradient(ellipse 90% 36% at 50% 0%, rgba(167, 243, 208, 0.28), transparent 72%);
+}
 #revoV7Hero.v7-role-body.v7-rank-r5 .v7-atmo-layer {
   background:
-    radial-gradient(ellipse 100% 48% at 50% 100%, rgba(245, 196, 81, 0.5), transparent 74%),
-    radial-gradient(ellipse 90% 38% at 50% 0%, rgba(254, 243, 199, 0.3), transparent 72%);
+    radial-gradient(ellipse 100% 48% at 50% 100%, rgba(125, 211, 252, 0.48), transparent 74%),
+    radial-gradient(ellipse 90% 36% at 50% 0%, rgba(186, 230, 253, 0.36), transparent 70%);
 }
 @keyframes v7BodySurge {
   0%, 100% { opacity: 0.68; }
   50% { opacity: 1; }
 }
 #revoV7Hero.v7-role-body .v7-frame-corners {
-  border-bottom: 2.5px solid rgba(245, 196, 81, 0.76);
-  border-left: 1.5px solid rgba(245, 196, 81, 0.38);
-  border-right: 1.5px solid rgba(245, 196, 81, 0.38);
-  box-shadow: inset 0 -22px 28px rgba(245, 196, 81, 0.24);
+  border-bottom: 2.5px solid rgba(52, 211, 153, 0.72);
+  border-left: 1.5px solid rgba(52, 211, 153, 0.36);
+  border-right: 1.5px solid rgba(52, 211, 153, 0.36);
+  box-shadow: inset 0 -22px 28px rgba(52, 211, 153, 0.24);
 }
-#revoV7Hero.v7-role-body.v7-rank-r4 .v7-frame-corners,
+#revoV7Hero.v7-role-body.v7-rank-r4 .v7-frame-corners {
+  border: 2px solid rgba(110, 231, 183, 0.84);
+  box-shadow: inset 0 0 26px rgba(52, 211, 153, 0.32), 0 0 24px rgba(52, 211, 153, 0.46);
+}
 #revoV7Hero.v7-role-body.v7-rank-r5 .v7-frame-corners {
-  border: 2px solid rgba(253, 230, 138, 0.88);
-  box-shadow: inset 0 0 28px rgba(245, 196, 81, 0.34), 0 0 26px rgba(245, 196, 81, 0.5);
+  border: 2px solid rgba(186, 230, 253, 0.88);
+  box-shadow: inset 0 0 28px rgba(125, 211, 252, 0.38), 0 0 24px rgba(125, 211, 252, 0.48);
 }
 
-/* SPIRITUAL: 5s Violet Breathing Light Tide + Dual Halo Frame */
+/* SPIRITUAL: 5s Violet-Cyan Breathing Light Tide + Dual Halo Frame */
 #revoV7Hero.v7-role-spiritual .v7-atmo-layer {
   background:
     radial-gradient(ellipse 90% 48% at 50% 12%, rgba(168, 85, 247, 0.38), transparent 72%),
-    radial-gradient(ellipse 85% 42% at 50% 92%, rgba(192, 132, 252, 0.26), transparent 74%);
+    radial-gradient(ellipse 85% 42% at 50% 92%, rgba(56, 189, 248, 0.26), transparent 74%);
   animation: v7SpiritTide 5s ease-in-out infinite;
 }
 #revoV7Hero.v7-role-spiritual.v7-rank-r4 .v7-atmo-layer,
@@ -644,17 +651,17 @@ body.revo-booting #revoSaveDock {
     radial-gradient(ellipse 90% 46% at 50% 92%, rgba(216, 180, 254, 0.32), transparent 76%);
 }
 @keyframes v7SpiritTide {
-  0%, 100% { opacity: 0.58; transform: scale(1); }
+  0%, 100% { opacity: 0.56; transform: scale(1); }
   50% { opacity: 1; transform: scale(1.03); }
 }
 #revoV7Hero.v7-role-spiritual .v7-frame-corners {
   border-radius: 24px;
   border: 1.5px solid rgba(168, 85, 247, 0.56);
-  box-shadow: inset 0 0 26px rgba(168, 85, 247, 0.26), 0 0 18px rgba(192, 132, 252, 0.24);
+  box-shadow: inset 0 0 26px rgba(168, 85, 247, 0.26), 0 0 18px rgba(56, 189, 248, 0.24);
   animation: v7SpiritHalo 5s ease-in-out infinite;
 }
 @keyframes v7SpiritHalo {
-  0%, 100% { border-color: rgba(168, 85, 247, 0.48); box-shadow: inset 0 0 18px rgba(168, 85, 247, 0.24), 0 0 14px rgba(168, 85, 247, 0.28); }
+  0%, 100% { border-color: rgba(168, 85, 247, 0.45); box-shadow: inset 0 0 18px rgba(168, 85, 247, 0.22), 0 0 14px rgba(168, 85, 247, 0.25); }
   50% { border-color: rgba(216, 180, 254, 0.92); box-shadow: inset 0 0 32px rgba(168, 85, 247, 0.42), 0 0 28px rgba(192, 132, 252, 0.48); }
 }
 
