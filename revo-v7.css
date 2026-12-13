@@ -1,6 +1,6 @@
 /* =====================================================================
-   R.EVO v7.3 — Blue-Gold Sovereign Reality OS
-   Frameless Artwork Stage + WHOOP Glass Telemetry + Glowing Cyan-Blue UI
+   R.EVO v7.4 — Blue-Gold Sovereign Visual System
+   3-Stage Boot + Role-Accent Skeleton + Anti-Flicker Stage + Progression FX
    ===================================================================== */
 
 :root {
@@ -14,19 +14,251 @@
   --v7-gold: #f5c451;
   --v7-emerald: #34d399;
   --v7-violet: #a855f7;
+  --v7-rose: #fb7185;
+  --v7-role-accent: var(--accent, #00d4ff);
 }
 
-button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role, .v7-date-pill, .mobile-nav button {
+button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role, .v7-date-btn, .mobile-nav button {
   user-select: none;
   -webkit-user-select: none;
 }
 
+/* Unified Thin-Line Glowing SVG Icons */
+.revo-ico {
+  width: 15px;
+  height: 15px;
+  display: inline-block;
+  vertical-align: -2px;
+  flex-shrink: 0;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.revo-ico-sm {
+  width: 13px;
+  height: 13px;
+  vertical-align: -2px;
+}
+.revo-ico-lg {
+  width: 20px;
+  height: 20px;
+}
+.revo-ico-glow {
+  filter: drop-shadow(0 0 5px color-mix(in srgb, currentColor 55%, transparent));
+}
+
 /* =====================================================================
-   1. Glowing Blue-Cyan Navigation & Action Buttons
+   0. 3-Stage Boot Flow: Cover Page -> 0.6s Halo -> Shimmer Loader
+   ===================================================================== */
+#revoCover {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(29, 78, 216, 0.24) 0%, rgba(5, 10, 24, 0.96) 54%, #02050e 100%);
+  cursor: pointer;
+  overflow: hidden;
+  transition: opacity 0.42s ease, visibility 0.42s ease;
+}
+#revoCover.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.revo-cover-halo {
+  position: absolute;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 212, 255, 0.7);
+  box-shadow:
+    0 0 42px rgba(0, 212, 255, 0.48),
+    inset 0 0 32px rgba(245, 196, 81, 0.34);
+  opacity: 0;
+  transform: scale(0.75);
+  pointer-events: none;
+}
+#revoCover.expanding .revo-cover-halo {
+  animation: revoHaloExpand 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes revoHaloExpand {
+  0% { opacity: 0.95; transform: scale(0.8); border-color: rgba(0, 212, 255, 0.9); }
+  55% { opacity: 0.72; border-color: rgba(245, 196, 81, 0.85); }
+  100% { opacity: 0; transform: scale(6.5); border-color: rgba(245, 196, 81, 0); }
+}
+.revo-cover-emblem {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  border-radius: 28px;
+  background: radial-gradient(circle at 50% 35%, rgba(14, 34, 72, 0.92), rgba(4, 9, 22, 0.96));
+  border: 1px solid rgba(56, 189, 248, 0.44);
+  box-shadow:
+    0 0 38px rgba(0, 212, 255, 0.32),
+    0 0 22px rgba(245, 196, 81, 0.2),
+    inset 0 1px 0 rgba(186, 230, 253, 0.28);
+  animation: revoEmblemPulse 3.6s ease-in-out infinite;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.55s ease;
+}
+#revoCover.expanding .revo-cover-emblem {
+  transform: scale(1.22);
+  opacity: 0;
+}
+@keyframes revoEmblemPulse {
+  0%, 100% { box-shadow: 0 0 32px rgba(0, 212, 255, 0.28), 0 0 16px rgba(245, 196, 81, 0.16), inset 0 1px 0 rgba(186, 230, 253, 0.24); }
+  50% { box-shadow: 0 0 48px rgba(0, 212, 255, 0.48), 0 0 28px rgba(245, 196, 81, 0.3), inset 0 1px 0 rgba(186, 230, 253, 0.4); }
+}
+.revo-cover-title {
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 0.32em;
+  text-indent: 0.32em;
+  background: linear-gradient(90deg, #e2e8f0 0%, #38bdf8 48%, #f5c451 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 8px;
+  transition: opacity 0.4s ease, transform 0.45s ease;
+}
+.revo-cover-sub {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+  color: #94a3b8;
+  margin-bottom: 42px;
+  transition: opacity 0.35s ease;
+}
+.revo-cover-tap {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  text-indent: 0.26em;
+  color: #bae6fd;
+  padding: 9px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  background: rgba(8, 18, 38, 0.6);
+  box-shadow: 0 0 18px rgba(0, 212, 255, 0.18);
+  animation: revoTapGlow 2.4s ease-in-out infinite;
+  transition: opacity 0.3s ease;
+}
+@keyframes revoTapGlow {
+  0%, 100% { opacity: 0.62; box-shadow: 0 0 14px rgba(0, 212, 255, 0.14); }
+  50% { opacity: 1; box-shadow: 0 0 24px rgba(245, 196, 81, 0.28); }
+}
+#revoCover.expanding .revo-cover-title,
+#revoCover.expanding .revo-cover-sub,
+#revoCover.expanding .revo-cover-tap {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+#revoBootLoader {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: radial-gradient(circle at 50% 45%, rgba(14, 30, 62, 0.96), #030712 75%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.36s ease, visibility 0.36s ease;
+}
+#revoBootLoader.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.revo-boot-brand {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.26em;
+  text-indent: 0.26em;
+  color: #e0f2fe;
+}
+.revo-boot-track {
+  width: 196px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+  overflow: hidden;
+  position: relative;
+}
+.revo-boot-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2563eb 0%, #00d4ff 55%, #f5c451 100%);
+  box-shadow: 0 0 14px rgba(0, 212, 255, 0.55);
+  transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+}
+.revo-boot-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.5) 50%, transparent 80%);
+  animation: revoManaFlow 1.2s linear infinite;
+}
+.revo-boot-msg {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: #94a3b8;
+}
+
+/* =====================================================================
+   1. Unified Top Single-Line Capsule Toast (Zero Tall-Bar Glitch)
+   ===================================================================== */
+.toast {
+  position: fixed;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  bottom: auto;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  z-index: 10050;
+  display: none;
+  width: auto;
+  height: auto;
+  max-width: min(90vw, 380px);
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(7, 14, 28, 0.94);
+  border: 1px solid color-mix(in srgb, var(--accent, #00d4ff) 55%, rgba(245, 196, 81, 0.4));
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 18px color-mix(in srgb, var(--accent, #00d4ff) 28%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: #f8fafc;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+/* =====================================================================
+   2. Role-Accent Synced Navigation & Action Buttons
    ===================================================================== */
 .tabs {
   background: rgba(8, 15, 32, 0.78);
-  border: 1px solid rgba(56, 189, 248, 0.22);
+  border: 1px solid color-mix(in srgb, var(--accent, #00d4ff) 24%, transparent);
   border-radius: 999px;
   padding: 4px;
   backdrop-filter: blur(16px);
@@ -43,34 +275,30 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
   padding: 7px 14px;
   transition: all 0.2s ease;
 }
-.tab:hover {
-  color: #e0f2fe;
-}
+.tab:hover { color: #e0f2fe; }
 .tab.active {
-  background: linear-gradient(135deg, rgba(0, 212, 255, 0.24), rgba(37, 99, 235, 0.44));
-  border-color: rgba(56, 189, 248, 0.62);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent, #00d4ff) 28%, transparent), color-mix(in srgb, var(--accent, #00d4ff) 48%, #1e293b));
+  border-color: color-mix(in srgb, var(--accent, #00d4ff) 65%, transparent);
   color: #ffffff;
-  box-shadow: 0 0 18px rgba(0, 212, 255, 0.34), inset 0 1px 0 rgba(186, 230, 253, 0.35);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--accent, #00d4ff) 34%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #00d4ff 0%, #2563eb 100%);
+  background: linear-gradient(135deg, var(--accent, #00d4ff) 0%, color-mix(in srgb, var(--accent, #00d4ff) 55%, #1d4ed8) 100%);
   color: #030712;
-  border: 1px solid rgba(125, 211, 252, 0.65);
+  border: 1px solid color-mix(in srgb, var(--accent, #00d4ff) 70%, #ffffff);
   font-weight: 800;
-  box-shadow: 0 0 18px rgba(0, 212, 255, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--accent, #00d4ff) 36%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 .btn-primary:hover {
   filter: brightness(1.08);
-  box-shadow: 0 0 24px rgba(0, 212, 255, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--accent, #00d4ff) 52%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
-.btn-primary:active {
-  transform: scale(0.97);
-}
+.btn-primary:active { transform: scale(0.97); }
 
 /* =====================================================================
-   2. Floating Frosted-Glass Top Identity Bar
+   3. Floating Frosted-Glass Top Identity Bar (Overview Only / Compact Dot)
    ===================================================================== */
 #v7TopDock {
   position: sticky;
@@ -83,11 +311,23 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
   margin: 0 0 12px;
   padding: 5px 6px;
   border-radius: 999px;
-  background: rgba(7, 14, 28, 0.82);
+  background: rgba(7, 14, 28, 0.84);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
-  border: 1px solid rgba(56, 189, 248, 0.24);
+  border: 1px solid color-mix(in srgb, var(--accent, #00d4ff) 26%, transparent);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(125, 211, 252, 0.16);
+  transition: border-color 0.25s ease;
+}
+#v7TopDock.is-compact {
+  width: fit-content;
+  margin-left: auto;
+  margin-right: 0;
+  margin-bottom: 8px;
+  padding: 4px;
+  background: rgba(7, 14, 28, 0.76);
+}
+#v7TopDock.is-compact .v7-top-roles {
+  display: none;
 }
 .v7-top-roles {
   display: grid;
@@ -118,10 +358,10 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
   font-variant-numeric: tabular-nums;
 }
 .v7-top-role.active {
-  background: linear-gradient(135deg, rgba(0, 212, 255, 0.24), rgba(37, 99, 235, 0.44));
-  border-color: rgba(56, 189, 248, 0.6);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent, #00d4ff) 26%, transparent), color-mix(in srgb, var(--accent, #00d4ff) 46%, #1e293b));
+  border-color: color-mix(in srgb, var(--accent, #00d4ff) 64%, transparent);
   color: #ffffff;
-  box-shadow: 0 0 16px rgba(0, 212, 255, 0.34), inset 0 1px 0 rgba(186, 230, 253, 0.34);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--accent, #00d4ff) 36%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 .v7-top-role.active .v7-tr-lv {
   color: var(--v7-gold);
@@ -132,8 +372,8 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
   height: 34px;
   flex-shrink: 0;
   border-radius: 50%;
-  border: 1px solid rgba(56, 189, 248, 0.28);
-  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid color-mix(in srgb, var(--accent, #00d4ff) 30%, transparent);
+  background: rgba(15, 23, 42, 0.76);
   color: #cbd5e1;
   display: inline-flex;
   align-items: center;
@@ -144,8 +384,8 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .v7-sync-dot-btn:hover {
-  border-color: rgba(0, 212, 255, 0.6);
-  box-shadow: 0 0 12px rgba(0, 212, 255, 0.3);
+  border-color: color-mix(in srgb, var(--accent, #00d4ff) 65%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent, #00d4ff) 32%, transparent);
 }
 .v7-sync-dot {
   width: 8px;
@@ -159,7 +399,7 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
   box-shadow: 0 0 8px rgba(245, 196, 81, 0.85);
 }
 .v7-sync-dot.syncing {
-  background: #00d4ff;
+  background: var(--accent, #00d4ff);
   animation: v7SyncPulse 0.9s ease-in-out infinite;
 }
 @keyframes v7SyncPulse {
@@ -168,18 +408,17 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
 }
 
 /* =====================================================================
-   3. Full-Bleed Frameless Hero Stage (Clean Unobstructed Artwork)
+   4. Anti-Flicker Double-Buffered Hero Stage + Locked Preview + Title FX
    ===================================================================== */
 #revoV7Hero {
   position: relative;
   margin: -6px -14px 14px;
   border-radius: 26px;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 25%, rgba(0, 212, 255, 0.14), #050811 76%);
+  background: radial-gradient(circle at 50% 25%, color-mix(in srgb, var(--v7-role-accent) 16%, transparent), #050811 76%);
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58);
-  border: 1px solid rgba(56, 189, 248, 0.18);
+  border: 1px solid color-mix(in srgb, var(--v7-role-accent) 22%, transparent);
   transition: box-shadow 0.45s ease, border-color 0.45s ease;
-  --v7-role-accent: #00d4ff;
 }
 
 .v7-stage-visual {
@@ -202,13 +441,73 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
   object-position: center 22%;
   -webkit-mask-image: linear-gradient(to bottom, #000 66%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 66%, transparent 100%);
-  transition: transform 0.22s ease-out, opacity 0.4s ease;
-  will-change: transform;
+  opacity: 0;
+  transition: opacity 0.36s ease, transform 0.24s ease-out, filter 0.35s ease;
+  will-change: transform, opacity;
   animation: v7Breath 7s ease-in-out infinite;
+}
+.v7-stage-img.is-active {
+  opacity: 1;
+}
+.v7-stage-visual.is-locked-preview .v7-stage-img.is-active {
+  filter: grayscale(0.95) blur(3.5px) brightness(0.42);
 }
 @keyframes v7Breath {
   0%, 100% { transform: scale(1.01) translateY(0px); }
   50% { transform: scale(1.028) translateY(-3px); }
+}
+
+.v7-lock-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  pointer-events: none;
+}
+.v7-stage-visual.is-locked-preview .v7-lock-overlay {
+  display: flex;
+}
+.v7-lock-badge {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 14px 20px;
+  border-radius: 18px;
+  background: rgba(5, 10, 24, 0.84);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(245, 196, 81, 0.56);
+  box-shadow: 0 0 28px rgba(0, 212, 255, 0.24), 0 0 18px rgba(245, 196, 81, 0.2);
+  text-align: center;
+}
+.v7-lock-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--v7-gold);
+  background: rgba(245, 196, 81, 0.12);
+  border: 1px solid rgba(245, 196, 81, 0.45);
+}
+.v7-lock-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #f8fafc;
+  letter-spacing: 0.04em;
+}
+.v7-lock-sub {
+  font-size: 11px;
+  font-weight: 700;
+  color: #7dd3fc;
+  font-variant-numeric: tabular-nums;
 }
 
 .v7-stage-vignette {
@@ -232,15 +531,67 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
   opacity: 0.88;
 }
 
+/* Title-Linked Real Stage Micro-Effects */
+.v7-stage-moon-halo {
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 72%;
+  height: 96px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(125, 211, 252, 0.34), rgba(56, 189, 248, 0.12) 52%, transparent 74%);
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+#revoV7Hero.v7-fx-moon-halo .v7-stage-moon-halo {
+  opacity: 1;
+  animation: v7MoonBreath 5s ease-in-out infinite;
+}
+@keyframes v7MoonBreath {
+  0%, 100% { opacity: 0.7; transform: translateX(-50%) scale(1); }
+  50% { opacity: 1; transform: translateX(-50%) scale(1.06); }
+}
+
+.v7-stage-water-ripple {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 54px;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 65% 26px at 30% 90%, rgba(0, 212, 255, 0.28), transparent 72%),
+    radial-gradient(ellipse 60% 22px at 72% 85%, rgba(56, 189, 248, 0.22), transparent 70%);
+  transition: opacity 0.4s ease;
+}
+#revoV7Hero.v7-fx-water-ripple .v7-stage-water-ripple {
+  opacity: 1;
+  animation: v7RippleShift 4.5s ease-in-out infinite alternate;
+}
+@keyframes v7RippleShift {
+  0% { transform: translateX(-4%) scaleY(0.95); opacity: 0.72; }
+  100% { transform: translateX(4%) scaleY(1.08); opacity: 1; }
+}
+
+#revoV7Hero.v7-fx-sport-rim {
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.62), 0 0 26px rgba(52, 211, 153, 0.28);
+}
+
 .v7-stage-top {
   position: absolute;
   top: 12px;
   left: 14px;
   right: 14px;
-  z-index: 4;
+  z-index: 6;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   pointer-events: none;
 }
 
@@ -252,32 +603,42 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
   text-transform: uppercase;
   padding: 5px 10px;
   border-radius: 999px;
-  background: rgba(5, 8, 17, 0.58);
+  background: rgba(5, 8, 17, 0.62);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(56, 189, 248, 0.28);
+  border: 1px solid color-mix(in srgb, var(--v7-role-accent) 34%, transparent);
+  white-space: nowrap;
 }
 
 .v7-stage-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-size: 11px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--v7-gold);
   padding: 5px 10px;
   border-radius: 999px;
-  background: rgba(245, 196, 81, 0.14);
+  background: rgba(245, 196, 81, 0.12);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(245, 196, 81, 0.42);
+  border: 1px solid rgba(245, 196, 81, 0.38);
+  white-space: nowrap;
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+#revoV7Hero.v7-fx-streak-fire .v7-stage-streak {
+  border-color: rgba(245, 196, 81, 0.85);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(245, 196, 81, 0.16));
+  box-shadow: 0 0 16px rgba(245, 196, 81, 0.52), inset 0 0 8px rgba(251, 146, 60, 0.35);
 }
 
-/* Bottom-Right Full-Display Rank Title Pill (No Left Relic Orb) */
 .v7-stage-flanks {
   position: absolute;
   left: 14px;
   right: 14px;
   bottom: 14px;
-  z-index: 5;
+  z-index: 6;
   display: flex;
   justify-content: flex-end;
   align-items: flex-end;
@@ -294,15 +655,22 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
   border: 1px solid rgba(245, 196, 81, 0.46);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 0 16px rgba(0, 212, 255, 0.22),
+    0 0 16px color-mix(in srgb, var(--v7-role-accent) 24%, transparent),
     0 10px 24px rgba(0, 0, 0, 0.5);
   display: inline-flex;
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  transition: transform 0.18s ease, border-color 0.2s ease;
+  transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.3s ease;
 }
 .v7-rank-pill:active { transform: scale(0.95); }
+#revoV7Hero.v7-fx-rank-pulse .v7-rank-pill {
+  animation: v7RankCyanPulse 2.8s ease-in-out infinite;
+}
+@keyframes v7RankCyanPulse {
+  0%, 100% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 0 14px rgba(0, 212, 255, 0.32), 0 10px 24px rgba(0,0,0,0.5); }
+  50% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 0 26px rgba(0, 212, 255, 0.68), 0 10px 24px rgba(0,0,0,0.5); }
+}
 .v7-rank-dot {
   width: 7px;
   height: 7px;
@@ -320,20 +688,17 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
 }
 
 /* Rank 0 -> Rank 5 Progressive Rim & Aura Evolution */
-#revoV7Hero.v7-rank-r0 {
-  border-color: rgba(56, 189, 248, 0.18);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58);
-}
+#revoV7Hero.v7-rank-r0 { border-color: color-mix(in srgb, var(--v7-role-accent) 20%, transparent); }
 #revoV7Hero.v7-rank-r1 {
-  border-color: color-mix(in srgb, var(--v7-role-accent) 30%, transparent);
+  border-color: color-mix(in srgb, var(--v7-role-accent) 32%, transparent);
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.58), 0 0 18px color-mix(in srgb, var(--v7-role-accent) 16%, transparent);
 }
 #revoV7Hero.v7-rank-r2 {
-  border-color: color-mix(in srgb, var(--v7-role-accent) 42%, transparent);
+  border-color: color-mix(in srgb, var(--v7-role-accent) 44%, transparent);
   box-shadow: 0 18px 46px rgba(0, 0, 0, 0.6), 0 0 24px color-mix(in srgb, var(--v7-role-accent) 24%, transparent);
 }
 #revoV7Hero.v7-rank-r3 {
-  border-color: color-mix(in srgb, var(--v7-role-accent) 56%, transparent);
+  border-color: color-mix(in srgb, var(--v7-role-accent) 58%, transparent);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.62), 0 0 32px color-mix(in srgb, var(--v7-role-accent) 32%, transparent);
 }
 #revoV7Hero.v7-rank-r4 {
@@ -348,13 +713,9 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
   border-color: rgba(52, 211, 153, 0.72);
   box-shadow: 0 22px 56px rgba(0, 0, 0, 0.65), 0 0 44px rgba(52, 211, 153, 0.32), 0 0 22px rgba(245, 196, 81, 0.26);
 }
-#revoV7Hero.v7-awakened .v7-deck-pct {
-  color: var(--v7-gold);
-  text-shadow: 0 0 12px rgba(245, 196, 81, 0.55);
-}
 
 /* =====================================================================
-   4. WHOOP-Grade 4-Ring Telemetry Deck & Integrated XP Strip
+   5. WHOOP-Grade 4-Ring Telemetry Deck (Unified Semantic Colors)
    ===================================================================== */
 .v7-telemetry-deck {
   position: relative;
@@ -365,7 +726,7 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
   background: var(--v7-glass-strong);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(56, 189, 248, 0.2);
+  border: 1px solid color-mix(in srgb, var(--v7-role-accent) 22%, transparent);
   box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.16);
 }
 
@@ -373,13 +734,14 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   margin-bottom: 10px;
   padding: 0 4px;
 }
 .v7-deck-title {
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   color: #94a3b8;
   text-transform: uppercase;
 }
@@ -387,8 +749,11 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
   font-size: 12px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  color: var(--v7-emerald);
+  white-space: nowrap;
 }
+.v7-deck-pct.sem-low { color: #fb7185; }
+.v7-deck-pct.sem-mid { color: #f5c451; }
+.v7-deck-pct.sem-hit { color: #34d399; text-shadow: 0 0 10px rgba(52, 211, 153, 0.45); }
 
 .v7-rings-grid {
   display: grid;
@@ -403,14 +768,17 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
   padding: 6px 2px;
   border-radius: 16px;
   background: rgba(15, 23, 42, 0.55);
-  border: 1px solid rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.14);
   cursor: pointer;
-  transition: transform 0.18s cubic-bezier(.2, .8, .2, 1), border-color 0.2s, background 0.2s;
+  transition: transform 0.18s cubic-bezier(.2, .8, .2, 1), border-color 0.2s, background 0.2s, box-shadow 0.2s;
 }
 .v7-ring-item:active { transform: scale(0.93); }
-.v7-ring-item.met {
-  background: rgba(52, 211, 153, 0.09);
-  border-color: rgba(52, 211, 153, 0.36);
+.v7-ring-item.sem-low { border-color: rgba(251, 113, 133, 0.24); }
+.v7-ring-item.sem-mid { border-color: rgba(245, 196, 81, 0.28); }
+.v7-ring-item.sem-hit {
+  background: rgba(52, 211, 153, 0.1);
+  border-color: rgba(52, 211, 153, 0.44);
+  box-shadow: 0 0 14px rgba(52, 211, 153, 0.18);
 }
 
 .v7-ring-svg {
@@ -428,7 +796,7 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
   fill: none;
   stroke-width: 5;
   stroke-linecap: round;
-  transition: stroke-dashoffset 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: stroke-dashoffset 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), stroke 0.3s ease;
 }
 .v7-ring-val {
   margin-top: -36px;
@@ -447,7 +815,7 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
 .v7-xp-strip {
   margin-top: 10px;
   padding-top: 9px;
-  border-top: 1px solid rgba(56, 189, 248, 0.14);
+  border-top: 1px solid color-mix(in srgb, var(--v7-role-accent) 16%, transparent);
 }
 .v7-xp-row {
   display: flex;
@@ -471,15 +839,34 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
   height: 6px;
   border-radius: 999px;
   background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(56, 189, 248, 0.22);
-  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--v7-role-accent) 24%, transparent);
+  overflow: visible;
+  position: relative;
 }
 .v7-xp-fill {
   height: 100%;
   border-radius: 999px;
   background: linear-gradient(90deg, #2563eb 0%, var(--v7-role-accent, #00d4ff) 64%, #f5c451 100%);
-  box-shadow: 0 0 12px rgba(0, 212, 255, 0.45);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--v7-role-accent) 45%, transparent);
   transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+}
+#revoV7Hero.v7-fx-xp-pulse .v7-xp-fill::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, #f5c451 45%, #00d4ff 100%);
+  box-shadow: 0 0 12px #f5c451, 0 0 18px #00d4ff;
+  animation: v7XpDotPulse 1.8s ease-in-out infinite;
+}
+@keyframes v7XpDotPulse {
+  0%, 100% { transform: translateY(-50%) scale(0.85); opacity: 0.78; }
+  50% { transform: translateY(-50%) scale(1.25); opacity: 1; }
 }
 
 /* Compact 6-Rank Evolution Preview Bar */
@@ -518,7 +905,7 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
 }
 .v7-rpill.unlocked {
   color: #e0f2fe;
-  border-color: rgba(56, 189, 248, 0.34);
+  border-color: color-mix(in srgb, var(--v7-role-accent) 38%, transparent);
 }
 .v7-rpill.active {
   background: linear-gradient(135deg, color-mix(in srgb, var(--v7-role-accent) 28%, rgba(15, 23, 42, 0.92)), rgba(37, 99, 235, 0.44));
@@ -533,16 +920,10 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
 }
 
 /* =====================================================================
-   5. Native Segmented Overview Switcher & Clean HUD Grid
+   6. Native Segmented Overview Switcher & Clean HUD Grid
    ===================================================================== */
-.hud-grid {
-  grid-template-columns: 1.25fr 1fr;
-}
-@media (max-width: 920px) {
-  .hud-grid {
-    grid-template-columns: 1fr;
-  }
-}
+.hud-grid { grid-template-columns: 1.25fr 1fr; }
+@media (max-width: 920px) { .hud-grid { grid-template-columns: 1fr; } }
 
 .v7-ov-seg {
   display: grid;
@@ -552,7 +933,7 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
   margin: 0 0 14px;
   border-radius: 14px;
   background: rgba(7, 14, 28, 0.84);
-  border: 1px solid rgba(56, 189, 248, 0.22);
+  border: 1px solid color-mix(in srgb, var(--accent, #00d4ff) 24%, transparent);
   box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.12);
 }
 .v7-seg-btn {
@@ -564,26 +945,162 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
   padding: 8px 4px;
   border-radius: 10px;
   cursor: pointer;
+  white-space: nowrap;
   transition: all 0.2s ease;
 }
 .v7-seg-btn.active {
-  background: linear-gradient(135deg, rgba(0, 212, 255, 0.24), rgba(37, 99, 235, 0.44));
-  border-color: rgba(56, 189, 248, 0.58);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent, #00d4ff) 24%, transparent), color-mix(in srgb, var(--accent, #00d4ff) 44%, #1e293b));
+  border-color: color-mix(in srgb, var(--accent, #00d4ff) 62%, transparent);
   color: #ffffff;
-  box-shadow: 0 0 16px rgba(0, 212, 255, 0.30), inset 0 1px 0 rgba(186, 230, 253, 0.3);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--accent, #00d4ff) 30%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.26);
 }
-.v7-ov-hidden {
-  display: none;
+.v7-ov-hidden { display: none; }
+
+/* =====================================================================
+   7. Progression FX: Dynamic Titles Lv.1-4 & Metallic Achievement Plaques
+   ===================================================================== */
+.title-badge {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.title-badge.title-lv-1 {
+  opacity: 1;
+  border-color: color-mix(in srgb, var(--accent, #00d4ff) 52%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent, #00d4ff) 20%, transparent);
+}
+.title-badge.title-lv-2 {
+  opacity: 1;
+  border-color: color-mix(in srgb, var(--accent, #00d4ff) 80%, #ffffff);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--accent, #00d4ff) 32%, transparent);
+  animation: v7TitlePulse 2.8s ease-in-out infinite;
+}
+@keyframes v7TitlePulse {
+  0%, 100% { box-shadow: 0 0 12px color-mix(in srgb, var(--accent, #00d4ff) 26%, transparent); }
+  50% { box-shadow: 0 0 22px color-mix(in srgb, var(--accent, #00d4ff) 46%, transparent); }
+}
+.title-badge.title-lv-3 {
+  opacity: 1;
+  border-color: rgba(56, 189, 248, 0.82);
+  background: linear-gradient(145deg, rgba(14, 30, 58, 0.94), rgba(9, 18, 38, 0.96));
+  box-shadow: 0 0 20px rgba(0, 212, 255, 0.32), inset 0 1px 0 rgba(186, 230, 253, 0.3);
+}
+.title-badge.title-lv-3::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 28%, rgba(56, 189, 248, 0.16) 50%, transparent 72%);
+  animation: revoManaFlow 3.4s linear infinite;
+  pointer-events: none;
+}
+.title-badge.title-lv-4 {
+  opacity: 1;
+  border: 1.5px solid rgba(245, 196, 81, 0.85);
+  background: linear-gradient(145deg, rgba(16, 32, 64, 0.95), rgba(22, 18, 10, 0.88));
+  box-shadow: 0 0 24px rgba(245, 196, 81, 0.34), 0 0 14px rgba(0, 212, 255, 0.24);
+}
+.title-badge.title-lv-4::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 22%, rgba(245, 196, 81, 0.2) 48%, rgba(0, 212, 255, 0.16) 56%, transparent 78%);
+  animation: revoManaFlow 2.8s linear infinite;
+  pointer-events: none;
+}
+.title-type.lv4-crown {
+  background: linear-gradient(135deg, rgba(0, 212, 255, 0.26), rgba(245, 196, 81, 0.32));
+  color: #fde68a;
+  border: 1px solid rgba(245, 196, 81, 0.6);
+}
+
+/* Blue-Gold Collector Metallic Plaques (Permanent Achievements) */
+.title-plaque {
+  position: relative;
+  overflow: hidden;
+  padding: 11px 12px;
+  border-radius: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: linear-gradient(155deg, rgba(18, 25, 38, 0.88), rgba(10, 14, 24, 0.94));
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  opacity: 0.72;
+}
+.title-plaque.unlocked {
+  opacity: 1;
+  background: linear-gradient(145deg, rgba(15, 28, 56, 0.95), rgba(24, 20, 12, 0.92));
+  border: 1px solid rgba(245, 196, 81, 0.72);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), 0 0 18px rgba(245, 196, 81, 0.22), inset 0 1px 0 rgba(254, 243, 199, 0.35);
+}
+.title-plaque-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.title-plaque-shield {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(148, 163, 184, 0.1);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  color: #94a3b8;
+}
+.title-plaque.unlocked .title-plaque-shield {
+  background: linear-gradient(135deg, rgba(245, 196, 81, 0.22), rgba(0, 212, 255, 0.18));
+  border-color: rgba(245, 196, 81, 0.7);
+  color: #f5c451;
+  box-shadow: 0 0 12px rgba(245, 196, 81, 0.3);
+}
+.title-plaque-name {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #f1f5f9;
+  line-height: 1.25;
+}
+.title-plaque-req {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  line-height: 1.4;
+}
+.title-plaque-prog {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.16);
+  overflow: hidden;
+}
+.title-plaque-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #f5c451);
+}
+.title-plaque-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+}
+.title-plaque.unlocked .title-plaque-foot {
+  color: #f5c451;
+  font-weight: 700;
 }
 
 /* =====================================================================
-   6. Armory — Full 1:1 Square Relic Showcase Cards
+   8. Armory — Full 1:1 Square Relic Showcase + 5-Tier Frame Evolution
    ===================================================================== */
 .weapons-grid {
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   gap: 14px;
 }
 .weapon-card {
+  position: relative;
   padding: 0;
   overflow: hidden;
   border-radius: 20px;
@@ -591,9 +1108,46 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
   border: 1px solid rgba(56, 189, 248, 0.22);
   transition: transform 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
+.weapon-card.relic-tier-1 {
+  border-color: rgba(59, 130, 246, 0.36);
+}
+.weapon-card.relic-tier-2 {
+  border-color: rgba(0, 212, 255, 0.52);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), 0 0 16px rgba(0, 212, 255, 0.18);
+}
+.weapon-card.relic-tier-3 {
+  border-color: rgba(56, 189, 248, 0.72);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.54), 0 0 22px rgba(0, 212, 255, 0.28), inset 0 0 18px rgba(37, 99, 235, 0.16);
+}
+.weapon-card.relic-tier-4 {
+  border-color: rgba(245, 196, 81, 0.68);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.56), 0 0 26px rgba(245, 196, 81, 0.24), 0 0 16px rgba(0, 212, 255, 0.2);
+}
+.weapon-card.relic-tier-4 .v7-relic-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(115deg, transparent 26%, rgba(245, 196, 81, 0.16) 50%, transparent 74%);
+  animation: revoManaFlow 3.6s linear infinite;
+  pointer-events: none;
+}
+.weapon-card.relic-tier-5 {
+  border: 1.5px solid rgba(245, 196, 81, 0.88);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.62), 0 0 34px rgba(245, 196, 81, 0.34), 0 0 20px rgba(0, 212, 255, 0.28);
+}
+.weapon-card.relic-tier-5 .v7-relic-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(115deg, transparent 20%, rgba(0, 212, 255, 0.16) 44%, rgba(245, 196, 81, 0.24) 56%, transparent 80%);
+  animation: revoManaFlow 2.6s linear infinite;
+  pointer-events: none;
+}
 .weapon-card.equipped {
-  border-color: rgba(245, 196, 81, 0.64);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.54), 0 0 24px rgba(245, 196, 81, 0.22);
+  border-color: rgba(245, 196, 81, 0.82);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.58), 0 0 28px rgba(245, 196, 81, 0.28);
 }
 .v7-relic-hero {
   position: relative;
@@ -612,7 +1166,28 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
   transition: transform 0.4s ease, filter 0.3s ease;
 }
 .weapon-card.locked .v7-relic-hero img {
-  filter: grayscale(0.85) brightness(0.55);
+  filter: grayscale(0.92) brightness(0.46);
+}
+.v7-relic-lock {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.v7-relic-lock-pill {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 10, 24, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.42);
+  color: #cbd5e1;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
 }
 .v7-relic-hero::after {
   content: "";
@@ -626,18 +1201,23 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
   top: 10px;
   right: 10px;
   z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 4px 10px;
   border-radius: 999px;
   font-size: 10px;
   font-weight: 800;
-  background: rgba(5, 8, 17, 0.76);
+  background: rgba(5, 8, 17, 0.78);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(56, 189, 248, 0.32);
+  border: 1px solid rgba(56, 189, 248, 0.34);
   color: #e0f2fe;
+  white-space: nowrap;
 }
-.weapon-card.equipped .v7-relic-badge {
-  border-color: rgba(245, 196, 81, 0.65);
+.weapon-card.equipped .v7-relic-badge,
+.weapon-card.relic-tier-5 .v7-relic-badge {
+  border-color: rgba(245, 196, 81, 0.72);
   color: var(--v7-gold);
 }
 .v7-relic-body {
@@ -662,39 +1242,49 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
 }
 
 /* =====================================================================
-   7. Daily Quick Date Pills
+   9. Daily Date Backtracking Bar (◀ 前一日 + Date Picker + 回到今日)
    ===================================================================== */
-.v7-date-pills {
+.v7-date-bar {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 6px;
-  margin-bottom: 8px;
+  align-items: center;
 }
-.v7-date-pill {
-  padding: 7px 6px;
+.v7-date-btn {
+  height: 38px;
+  padding: 0 11px;
   border-radius: 10px;
-  border: 1px solid rgba(56, 189, 248, 0.22);
-  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid color-mix(in srgb, var(--accent, #00d4ff) 26%, transparent);
+  background: rgba(15, 23, 42, 0.72);
   color: #cbd5e1;
   font-size: 12px;
   font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
-  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: all 0.18s ease;
 }
-.v7-date-pill.active {
-  background: linear-gradient(135deg, rgba(0, 212, 255, 0.24), rgba(37, 99, 235, 0.46));
-  border-color: rgba(56, 189, 248, 0.68);
+.v7-date-btn.is-today {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent, #00d4ff) 24%, transparent), color-mix(in srgb, var(--accent, #00d4ff) 44%, #1e293b));
+  border-color: color-mix(in srgb, var(--accent, #00d4ff) 64%, transparent);
   color: #ffffff;
-  box-shadow: 0 0 14px rgba(0, 212, 255, 0.34), inset 0 1px 0 rgba(186, 230, 253, 0.32);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent, #00d4ff) 28%, transparent);
+}
+.v7-date-bar input[type="date"] {
+  height: 38px;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 /* =====================================================================
-   8. Responsive Desktop Stage + Floating Glass Mobile Tab Bar
+   10. Responsive Desktop Stage + Floating Glass Mobile Tab Bar
    ===================================================================== */
 @media (min-width: 760px) {
-  .v7-stage-visual {
-    height: 460px;
-  }
+  .v7-stage-visual { height: 460px; }
 }
 
 @media (max-width: 760px) {
@@ -705,34 +1295,17 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
     border-radius: 24px;
     padding: 6px 8px;
     background: rgba(7, 14, 28, 0.88);
-    border: 1px solid rgba(56, 189, 248, 0.26);
+    border: 1px solid color-mix(in srgb, var(--accent, #00d4ff) 28%, transparent);
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(125, 211, 252, 0.16);
   }
   .mobile-nav button.active {
-    background: linear-gradient(135deg, rgba(0, 212, 255, 0.24), rgba(37, 99, 235, 0.44));
-    border: 1px solid rgba(56, 189, 248, 0.56);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent, #00d4ff) 24%, transparent), color-mix(in srgb, var(--accent, #00d4ff) 44%, #1e293b));
+    border: 1px solid color-mix(in srgb, var(--accent, #00d4ff) 58%, transparent);
     color: #ffffff;
-    box-shadow: 0 0 16px rgba(0, 212, 255, 0.34), inset 0 1px 0 rgba(186, 230, 253, 0.3);
+    box-shadow: 0 0 16px color-mix(in srgb, var(--accent, #00d4ff) 34%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.28);
   }
   #revoSaveDock {
     bottom: calc(78px + env(safe-area-inset-bottom, 0px));
-  }
-  .toast {
-    top: calc(56px + env(safe-area-inset-top, 0px));
-    bottom: auto;
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
-    border-radius: 999px;
-    padding: 9px 16px;
-    background: rgba(7, 14, 28, 0.94);
-    border: 1px solid rgba(245, 196, 81, 0.48);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    white-space: nowrap;
-    max-width: 92vw;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
   .v7-mobile-list {
     display: flex;
@@ -776,6 +1349,15 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .v7-stage-img { animation: none; }
+  .v7-stage-img,
+  .revo-cover-emblem,
+  .revo-cover-tap,
+  .title-badge.title-lv-2,
+  .title-badge.title-lv-3::after,
+  .title-badge.title-lv-4::after,
+  .weapon-card.relic-tier-4 .v7-relic-hero::before,
+  .weapon-card.relic-tier-5 .v7-relic-hero::before {
+    animation: none;
+  }
   .v7-fx-canvas { display: none; }
 }

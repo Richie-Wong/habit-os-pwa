@@ -1,4 +1,4 @@
-// Habit OS PWA — Offline Cache, Pending Sync Queue & Token-Protected Apps Script API Client
+// R.EVO PWA — Offline Cache, Pending Sync Queue & Token-Protected Apps Script API Client
 const LS_API_URL = 'habit_os_pwa_api_url_v1';
 const LS_API_KEY = 'habit_os_pwa_api_key_v1';
 const LS_CACHE   = 'habit_os_dashboard_cache_v1';
@@ -45,7 +45,7 @@ function updateQueueBadgeUI() {
   if (badge) {
     if (q.length > 0) {
       badge.style.display = 'inline-block';
-      badge.textContent = '⏳ 待同步 ' + q.length;
+      badge.textContent = '待同步 ' + q.length;
     } else {
       badge.style.display = 'none';
     }
@@ -53,7 +53,7 @@ function updateQueueBadgeUI() {
   const cntEl = document.getElementById('pwaQueueCnt');
   if (cntEl) cntEl.textContent = String(q.length);
   const netEl = document.getElementById('pwaNetState');
-  if (netEl) netEl.textContent = navigator.onLine ? '🟢 線上（Wi-Fi / 流動數據）' : '🟠 離線模式（本機暫存）';
+  if (netEl) netEl.textContent = navigator.onLine ? '線上（Wi-Fi / 流動數據）' : '離線模式（本機暫存）';
 }
 
 function enqueueOp(op) {
@@ -145,17 +145,16 @@ async function apiPost(action, payloadObj) {
 async function flushSyncQueue(showFeedback) {
   const q = getSyncQueue();
   if (!q.length) {
-    if (showFeedback) showToast('<strong>[ SYNC ]</strong> 暫存佇列已清空，無待同步項目');
+    if (showFeedback) showToast('暫存佇列已清空，無待同步項目');
     return false;
   }
   if (!navigator.onLine) {
-    if (showFeedback) showToast('<strong>[ OFFLINE ]</strong> 目前仍處於離線狀態，連網後會自動上傳');
+    if (showFeedback) showToast('目前處於離線狀態，恢復連線後將自動上傳');
     return false;
   }
   if (IS_FLUSHING_QUEUE) return false;
   IS_FLUSHING_QUEUE = true;
-  const badge = document.getElementById('syncBadge');
-  if (badge) badge.textContent = '同步離線紀錄中...';
+  if (typeof setSyncStatus === 'function') setSyncStatus('同步離線紀錄中...');
   try {
     const dailyItems = q.filter(x => x.type === 'daily').map(x => x.entry);
     const inbodyItems = q.filter(x => x.type === 'inbody').map(x => x.entry);
@@ -180,10 +179,10 @@ async function flushSyncQueue(showFeedback) {
       saveCachedDashboard(latestData);
       renderAll(latestData);
     }
-    showToast('<strong>[ SYNCED ]</strong> ✅ 已自動同步 ' + totalSynced + ' 筆離線紀錄並清空手機暫存佇列！');
+    showToast('已自動同步 ' + totalSynced + ' 筆離線紀錄');
     return true;
   } catch (err) {
-    if (showFeedback) showToast('<strong>[ SYNC RETRY ]</strong> 暫未能上傳：' + esc(err.message || err));
+    if (showFeedback) showToast('暫未能上傳：' + esc(err.message || err));
     return false;
   } finally {
     IS_FLUSHING_QUEUE = false;
@@ -216,9 +215,8 @@ async function saveConnectionSetup(e) {
   localStorage.setItem(LS_API_KEY, key);
   try {
     await apiGet('ping');
-    st.textContent = '連線成功！載入數據中...'; st.className = 'status-msg ok';
+    st.textContent = '連線成功，正在載入數據...'; st.className = 'status-msg ok';
     document.getElementById('setupScreen').style.display = 'none';
-    document.getElementById('loadingBox').style.display = 'block';
     await loadData(true);
   } catch (err) {
     localStorage.removeItem(LS_API_KEY);
@@ -232,7 +230,7 @@ async function updateConnectionFromSettings() {
   const url = document.getElementById('pwa_cfg_url').value.trim();
   const key = document.getElementById('pwa_cfg_key').value.trim();
   const st = document.getElementById('pwaConnStatus');
-  if (!url || !key) { st.textContent = '請填寫網址同 API Key'; st.className = 'status-msg bad'; return; }
+  if (!url || !key) { st.textContent = '請填寫網址與 API Key'; st.className = 'status-msg bad'; return; }
   st.textContent = '測試連線中...'; st.className = 'status-msg';
   localStorage.setItem(LS_API_URL, url);
   localStorage.setItem(LS_API_KEY, key);
@@ -241,13 +239,13 @@ async function updateConnectionFromSettings() {
     st.textContent = '連線成功（伺服器時間 ' + res.server_time + '）'; st.className = 'status-msg ok';
     loadData(true);
   } catch (err) {
-    st.textContent = '失敗：' + (err.message || err); st.className = 'status-msg bad';
+    st.textContent = '連線失敗：' + (err.message || err); st.className = 'status-msg bad';
   }
 }
 
 function clearLocalPwaCache() {
   localStorage.removeItem(LS_CACHE);
-  showToast('<strong>[ CACHE ]</strong> 已清除本機快取（保留連線金鑰與未同步佇列）');
+  showToast('已清除本機快取（保留金鑰與待同步佇列）');
   if (navigator.onLine) loadData(true);
 }
 
@@ -262,13 +260,12 @@ function populatePwaSettingsFields() {
 
 window.addEventListener('online', () => {
   updateQueueBadgeUI();
-  showToast('<strong>[ ONLINE ]</strong> 已恢復連線，檢查並同步離線紀錄...');
+  showToast('已恢復連線，正在同步離線紀錄...');
   flushSyncQueue(false).then(didFlush => { if (!didFlush) loadData(false); });
 });
 window.addEventListener('offline', () => {
   updateQueueBadgeUI();
-  const badge = document.getElementById('syncBadge');
-  if (badge) { badge.textContent = '離線模式（本機快取）'; badge.classList.add('badge-offline'); }
+  if (typeof setSyncStatus === 'function') setSyncStatus('離線模式（本機快取）');
 });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && navigator.onLine) {
