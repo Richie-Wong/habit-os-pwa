@@ -33,66 +33,94 @@ function saveRevoPrefs() {
   try { localStorage.setItem(REVO_PREFS_KEY, JSON.stringify(REVO_PREFS)); } catch (e) {}
 }
 
+let _revoMasterGain = null;
+let _revoMasterLP = null;
+let _revoNoiseBuf = null;
+
 function _getRevoAudioCtx() {
   if (!_revoAudioCtx) {
     const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (Ctx) _revoAudioCtx = new Ctx();
+    if (Ctx) {
+      _revoAudioCtx = new Ctx();
+      _revoMasterLP = _revoAudioCtx.createBiquadFilter();
+      _revoMasterLP.type = 'lowpass';
+      _revoMasterLP.frequency.setValueAtTime(1400, _revoAudioCtx.currentTime);
+      _revoMasterLP.Q.setValueAtTime(0.7, _revoAudioCtx.currentTime);
+
+      _revoMasterGain = _revoAudioCtx.createGain();
+      _revoMasterGain.gain.setValueAtTime(1.0, _revoAudioCtx.currentTime);
+
+      _revoMasterLP.connect(_revoMasterGain);
+      _revoMasterGain.connect(_revoAudioCtx.destination);
+    }
   }
-  if (_revoAudioCtx && _revoAudioCtx.state === 'suspended') {
+  if (_revoAudioCtx && _revoAudioCtx.state === 'suspended' && document.visibilityState === 'visible') {
     _revoAudioCtx.resume().catch(() => {});
   }
   return _revoAudioCtx;
 }
 
-/* ===== Optional Web Audio Deep-Space Ambient Drone (Zero Audio Files) ===== */
+function _getRevoNoiseBuffer(ctx) {
+  if (_revoNoiseBuf && _revoNoiseBuf.sampleRate === ctx.sampleRate) return _revoNoiseBuf;
+  const len = Math.floor(ctx.sampleRate * 0.04);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) {
+    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.32));
+  }
+  _revoNoiseBuf = buf;
+  return buf;
+}
+
+/* ===== Optional Web Audio Deep-Space Ambient Drone (Harmonic Root: A1 / E2) ===== */
 function revoStartAmbient() {
-  if (!REVO_PREFS.ambient || _revoAmbientNodes) return;
+  if (!REVO_PREFS.ambient || _revoAmbientNodes || document.visibilityState !== 'visible') return;
   try {
     const ctx = _getRevoAudioCtx();
-    if (!ctx) return;
+    if (!ctx || !_revoMasterLP) return;
     const now = ctx.currentTime;
-    const master = ctx.createGain();
-    master.gain.setValueAtTime(0.0001, now);
-    master.gain.linearRampToValueAtTime(0.026, now + 1.4);
+    const ambGain = ctx.createGain();
+    ambGain.gain.setValueAtTime(0.0001, now);
+    ambGain.gain.linearRampToValueAtTime(0.026, now + 1.5);
 
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(190, now);
-    filter.Q.setValueAtTime(1.2, now);
+    filter.frequency.setValueAtTime(185, now);
+    filter.Q.setValueAtTime(1.1, now);
 
     const osc1 = ctx.createOscillator();
     osc1.type = 'sine';
     osc1.frequency.setValueAtTime(55.0, now);
 
     const osc2 = ctx.createOscillator();
-    osc2.type = 'triangle';
+    osc2.type = 'sine';
     osc2.frequency.setValueAtTime(82.41, now);
     const g2 = ctx.createGain();
-    g2.gain.setValueAtTime(0.35, now);
+    g2.gain.setValueAtTime(0.32, now);
 
     const lfo = ctx.createOscillator();
     lfo.type = 'sine';
-    lfo.frequency.setValueAtTime(0.14, now);
+    lfo.frequency.setValueAtTime(0.13, now);
     const lfoGain = ctx.createGain();
-    lfoGain.gain.setValueAtTime(36, now);
+    lfoGain.gain.setValueAtTime(32, now);
     lfo.connect(lfoGain);
     lfoGain.connect(filter.frequency);
 
     osc1.connect(filter);
     osc2.connect(g2);
     g2.connect(filter);
-    filter.connect(master);
-    master.connect(ctx.destination);
+    filter.connect(ambGain);
+    ambGain.connect(_revoMasterLP);
 
     osc1.start(now);
     osc2.start(now);
     lfo.start(now);
 
-    _revoAmbientNodes = { osc1, osc2, lfo, master };
+    _revoAmbientNodes = { osc1, osc2, lfo, master: ambGain };
   } catch (e) {}
 }
 
-function revoStopAmbient() {
+function revoStopAmbient(immediate) {
   if (!_revoAmbientNodes) return;
   try {
     const ctx = _revoAudioCtx;
@@ -100,12 +128,12 @@ function revoStopAmbient() {
     _revoAmbientNodes = null;
     if (ctx) {
       const now = ctx.currentTime;
+      const stopDelay = immediate ? 0.055 : 0.36;
       master.gain.cancelScheduledValues(now);
-      master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
-      master.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
-      setTimeout(() => {
-        try { osc1.stop(); osc2.stop(); lfo.stop(); } catch (e) {}
-      }, 500);
+      master.gain.setTargetAtTime(0.00001, now, immediate ? 0.01 : 0.08);
+      osc1.stop(now + stopDelay);
+      osc2.stop(now + stopDelay);
+      lfo.stop(now + stopDelay);
     } else {
       osc1.stop(); osc2.stop(); lfo.stop();
     }
@@ -114,12 +142,45 @@ function revoStopAmbient() {
   }
 }
 
+/* ===== iOS Anti-Screech Background Mute & Clean Suspend ===== */
+function _revoMuteOnLeave() {
+  try {
+    revoStopAmbient(true);
+    if (_revoAudioCtx && _revoMasterGain) {
+      const now = _revoAudioCtx.currentTime;
+      _revoMasterGain.gain.cancelScheduledValues(now);
+      _revoMasterGain.gain.setTargetAtTime(0.00001, now, 0.008);
+      setTimeout(() => {
+        if (document.visibilityState !== 'visible' && _revoAudioCtx && _revoAudioCtx.state === 'running') {
+          _revoAudioCtx.suspend().catch(() => {});
+        }
+      }, 65);
+    }
+  } catch (e) {}
+}
+
+function _revoRestoreOnReturn() {
+  try {
+    if (_revoAudioCtx && _revoMasterGain) {
+      const now = _revoAudioCtx.currentTime;
+      _revoAudioCtx.resume().catch(() => {});
+      _revoMasterGain.gain.cancelScheduledValues(now);
+      _revoMasterGain.gain.setValueAtTime(0.0001, now);
+      _revoMasterGain.gain.linearRampToValueAtTime(1.0, now + 0.25);
+    }
+    if (REVO_PREFS.ambient && _revoBootState.entered) {
+      setTimeout(revoStartAmbient, 180);
+    }
+  } catch (e) {}
+}
+
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') {
-    revoStopAmbient();
-  } else if (document.visibilityState === 'visible' && REVO_PREFS.ambient && _revoBootState.entered) {
-    revoStartAmbient();
-  }
+  if (document.visibilityState === 'hidden') _revoMuteOnLeave();
+  else if (document.visibilityState === 'visible') _revoRestoreOnReturn();
+});
+window.addEventListener('pagehide', _revoMuteOnLeave);
+window.addEventListener('blur', () => {
+  if (document.visibilityState !== 'visible') _revoMuteOnLeave();
 });
 
 function revoHaptic(tier) {
@@ -128,58 +189,92 @@ function revoHaptic(tier) {
     const lbl = document.getElementById('revoHapticWrap');
     if (lbl) lbl.click();
     if (navigator.vibrate) {
-      if (tier === 'awaken') navigator.vibrate([15, 25, 22]);
-      else if (tier === 'nav' || tier === 'switch' || tier === 'plus' || tier === 'minus') navigator.vibrate(9);
-      else if (tier === 'goal') navigator.vibrate([12, 26, 16]);
-      else if (tier === 'save') navigator.vibrate([18, 32, 22]);
-      else if (tier === 'rank') navigator.vibrate([25, 42, 25, 42, 60]);
+      if (tier === 'awaken') navigator.vibrate([12, 22, 16]);
+      else if (tier === 'nav' || tier === 'switch' || tier === 'plus' || tier === 'minus') navigator.vibrate(8);
+      else if (tier === 'goal' || tier === 'save') navigator.vibrate([10, 24, 14]);
+      else if (tier === 'rank' || tier === 'rankup') navigator.vibrate([18, 32, 24]);
     }
   } catch (e) {}
 }
 
+/* ===== Zero-Game Deep-Ocean Minimalist Instrument SFX (Key: A1/E2/A2/E3) ===== */
 function revoSfx(tier) {
-  if (!REVO_PREFS.sfx) return;
+  if (!REVO_PREFS.sfx || document.visibilityState !== 'visible') return;
   const ctx = _getRevoAudioCtx();
-  if (!ctx) return;
+  if (!ctx || !_revoMasterLP) return;
   const now = ctx.currentTime;
-  const tone = (freq, start, dur, vol, type, endFreq) => {
+
+  const sine = (freq, start, dur, vol, attack, endFreq, lpFreq) => {
     const o = ctx.createOscillator();
     const g = ctx.createGain();
-    o.type = type || 'sine';
+    o.type = 'sine';
     o.frequency.setValueAtTime(freq, now + start);
     if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, now + start + dur);
-    g.gain.setValueAtTime(0.0008, now + start);
-    g.gain.linearRampToValueAtTime(vol, now + start + 0.014);
-    g.gain.exponentialRampToValueAtTime(0.0008, now + start + dur);
-    o.connect(g);
-    g.connect(ctx.destination);
+    const atk = Math.min(attack || 0.02, dur * 0.45);
+    g.gain.setValueAtTime(0.0001, now + start);
+    g.gain.linearRampToValueAtTime(vol, now + start + atk);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
+    if (lpFreq) {
+      const f = ctx.createBiquadFilter();
+      f.type = 'lowpass';
+      f.frequency.setValueAtTime(lpFreq, now + start);
+      o.connect(f);
+      f.connect(g);
+    } else {
+      o.connect(g);
+    }
+    g.connect(_revoMasterLP);
     o.start(now + start);
-    o.stop(now + start + dur + 0.025);
+    o.stop(now + start + dur + 0.04);
+  };
+
+  const glassTap = (centerFreq, vol) => {
+    try {
+      const src = ctx.createBufferSource();
+      src.buffer = _getRevoNoiseBuffer(ctx);
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(centerFreq, now);
+      bp.Q.setValueAtTime(2.6, now);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(_revoMasterLP);
+      src.start(now);
+      src.stop(now + 0.028);
+    } catch (e) {}
   };
 
   if (tier === 'awaken') {
-    tone(73.42, 0, 0.56, 0.11, 'sine', 110.0);
-    tone(220.0, 0.05, 0.44, 0.055, 'triangle', 329.63);
-    tone(440.0, 0.14, 0.42, 0.045, 'sine', 659.25);
+    // Calm deep-ocean harmonic breath (PS5 / luxury cabin reveal, same key as ambient)
+    sine(55.0, 0.0, 1.35, 0.055, 0.36, null, 280);
+    sine(82.41, 0.04, 1.30, 0.036, 0.38, null, 340);
+    sine(110.0, 0.10, 1.25, 0.028, 0.40, null, 460);
+    sine(164.81, 0.16, 1.15, 0.018, 0.42, null, 620);
   } else if (tier === 'nav' || tier === 'switch') {
-    tone(240, 0, 0.032, 0.05, 'triangle', 180);
+    // VisionOS frosted-glass micro-tactile
+    glassTap(680, 0.022);
+    sine(164.81, 0.0, 0.036, 0.024, 0.005, 110.0, 520);
   } else if (tier === 'plus') {
-    tone(620, 0, 0.045, 0.068, 'sine', 780);
+    // Luxury watch damped detent (+)
+    glassTap(780, 0.024);
+    sine(196.0, 0.0, 0.032, 0.026, 0.004, 220.0, 620);
   } else if (tier === 'minus') {
-    tone(330, 0, 0.045, 0.058, 'sine', 250);
-  } else if (tier === 'goal' || tier === 'success') {
-    tone(587.33, 0, 0.11, 0.075, 'sine');
-    tone(880.0, 0.065, 0.18, 0.082, 'sine');
-    tone(1174.66, 0.13, 0.22, 0.055, 'sine');
-  } else if (tier === 'save') {
-    tone(392.0, 0, 0.14, 0.075, 'triangle');
-    tone(523.25, 0.075, 0.19, 0.085, 'sine');
-    tone(783.99, 0.15, 0.25, 0.09, 'sine');
+    // Luxury watch damped detent (-)
+    glassTap(540, 0.020);
+    sine(146.83, 0.0, 0.032, 0.024, 0.004, 123.47, 480);
+  } else if (tier === 'goal' || tier === 'success' || tier === 'save') {
+    // Calm singing-bowl / Apple Pay crystal resonance (no game arpeggio)
+    sine(220.0, 0.0, 0.62, 0.036, 0.03, null, 820);
+    sine(329.63, 0.05, 0.72, 0.024, 0.04, null, 920);
   } else if (tier === 'rank' || tier === 'rankup') {
-    tone(110.0, 0, 0.36, 0.11, 'sawtooth', 75);
-    tone(523.25, 0.08, 0.22, 0.088, 'triangle');
-    tone(659.25, 0.20, 0.25, 0.088, 'triangle');
-    tone(1046.5, 0.34, 0.46, 0.105, 'sine');
+    // Noble deep-ocean harmonic bloom
+    sine(110.0, 0.0, 1.10, 0.042, 0.14, null, 480);
+    sine(164.81, 0.08, 1.05, 0.030, 0.16, null, 660);
+    sine(220.0, 0.16, 1.00, 0.026, 0.18, null, 840);
+    sine(329.63, 0.24, 0.95, 0.020, 0.20, null, 980);
   }
 }
 
@@ -220,7 +315,7 @@ function _revoFinishBootLoader() {
   setTimeout(() => {
     if (loader) loader.classList.remove('active');
     document.body.classList.remove('revo-booting');
-  }, 260);
+  }, 420);
 }
 
 function _revoShowBootLoader() {
@@ -233,11 +328,11 @@ function _revoShowBootLoader() {
     fill.style.transition = 'none';
     fill.style.width = '12%';
     void fill.offsetWidth;
-    fill.style.transition = 'width 0.45s cubic-bezier(0.22, 1, 0.36, 1)';
-    fill.style.width = _revoBootState.dataReady ? '100%' : '78%';
+    fill.style.transition = 'width 0.72s cubic-bezier(0.22, 1, 0.36, 1)';
+    fill.style.width = _revoBootState.dataReady ? '100%' : '76%';
   }
   if (_revoBootState.dataReady) {
-    setTimeout(_revoFinishBootLoader, 480);
+    setTimeout(_revoFinishBootLoader, 680);
   }
   setTimeout(() => { if (!_revoBootState.done) _revoFinishBootLoader(); }, 6000);
 }
@@ -254,7 +349,7 @@ function revoEnterApp() {
     setTimeout(() => {
       cover.classList.add('hidden');
       _revoShowBootLoader();
-    }, 580);
+    }, 520);
   } else {
     _revoShowBootLoader();
   }

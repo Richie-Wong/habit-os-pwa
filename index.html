@@ -428,10 +428,8 @@
     #revoSaveDock.show { display: block; }
     #revoSaveBtn {
       width: 100%; max-width: 720px; margin: 0 auto; height: 46px;
-      border: none; border-radius: 13px; cursor: pointer;
-      background: linear-gradient(135deg, #1d4ed8 0%, var(--accent) 62%, #d97706 100%);
-      color: #fff; font-size: 14px; font-weight: 800; letter-spacing: 0.04em;
-      box-shadow: 0 6px 22px color-mix(in srgb, var(--accent) 38%, transparent);
+      border-radius: 13px; cursor: pointer;
+      font-size: 14px; font-weight: 800; letter-spacing: 0.04em;
     }
     #revoSaveBtn::after {
       content: ""; position: absolute; inset: 0;
@@ -853,8 +851,7 @@
             <button type="button" class="quick-chip freeze-chip" data-tag="TRAVEL" onclick="toggleFreezeTag('TRAVEL')">出差</button>
           </div>
           <div class="field"><input type="text" id="d_remarks" placeholder="可選填休養或行程備註" /></div>
-          <div class="form-footer" style="margin-top:14px;">
-            <button type="submit" class="btn-primary" id="dailyBtn" style="width:100%;">注入今日進化數據</button>
+          <div class="form-footer" style="margin-top:10px;">
             <span id="dailyStatus" class="status-msg"></span>
           </div>
         </div>
@@ -1071,7 +1068,7 @@
         questTitle: '今日三柱核心任務',
         goalTitle: '終極藍圖（全人 · Holistic Reality）',
         goalText: '統合心、智、體三線終極目標',
-        goalItems: ['深度著書影響者', 'HKGov Engineer 與 ChiBo Limited', '體重 75 kg 且體脂率低於 15%'],
+        goalItems: ['深度著書影響者', 'HKGov Engineer 與 ChiBo Limited CEO', '體重 75 kg 且體脂率低於 15%'],
         accent: '#00d4ff',
         quests: ['pillar_spirit', 'pillar_intel', 'pillar_body', 'sleep'],
         xp: { water: 20, protein: 35, sport: 35, sleep: 25, deep_work: 40, read: 25, german: 25, meditation: 30, insight: 25 },
@@ -1113,7 +1110,7 @@
         questTitle: '今日深度產出',
         goalTitle: '終極藍圖（智 · Intellect Endgame）',
         goalText: '晉升 HKGov Engineer 與創立個人投資旗艦',
-        goalItems: ['晉升 HKGov Engineer', '創立個人投資旗艦「ChiBo Limited」'],
+        goalItems: ['晉升 HKGov Engineer', '創立並出任個人投資旗艦「ChiBo Limited」CEO'],
         accent: '#38bdf8',
         quests: ['deep_work', 'read', 'german', 'insight_intel'],
         xp: { water: 0, protein: 0, sport: 0, sleep: 20, deep_work: 40, read: 25, german: 25, meditation: 0, insight: 25 },
@@ -1783,7 +1780,7 @@
         const isCur = cur.rankIdx === i;
         const rem = Math.max(0, reqXP - cur.totalXP);
         const badge = isCur ? '修煉中' : (unlocked ? '已解鎖' : `尚需 ${rem.toLocaleString()} XP`);
-        return `<div class="tier-row ${isCur ? 'cur' : (unlocked ? 'done' : '')}"><span>${esc(rk.name)} <span style="color:var(--amber)">+${i * 5}%</span></span><span style="white-space:nowrap;">門檻 ${reqXP.toLocaleString()} XP · ${badge}</span></div>`;
+        return `<div class="tier-row ${isCur ? 'cur' : (unlocked ? 'done' : '')}"><div class="tier-row-top"><span class="tier-row-name">${esc(rk.name)}</span><span class="tier-row-bonus">+${i * 5}%</span></div><div class="tier-row-sub"><span class="nowrap">門檻 ${reqXP.toLocaleString()}&nbsp;XP</span><span class="nowrap">${badge}</span></div></div>`;
       }).join('');
       document.getElementById('rankLadderList').innerHTML = ladderHtml;
 
@@ -2598,7 +2595,7 @@
       const btn = document.getElementById('dailyBtn'), st = document.getElementById('dailyStatus');
       const prevSnap = (typeof revoCaptureSnapshot === 'function') ? revoCaptureSnapshot() : null;
       if (typeof revoSetSaveBtnState === 'function') revoSetSaveBtnState('loading');
-      else btn.disabled = true;
+      else if (btn) btn.disabled = true;
       st.textContent = '正在同步至雲端...'; st.className = 'status-msg';
       const entry = {
         date: document.getElementById('d_date').value,
@@ -2624,7 +2621,7 @@
         st.textContent = '已同步寫入雲端'; st.className = 'status-msg ok';
         renderAll(res.data);
         if (typeof revoSetSaveBtnState === 'function') revoSetSaveBtnState('success', deltaXp > 0 ? `+${deltaXp} XP` : '已更新');
-        else btn.disabled = false;
+        else if (btn) btn.disabled = false;
         if (typeof revoShowInjectResult === 'function') revoShowInjectResult(prevSnap, res.data, false);
       } catch (err) {
         const isOffline = !navigator.onLine || String(err?.message || '').toLowerCase().includes('offline');
@@ -2633,7 +2630,7 @@
         st.textContent = isOffline ? '已離線暫存，恢復連線後將自動同步' : '連線異常，已先離線暫存';
         st.className = 'status-msg ok';
         if (typeof revoSetSaveBtnState === 'function') revoSetSaveBtnState(isOffline ? 'offline' : 'error', isOffline ? '' : '同步異常，已離線暫存');
-        else btn.disabled = false;
+        else if (btn) btn.disabled = false;
         if (typeof revoShowInjectResult === 'function') revoShowInjectResult(prevSnap, STATE, true);
       }
     }
