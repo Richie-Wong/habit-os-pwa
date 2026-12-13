@@ -530,9 +530,9 @@
     .revo-mb-lbl span:last-child { color: #e2e8f0; }
     .revo-mb-track { height: 6px; border-radius: 999px; background: rgba(148, 163, 184, 0.16); overflow: hidden; }
     .revo-mb-fill { height: 100%; width: 0%; border-radius: 999px; transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
-    #revoMbCeo { background: linear-gradient(90deg, #b45309, #f5c451 60%, #fde68a); }
-    #revoMbBody { background: linear-gradient(90deg, #059669, #34d399); }
-    #revoMbInt { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+    #revoMbCeo { background: linear-gradient(90deg, #0284c7, #00d4ff); }
+    #revoMbBody { background: linear-gradient(90deg, #b45309, #f5c451 65%, #fde68a); }
+    #revoMbInt { background: linear-gradient(90deg, #059669, #34d399); }
     #revoMbSpi { background: linear-gradient(90deg, #7c3aed, #c084fc); }
 
     #revoRankModal {
@@ -1157,7 +1157,7 @@
         goalTitle: '終極藍圖（全人 · Holistic Reality）',
         goalText: '統合心、智、體三線終極目標',
         goalItems: ['深度著書影響者', 'HKGov Engineer 與 ChiBo Limited CEO', '體重 75 kg 且體脂率低於 15%'],
-        accent: '#f5c451',
+        accent: '#00d4ff',
         quests: ['pillar_spirit', 'pillar_intel', 'pillar_body', 'sleep'],
         xp: { water: 20, protein: 35, sport: 35, sleep: 25, deep_work: 40, read: 25, german: 25, meditation: 30, insight: 25 },
         ranks: [
@@ -1199,7 +1199,7 @@
         goalTitle: '終極藍圖（智 · Intellect Endgame）',
         goalText: '晉升 HKGov Engineer 與創立個人投資旗艦',
         goalItems: ['晉升 HKGov Engineer', '創立並出任個人投資旗艦「ChiBo Limited」CEO'],
-        accent: '#38bdf8',
+        accent: '#34d399',
         quests: ['deep_work', 'read', 'german', 'insight_intel'],
         xp: { water: 0, protein: 0, sport: 0, sleep: 20, deep_work: 40, read: 25, german: 25, meditation: 0, insight: 25 },
         ranks: [
@@ -1220,7 +1220,7 @@
         goalTitle: '終極藍圖（體 · Body Endgame）',
         goalText: '打造精壯力量體格',
         goalItems: ['體重 75 kg', '體脂率低於 15%（精壯力量體格）'],
-        accent: '#34d399',
+        accent: '#f5c451',
         quests: ['sport', 'protein', 'water', 'sleep'],
         xp: { water: 20, protein: 35, sport: 35, sleep: 25, deep_work: 0, read: 0, german: 0, meditation: 0, insight: 20 },
         ranks: [
@@ -1321,12 +1321,13 @@
     }
 
     function applyTheme(accent) {
-      const a = accent || '#00d4ff';
-      document.documentElement.style.setProperty('--accent', a);
-      document.documentElement.style.setProperty('--v7-role-accent', a);
-      document.documentElement.style.setProperty('--accent-glow', hexToRgba(a, 0.35));
-      document.documentElement.style.setProperty('--border', hexToRgba(a, 0.28));
-      document.documentElement.style.setProperty('--bg-grid', hexToRgba(a, 0.045));
+      const roleAccent = accent || '#00d4ff';
+      const sysAccent = '#00d4ff';
+      document.documentElement.style.setProperty('--accent', sysAccent);
+      document.documentElement.style.setProperty('--v7-role-accent', roleAccent);
+      document.documentElement.style.setProperty('--accent-glow', hexToRgba(sysAccent, 0.35));
+      document.documentElement.style.setProperty('--border', hexToRgba(sysAccent, 0.28));
+      document.documentElement.style.setProperty('--bg-grid', hexToRgba(sysAccent, 0.045));
     }
 
     function switchRole(roleKey) {
@@ -1902,8 +1903,8 @@
           labels: radar.labels,
           datasets: [{
             data: radar.values,
-            borderColor: rc.accent,
-            backgroundColor: hexToRgba(rc.accent, 0.22),
+            borderColor: '#00d4ff',
+            backgroundColor: hexToRgba('#00d4ff', 0.22),
             borderWidth: 2.2,
             pointRadius: 0,
             pointHoverRadius: 3,
@@ -2944,9 +2945,9 @@
     /* R.EVO v7.4 — Anti-Flicker Double-Buffered Stage, Locked Preview, Refactored Particles & Role Accent */
     (function () {
       const V7_ROLES = {
-        ceo:       { badge: 'ENTREPRENEUR', short: '全人', prefix: 'ceo',       accent: '#f5c451' },
-        intellect: { badge: 'ENGINEER',     short: '智',   prefix: 'intellect', accent: '#38bdf8' },
-        body:      { badge: 'HUNTER',       short: '體',   prefix: 'body',      accent: '#34d399' },
+        ceo:       { badge: 'ENTREPRENEUR', short: '全人', prefix: 'ceo',       accent: '#00d4ff' },
+        intellect: { badge: 'ENGINEER',     short: '智',   prefix: 'intellect', accent: '#34d399' },
+        body:      { badge: 'HUNTER',       short: '體',   prefix: 'body',      accent: '#f5c451' },
         spiritual: { badge: 'MENTOR',       short: '心',   prefix: 'spiritual', accent: '#a855f7' }
       };
 
@@ -3167,69 +3168,58 @@
         canvas.height = h * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        const baseCount = 22 + displayRank * 7;
-        const count = Math.round(baseCount * (awakened ? 1.25 : 1));
-        const isArcticBody = roleKey === 'body' && displayRank === 5;
-        const isForestBody = roleKey === 'body' && displayRank === 4;
-        const isAuroraCeo = roleKey === 'ceo' && displayRank >= 4;
+        const baseCount = 24 + displayRank * 8;
+        const count = Math.round(baseCount * (awakened ? 1.2 : 1));
+        const isHighRank = displayRank >= 4;
+        const isMaxRank = displayRank === 5;
+        const auroraRgb = roleKey === 'body' ? '245, 196, 81' : (roleKey === 'intellect' ? '52, 211, 153' : (roleKey === 'spiritual' ? '168, 85, 247' : '0, 212, 255'));
 
         const pickSideX = () => (Math.random() < 0.5 ? Math.random() * (w * 0.24) : w * 0.76 + Math.random() * (w * 0.24));
 
         const pts = Array.from({ length: count }, () => {
-          const speedScale = 0.72 + displayRank * 0.14 + (awakened ? 0.16 : 0);
+          const speedScale = 0.75 + displayRank * 0.15 + (awakened ? 0.15 : 0);
           if (roleKey === 'intellect') {
             return {
               x: pickSideX(),
               y: Math.random() * h,
               vx: 0,
-              vy: (-0.42 - Math.random() * 0.65) * speedScale,
+              vy: (-0.42 - Math.random() * 0.68) * speedScale,
               r: 1.4 + Math.random() * 1.6,
-              len: 10 + Math.random() * 18,
-              a: 0.42 + Math.random() * 0.45,
-              phase: Math.random() * 6.28
-            };
-          }
-          if (isArcticBody) {
-            return {
-              x: Math.random() * w, y: Math.random() * h,
-              vx: (-0.55 - Math.random() * 0.85) * speedScale,
-              vy: (0.45 + Math.random() * 0.85) * speedScale,
-              r: 1.5 + Math.random() * 2.6,
-              len: 12 + Math.random() * 14,
-              a: 0.45 + Math.random() * 0.48,
+              len: 11 + Math.random() * 20,
+              a: 0.44 + Math.random() * 0.46,
               phase: Math.random() * 6.28
             };
           }
           if (roleKey === 'body') {
             return {
               x: Math.random() * w, y: Math.random() * h,
-              vx: (isForestBody ? (Math.random() - 0.5) * 0.28 : 0.48 + Math.random() * 0.75) * speedScale,
-              vy: (isForestBody ? (-0.18 - Math.random() * 0.35) : (-0.55 - Math.random() * 0.85)) * speedScale,
-              r: isForestBody ? (2.2 + Math.random() * 3.0) : (1.5 + Math.random() * 2.0),
-              len: 14 + Math.random() * 18,
-              a: 0.42 + Math.random() * 0.48,
-              phase: Math.random() * 6.28
+              vx: (isMaxRank ? (Math.random() - 0.5) * 0.42 : 0.35 + Math.random() * 0.65) * speedScale,
+              vy: (-0.48 - Math.random() * 0.85) * speedScale,
+              r: (isHighRank ? 1.9 : 1.5) + Math.random() * 2.2,
+              a: 0.45 + Math.random() * 0.48,
+              phase: Math.random() * 6.28,
+              bright: Math.random() < (0.25 + displayRank * 0.1)
             };
           }
           if (roleKey === 'spiritual') {
             return {
               x: Math.random() * w, y: Math.random() * h,
-              vx: (Math.random() - 0.5) * 0.14,
-              vy: (-0.16 - Math.random() * 0.28) * speedScale,
+              vx: (Math.random() - 0.5) * 0.16,
+              vy: (-0.18 - Math.random() * 0.3) * speedScale,
               r: 3.5 + Math.random() * 6.5,
-              a: 0.22 + Math.random() * 0.34,
+              a: 0.24 + Math.random() * 0.36,
               phase: Math.random() * 6.28,
-              cyan: Math.random() < 0.35
+              bright: Math.random() < (0.3 + displayRank * 0.08)
             };
           }
           return {
             x: Math.random() * w, y: Math.random() * h,
             vx: (Math.random() - 0.5) * 0.22,
-            vy: (-0.28 - Math.random() * 0.48) * speedScale,
+            vy: (-0.3 - Math.random() * 0.5) * speedScale,
             r: 1.4 + Math.random() * 2.4,
-            a: 0.38 + Math.random() * 0.5,
+            a: 0.42 + Math.random() * 0.48,
             phase: Math.random() * 6.28,
-            gold: Math.random() < (0.28 + displayRank * 0.08)
+            bright: Math.random() < (0.28 + displayRank * 0.1)
           };
         });
 
@@ -3238,20 +3228,21 @@
           t += 0.024;
           ctx.clearRect(0, 0, w, h);
 
-          if (isAuroraCeo) {
-            const g = ctx.createLinearGradient(0, 0, w, h * 0.4);
-            const pulse = 0.14 + 0.08 * Math.sin(t * 0.8);
-            g.addColorStop(0, `rgba(0, 212, 255, ${pulse})`);
-            g.addColorStop(0.5, `rgba(245, 196, 81, ${pulse * 0.88})`);
-            g.addColorStop(1, `rgba(56, 189, 248, ${pulse * 0.72})`);
+          if (isHighRank) {
+            const g = ctx.createLinearGradient(0, 0, w, h * 0.42);
+            const basePulse = isMaxRank ? 0.2 : 0.12;
+            const pulse = basePulse + 0.08 * Math.sin(t * 0.9);
+            g.addColorStop(0, `rgba(${auroraRgb}, ${pulse})`);
+            g.addColorStop(0.5, `rgba(255, 255, 255, ${pulse * (isMaxRank ? 0.42 : 0.2)})`);
+            g.addColorStop(1, `rgba(${auroraRgb}, ${pulse * 0.72})`);
             ctx.fillStyle = g;
-            ctx.fillRect(0, 0, w, h * 0.38);
+            ctx.fillRect(0, 0, w, h * 0.4);
           }
 
           for (const p of pts) {
             p.x += p.vx;
             p.y += p.vy;
-            if (roleKey === 'spiritual') p.x += Math.sin(t + p.phase) * 0.22;
+            if (roleKey === 'spiritual') p.x += Math.sin(t + p.phase) * 0.24;
             if (p.y < -18) { p.y = h + 14; p.x = roleKey === 'intellect' ? pickSideX() : Math.random() * w; }
             if (p.y > h + 18) { p.y = -14; p.x = Math.random() * w; }
             if (p.x < -18) p.x = w + 14;
@@ -3261,43 +3252,30 @@
             const alpha = Math.min(0.95, p.a * flicker);
 
             if (roleKey === 'intellect') {
-              // Pure translucent vertical light streaks (no round heads)
               const lg = ctx.createLinearGradient(p.x, p.y, p.x, p.y + p.len * 1.45);
-              lg.addColorStop(0, `rgba(186, 230, 253, 0)`);
-              lg.addColorStop(0.45, `rgba(56, 189, 248, ${alpha * 0.72})`);
-              lg.addColorStop(1, `rgba(56, 189, 248, 0)`);
+              lg.addColorStop(0, `rgba(167, 243, 208, 0)`);
+              lg.addColorStop(0.45, `rgba(52, 211, 153, ${alpha * 0.78})`);
+              lg.addColorStop(1, `rgba(52, 211, 153, 0)`);
               ctx.strokeStyle = lg;
-              ctx.lineWidth = 1.25;
+              ctx.lineWidth = isMaxRank ? 1.55 : 1.25;
               ctx.lineCap = 'round';
               ctx.beginPath();
               ctx.moveTo(p.x, p.y);
               ctx.lineTo(p.x, p.y + p.len * 1.45);
               ctx.stroke();
-            } else if (isArcticBody) {
-              // Pure soft-focus snow motes (no tails)
-              const sr = p.r * 1.6;
-              const rg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, sr);
-              rg.addColorStop(0, `rgba(224, 242, 254, ${alpha})`);
-              rg.addColorStop(0.5, `rgba(186, 230, 253, ${alpha * 0.45})`);
-              rg.addColorStop(1, `rgba(186, 230, 253, 0)`);
-              ctx.fillStyle = rg;
-              ctx.beginPath();
-              ctx.arc(p.x, p.y, sr, 0, Math.PI * 2);
-              ctx.fill();
             } else if (roleKey === 'body') {
-              // Soft rising emerald energy motes / forest fireflies (no tails)
-              const br = isForestBody ? p.r * 1.5 : p.r * 1.65;
+              const br = p.r * (isMaxRank ? 1.8 : 1.55);
               const rg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, br);
-              rg.addColorStop(0, `rgba(167, 243, 208, ${alpha})`);
-              rg.addColorStop(0.45, `rgba(52, 211, 153, ${alpha * 0.52})`);
-              rg.addColorStop(1, `rgba(52, 211, 153, 0)`);
+              rg.addColorStop(0, p.bright ? `rgba(254, 243, 199, ${alpha})` : `rgba(245, 196, 81, ${alpha})`);
+              rg.addColorStop(0.5, `rgba(245, 196, 81, ${alpha * 0.48})`);
+              rg.addColorStop(1, `rgba(245, 196, 81, 0)`);
               ctx.fillStyle = rg;
               ctx.beginPath();
               ctx.arc(p.x, p.y, br, 0, Math.PI * 2);
               ctx.fill();
             } else if (roleKey === 'spiritual') {
               const rg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
-              const col = p.cyan ? '56, 189, 248' : '192, 132, 252';
+              const col = p.bright ? '233, 213, 255' : '168, 85, 247';
               rg.addColorStop(0, `rgba(${col}, ${alpha})`);
               rg.addColorStop(1, `rgba(${col}, 0)`);
               ctx.fillStyle = rg;
@@ -3305,13 +3283,12 @@
               ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
               ctx.fill();
             } else {
-              // CEO: ultra-fine soft blue-gold dust motes (no tails)
-              const col = p.gold ? '245, 196, 81' : '0, 212, 255';
-              const cr = p.r * 1.45;
+              const col = p.bright ? '186, 230, 253' : '0, 212, 255';
+              const cr = p.r * (isMaxRank ? 1.7 : 1.45);
               const rg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, cr);
               rg.addColorStop(0, `rgba(${col}, ${alpha})`);
-              rg.addColorStop(0.55, `rgba(${col}, ${alpha * 0.4})`);
-              rg.addColorStop(1, `rgba(${col}, 0)`);
+              rg.addColorStop(0.55, `rgba(0, 212, 255, ${alpha * 0.42})`);
+              rg.addColorStop(1, `rgba(0, 212, 255, 0)`);
               ctx.fillStyle = rg;
               ctx.beginPath();
               ctx.arc(p.x, p.y, cr, 0, Math.PI * 2);
