@@ -184,16 +184,11 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace; text-align: right; white-space: nowrap;
     }
     .rep-m-sub { font-size: 0.78rem; color: #94a3b8; line-height: 1.6; text-align: left; text-wrap: pretty; }
-    .rep-chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
-    .rep-chip {
-      display: inline-flex; align-items: center; padding: 4px 9px; border-radius: 7px;
-      background: rgba(148,163,184,0.09); border: 1px solid rgba(148,163,184,0.14);
-      font-size: 0.76rem; color: #cbd5e1; line-height: 1.45; text-wrap: pretty;
-    }
-    .rep-note-points { display: flex; flex-direction: column; gap: 7px; }
-    .rep-note-pt {
-      font-size: 0.82rem; color: #cbd5e1; line-height: 1.58; text-align: left; text-wrap: pretty;
-      padding-left: 10px; border-left: 2px solid rgba(56,189,248,0.32);
+    .rep-pt-list { display: flex; flex-direction: column; gap: 7px; }
+    .rep-pt {
+      display: block; font-size: 0.81rem; color: #cbd5e1; line-height: 1.58;
+      text-align: left; text-wrap: pretty;
+      padding-left: 10px; border-left: 2px solid rgba(56,189,248,0.34);
     }
     .rep-mini-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 3px; }
     .rep-mini-cell {
@@ -234,12 +229,12 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap;
     }
     .rep-q-xp.earned { background: rgba(52,211,153,0.18); color: var(--green); }
-    .rep-q-tgts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; }
-    .rep-q-tgt-lbl { font-size: 0.72rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
-    .rep-q-tgt-pill {
-      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 6px;
-      background: rgba(245,196,81,0.12); border: 1px solid rgba(245,196,81,0.24);
-      font-size: 0.75rem; font-weight: 600; color: var(--amber); line-height: 1.4; white-space: nowrap;
+    .rep-q-tgts { display: flex; flex-direction: column; gap: 5px; margin-top: 2px; }
+    .rep-q-tgt-lbl { font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+    .rep-q-tgt-pt {
+      display: block; font-size: 0.78rem; font-weight: 600; color: var(--amber); line-height: 1.55;
+      text-align: left; text-wrap: pretty;
+      padding-left: 10px; border-left: 2px solid rgba(245,196,81,0.48);
     }
     .rep-bounty-clear {
       margin-top: 10px; padding: 8px 12px; border-radius: 8px;
@@ -2287,8 +2282,15 @@
         return out;
       };
 
+      const spaceCjkNum = raw => String(raw || '')
+        // Add clean space between CJK and numbers/letters/operators
+        .replace(/([\u4e00-\u9fff])([A-Za-z0-9≥≤<>~±+])/g, '$1 $2')
+        .replace(/([A-Za-z0-9%])([\u4e00-\u9fff])/g, '$1 $2')
+        .replace(/[ \t]{2,}/g, ' ')
+        .trim();
+
       const tidyInline = raw => {
-        let s = esc(String(raw || ''));
+        let s = esc(spaceCjkNum(raw));
         // Prevent awkward breaks between numbers and units/classifiers (e.g. "5 晚", "1 支水", "2.5L", "20g")
         s = s.replace(/([≥≤<>~±+]?\d+(?:[.:/–-]\d+)?(?:\s*(?:%|hr|min|kg|g|L|次|日|晚|天|週|支水|支|份|項|組|條)))(?![A-Za-z0-9])/g, '<span class="nowrap">$1</span>');
         s = s.replace(/\s(<span class="nowrap">[^<]+<\/span>[)）])/g, '&nbsp;$1');
@@ -2337,10 +2339,10 @@
         return merged;
       };
 
-      const renderChipsHtml = raw => {
-        const chips = splitToChips(raw);
-        if (!chips.length) return '';
-        return `<div class="rep-chip-list">${chips.map(c => `<span class="rep-chip">${tidyInline(c)}</span>`).join('')}</div>`;
+      const renderPointsHtml = raw => {
+        const pts = splitToChips(raw);
+        if (!pts.length) return '';
+        return `<div class="rep-pt-list">${pts.map(p => `<div class="rep-pt">${tidyInline(p)}</div>`).join('')}</div>`;
       };
 
       const renderMetricCard = line => {
@@ -2365,25 +2367,25 @@
               <div class="rep-m-card">
                 <div class="rep-m-lbl">${esc(lbl)}</div>
                 <div class="rep-mini-grid">
-                  ${pairs.map(p => `<div class="rep-mini-cell"><span class="rep-mini-k">${esc(p.k)}</span><span class="rep-mini-v">${esc(p.v)}</span></div>`).join('')}
+                  ${pairs.map(p => `<div class="rep-mini-cell"><span class="rep-mini-k">${esc(p.k)}</span><span class="rep-mini-v">${esc(spaceCjkNum(p.v))}</span></div>`).join('')}
                 </div>
-                ${foot ? renderChipsHtml(foot) : ''}
+                ${foot ? renderPointsHtml(foot) : ''}
               </div>
             `;
           }
           return `
             <div class="rep-m-card">
               <div class="rep-m-lbl">${esc(lbl)}</div>
-              ${renderChipsHtml(rest + (foot ? '，' + foot : ''))}
+              ${renderPointsHtml(rest + (foot ? '，' + foot : ''))}
             </div>
           `;
         }
 
-        // Pattern 2: Metric label + headline numeric value + classified detail chips
+        // Pattern 2: Metric label + headline numeric value + unified 1-point-per-line list
         const metM = line.match(/^([\u4e00-\u9fff]{2,8})\s+([^（(，,；;]+)(.*)$/);
         if (metM && /\d/.test(metM[2])) {
           const lbl = metM[1].trim();
-          const val = metM[2].trim();
+          const val = spaceCjkNum(metM[2].trim());
           const sub = metM[3].trim();
           return `
             <div class="rep-m-card">
@@ -2391,17 +2393,17 @@
                 <span class="rep-m-lbl">${esc(lbl)}</span>
                 <span class="rep-m-val">${esc(val)}</span>
               </div>
-              ${sub ? renderChipsHtml(sub) : ''}
+              ${sub ? renderPointsHtml(sub) : ''}
             </div>
           `;
         }
 
-        // Pattern 3: Narrative note -> split comma clauses into spaced concise point lines
+        // Pattern 3: Narrative note -> unified 1-point-per-line list
         const notePts = splitTopLevel(line, ['，', '；']).map(s => s.trim()).filter(Boolean);
         return `
           <div class="rep-m-card is-note">
-            <div class="rep-note-points">
-              ${notePts.map(pt => `<div class="rep-note-pt">${tidyInline(pt)}</div>`).join('')}
+            <div class="rep-pt-list">
+              ${notePts.map(pt => `<div class="rep-pt">${tidyInline(pt)}</div>`).join('')}
             </div>
           </div>
         `;
@@ -2507,7 +2509,7 @@
           const tgtM = body.match(/[（(]目標[：:]\s*([^）)]+)[）)]\s*$/);
           if (tgtM) {
             const tgtItems = splitTopLevel(tgtM[1], ['、', '；', ';']).map(s => s.trim()).filter(Boolean);
-            targetHtml = `<div class="rep-q-tgts"><span class="rep-q-tgt-lbl">目標</span>${tgtItems.map(t => `<span class="rep-q-tgt-pill">${esc(t)}</span>`).join('')}</div>`;
+            targetHtml = `<div class="rep-q-tgts"><span class="rep-q-tgt-lbl">目標</span>${tgtItems.map(t => `<div class="rep-q-tgt-pt">${tidyInline(t)}</div>`).join('')}</div>`;
             body = body.slice(0, tgtM.index).trim();
           }
           return `
