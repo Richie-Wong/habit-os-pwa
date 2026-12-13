@@ -642,14 +642,56 @@ function revoTriggerDailySave() {
   }
 }
 
-/* ===== Blue-Gold Energy Injection Overlay & Rank-Up Modal ===== */
+/* ===== Deep-Ocean Energy Injection Overlay & Rank-Up / Evolution Ceremony ===== */
+const _REVO_ROLE_KEYS = ['ceo', 'body', 'intellect', 'spiritual'];
+const _REVO_ROLE_LABELS = {
+  ceo: '全人 CEO',
+  body: '體 · BODY',
+  intellect: '智 · INTELLECT',
+  spiritual: '心 · SPIRITUAL'
+};
+
+function _revoCleanRankTitle(name) {
+  return String(name || '').replace(/^Rank\s*\d+\s*[·:\-]\s*/i, '').trim();
+}
+
+function _revoReadAllProgress(dataFallback) {
+  const hud = (typeof window !== 'undefined' && window.__V7_HUD__ && window.__V7_HUD__.allProgress) || null;
+  const roles = (dataFallback && dataFallback.roles) || (typeof STATE !== 'undefined' && STATE && STATE.roles) || null;
+  const out = {};
+  _REVO_ROLE_KEYS.forEach(k => {
+    const p = (hud && hud[k]) || (roles && roles[k]) || null;
+    if (!p) return;
+    const rank = typeof p.rankIdx === 'number' ? p.rankIdx : (typeof p.rank === 'number' ? p.rank : 0);
+    const xp = typeof p.totalXP === 'number' ? p.totalXP : (typeof p.xp === 'number' ? p.xp : 0);
+    const xpToNext = (typeof p.xpPerLv === 'number' && typeof p.curLvXp === 'number')
+      ? Math.max(0, p.xpPerLv - p.curLvXp)
+      : (typeof p.xpToNext === 'number' ? p.xpToNext : (typeof p.xp_to_next === 'number' ? p.xp_to_next : 0));
+    const title = _revoCleanRankTitle(p.curRankName || p.title || p.rank_title || '');
+    out[k] = {
+      rank: rank,
+      level: typeof p.level === 'number' ? p.level : 1,
+      xp: xp,
+      lvPct: typeof p.lvPct === 'number' ? p.lvPct : (typeof p.progress_pct === 'number' ? p.progress_pct : 0),
+      xpToNext: xpToNext,
+      title: title
+    };
+  });
+  return Object.keys(out).length ? out : null;
+}
+
 function revoCaptureSnapshot() {
   try {
-    if (typeof STATE === 'undefined' || !STATE || !STATE.roles) return null;
+    const cur = _revoReadAllProgress(null);
+    if (!cur) return null;
     const snap = {};
-    Object.keys(STATE.roles).forEach(k => {
-      const r = STATE.roles[k];
-      snap[k] = { level: r.level || 1, xp: r.xp || 0, title: r.rank_title || r.title || '' };
+    Object.keys(cur).forEach(k => {
+      snap[k] = {
+        rank: cur[k].rank,
+        level: cur[k].level,
+        xp: cur[k].xp,
+        title: cur[k].title
+      };
     });
     return snap;
   } catch (e) {
@@ -662,40 +704,51 @@ function revoShowInjectResult(prevSnap, newData, isOffline) {
   if (!ov) return;
 
   let xpGain = revoEstimateDailyXp();
+  let evolvedRole = null;
   let leveledUpRole = null;
   let gapText = isOffline
-    ? '已離線暫存佇列，恢復連線後將自動寫入試算表'
-    : '已同步寫入 Google Sheets 並推進四大身份進度';
+    ? '已離線暫存 · 恢復連線後自動同步'
+    : '今日進化數據已同步';
 
-  const bars = { ceo: 72, body: 68, intellect: 78, spiritual: 60 };
+  const bars = { ceo: 0, body: 0, intellect: 0, spiritual: 0 };
 
   try {
-    if (newData && newData.roles) {
-      const roles = newData.roles;
-      const ceo = roles.ceo || roles.overall || Object.values(roles)[0];
+    const cur = _revoReadAllProgress(newData);
+    if (cur) {
+      const ceo = cur.ceo || Object.values(cur)[0];
       if (prevSnap && ceo) {
-        const prevCeo = prevSnap.ceo || prevSnap.overall;
+        const prevCeo = prevSnap.ceo;
         if (prevCeo && typeof ceo.xp === 'number' && ceo.xp > prevCeo.xp) {
           xpGain = Math.round(ceo.xp - prevCeo.xp);
         }
-        Object.keys(roles).forEach(k => {
-          if (!leveledUpRole && prevSnap[k] && roles[k].level > prevSnap[k].level) {
+        _REVO_ROLE_KEYS.forEach(k => {
+          if (!cur[k] || !prevSnap[k]) return;
+          if (!evolvedRole && cur[k].rank > prevSnap[k].rank) {
+            evolvedRole = {
+              roleKey: k,
+              fromRank: prevSnap[k].rank,
+              toRank: cur[k].rank,
+              title: cur[k].title || ''
+            };
+          }
+          if (!leveledUpRole && cur[k].level > prevSnap[k].level) {
             leveledUpRole = {
-              name: k.toUpperCase(),
+              roleKey: k,
               from: prevSnap[k].level,
-              to: roles[k].level,
-              title: roles[k].rank_title || roles[k].title || '新階段解鎖'
+              to: cur[k].level,
+              title: cur[k].title || ''
             };
           }
         });
       }
-      if (ceo && typeof ceo.progress_pct === 'number') bars.ceo = Math.round(ceo.progress_pct);
-      if (roles.body && typeof roles.body.progress_pct === 'number') bars.body = Math.round(roles.body.progress_pct);
-      if (roles.intellect && typeof roles.intellect.progress_pct === 'number') bars.intellect = Math.round(roles.intellect.progress_pct);
-      if (roles.spiritual && typeof roles.spiritual.progress_pct === 'number') bars.spiritual = Math.round(roles.spiritual.progress_pct);
+      _REVO_ROLE_KEYS.forEach(k => {
+        if (cur[k] && typeof cur[k].lvPct === 'number') {
+          bars[k] = Math.round(cur[k].lvPct);
+        }
+      });
 
-      if (!isOffline && ceo && typeof ceo.xp_to_next === 'number' && ceo.xp_to_next > 0) {
-        gapText = `距離 Lv.${(ceo.level || 1) + 1} 尚需 ${Math.round(ceo.xp_to_next)} XP`;
+      if (!isOffline && ceo && typeof ceo.xpToNext === 'number' && ceo.xpToNext > 0) {
+        gapText = `距離 Lv.${(ceo.level || 1) + 1} 尚需 ${Math.round(ceo.xpToNext)} XP`;
       }
     }
   } catch (e) {}
@@ -705,9 +758,13 @@ function revoShowInjectResult(prevSnap, newData, isOffline) {
   const tagEl = document.getElementById('revoInjectTag');
   const xpEl = document.getElementById('revoInjectXp');
   const gapEl = document.getElementById('revoInjectGap');
-  if (tagEl) tagEl.textContent = isOffline ? '[ R.EVO // 離線能量暫存 ]' : '[ R.EVO // 進化能量已注入 ]';
+  if (tagEl) tagEl.textContent = isOffline ? '離線紀錄已暫存' : '進化紀錄已注入';
   if (xpEl) xpEl.textContent = `+${xpGain} XP`;
-  if (gapEl) gapEl.textContent = leveledUpRole ? `能量滿溢，即將觸發 Lv.${leveledUpRole.to} 覺醒` : gapText;
+  if (gapEl) {
+    if (evolvedRole) gapEl.textContent = `能量滿溢 · 即將觸發 RANK ${evolvedRole.toRank} 階級進化`;
+    else if (leveledUpRole) gapEl.textContent = `能量滿溢 · 即將觸發 Lv.${leveledUpRole.to} 等級提升`;
+    else gapEl.textContent = gapText;
+  }
 
   ov.classList.add('show');
   setTimeout(() => {
@@ -719,14 +776,17 @@ function revoShowInjectResult(prevSnap, newData, isOffline) {
     ];
     map.forEach(([bId, tId, pct]) => {
       const b = document.getElementById(bId), t = document.getElementById(tId);
-      if (b) b.style.width = Math.min(100, Math.max(8, pct)) + '%';
-      if (t) t.textContent = Math.min(100, Math.max(0, pct)) + '%';
+      const safePct = Math.min(100, Math.max(0, pct));
+      if (b) b.style.width = Math.max(6, safePct) + '%';
+      if (t) t.textContent = safePct + '%';
     });
   }, 80);
 
   setTimeout(() => {
     ov.classList.remove('show');
-    if (leveledUpRole) {
+    if (evolvedRole) {
+      revoShowEvolution(evolvedRole.roleKey, evolvedRole.fromRank, evolvedRole.toRank, evolvedRole.title);
+    } else if (leveledUpRole) {
       revoShowRankUp(leveledUpRole.from, leveledUpRole.to, leveledUpRole.title);
     }
   }, 2050);
@@ -735,23 +795,65 @@ function revoShowInjectResult(prevSnap, newData, isOffline) {
 function revoShowRankUp(fromLv, toLv, newTitle) {
   const modal = document.getElementById('revoRankModal');
   if (!modal) return;
+  modal.classList.remove('is-evolution');
+  const kicker = document.getElementById('revoRankKicker');
   const jump = document.getElementById('revoRankJump');
   const ttl = document.getElementById('revoRankTitle');
+  if (kicker) kicker.textContent = '等級提升 · LEVEL UP';
   if (jump) jump.textContent = `Lv.${fromLv} → Lv.${toLv}`;
-  if (ttl) ttl.textContent = newTitle ? `解鎖新稱號：${newTitle}` : '階段突破 · 進化完成';
+  if (ttl) ttl.textContent = newTitle ? `稱號：${newTitle}` : '階段突破 · 持續進化';
+  modal.classList.add('show');
+  revoFeedback('rank');
+}
+
+function revoShowEvolution(roleKey, fromRank, toRank, newTitle) {
+  const modal = document.getElementById('revoRankModal');
+  if (!modal) return;
+  const rk = _REVO_ROLE_LABELS[roleKey] ? roleKey : 'ceo';
+  const clamped = Math.max(0, Math.min(5, Number(toRank) || 1));
+  const base = (typeof window !== 'undefined' && window.__REVO_ASSET_BASE__) || './assets/v7/';
+  const portrait = document.getElementById('revoRankPortrait');
+  if (portrait) {
+    portrait.src = `${base}${rk}-r${clamped}.jpg`;
+    portrait.alt = `${_REVO_ROLE_LABELS[rk]} Rank ${clamped}`;
+  }
+  modal.classList.add('is-evolution');
+  const kicker = document.getElementById('revoRankKicker');
+  const jump = document.getElementById('revoRankJump');
+  const ttl = document.getElementById('revoRankTitle');
+  if (kicker) kicker.textContent = '階級進化 · RANK EVOLUTION';
+  if (jump) jump.textContent = `RANK ${fromRank} → RANK ${clamped}`;
+  if (ttl) {
+    const roleLabel = _REVO_ROLE_LABELS[rk] || 'R.EVO';
+    ttl.textContent = newTitle ? `${roleLabel} · 解鎖「${newTitle}」` : `${roleLabel} · 進階形態解鎖`;
+  }
   modal.classList.add('show');
   revoFeedback('rank');
 }
 
 function revoCloseRankUp() {
   const modal = document.getElementById('revoRankModal');
-  if (modal) modal.classList.remove('show');
+  if (modal) modal.classList.remove('show', 'is-evolution');
   revoFeedback('nav');
 }
 
 function revoDemoRankUp() {
-  const curLv = (typeof STATE !== 'undefined' && STATE?.roles?.ceo?.level) || 11;
-  revoShowRankUp(curLv, curLv + 1, '遠航決策者');
+  const rk = (typeof CONFIG !== 'undefined' && CONFIG && CONFIG.activeRole && _REVO_ROLE_LABELS[CONFIG.activeRole])
+    ? CONFIG.activeRole
+    : 'ceo';
+  const curAll = _revoReadAllProgress(null);
+  const realRank = (curAll && curAll[rk] && typeof curAll[rk].rank === 'number') ? curAll[rk].rank : 0;
+  const nextRank = Math.min(5, realRank + 1);
+  const fromRank = nextRank > realRank ? realRank : Math.max(0, nextRank - 1);
+  let nextTitle = '';
+  try {
+    if (typeof getRoleConfig === 'function') {
+      const cfg = getRoleConfig(rk);
+      const rObj = cfg && cfg.ranks && cfg.ranks[nextRank];
+      if (rObj) nextTitle = _revoCleanRankTitle(rObj.name || rObj.title || '');
+    }
+  } catch (e) {}
+  revoShowEvolution(rk, fromRank, nextRank, nextTitle || '進階形態');
 }
 
 /* ===== Auto-Hook into Existing Lifecycle ===== */

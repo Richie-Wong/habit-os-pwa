@@ -165,8 +165,10 @@
     .rep-focus-body { display: flex; flex-direction: column; gap: 10px; text-align: left; }
     .rep-focus-lead { font-size: 0.88rem; font-weight: 700; color: #f8fafc; line-height: 1.6; text-wrap: pretty; }
     .rep-focus-sub {
-      font-size: 0.82rem; color: #cbd5e1; line-height: 1.6; padding-left: 10px;
-      border-left: 2px solid rgba(148,163,184,0.28); text-wrap: pretty;
+      display: block; font-size: 0.82rem; color: #e2e8f0; line-height: 1.6;
+      padding: 6px 10px; border-radius: 0 8px 8px 0;
+      background: rgba(244,63,94,0.06); border-left: 2.5px solid rgba(244,63,94,0.48);
+      text-wrap: pretty;
     }
     .rep-bullets { list-style: none; display: flex; flex-direction: column; gap: 10px; }
     .rep-bullets li { display: flex; align-items: flex-start; gap: 8px; font-size: 0.85rem; color: #cbd5e1; line-height: 1.65; text-wrap: pretty; }
@@ -188,7 +190,8 @@
     .rep-pt {
       display: block; font-size: 0.81rem; color: #cbd5e1; line-height: 1.58;
       text-align: left; text-wrap: pretty;
-      padding-left: 10px; border-left: 2px solid rgba(56,189,248,0.34);
+      padding: 6px 10px; border-radius: 0 8px 8px 0;
+      background: rgba(56,189,248,0.06); border-left: 2.5px solid rgba(56,189,248,0.52);
     }
     .rep-mini-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 3px; }
     .rep-mini-cell {
@@ -203,8 +206,9 @@
     .rep-quest-item { display: flex; flex-direction: column; gap: 10px; padding: 15px 0; border-bottom: 1px solid rgba(148,163,184,0.12); text-align: left; }
     .rep-q-points { display: flex; flex-direction: column; gap: 7px; }
     .rep-q-pt {
-      font-size: 0.85rem; color: var(--text); line-height: 1.62; text-align: left; text-wrap: pretty;
-      padding-left: 10px; border-left: 2px solid color-mix(in srgb, var(--accent) 42%, transparent);
+      display: block; font-size: 0.85rem; color: var(--text); line-height: 1.62; text-align: left; text-wrap: pretty;
+      padding: 6px 10px; border-radius: 0 8px 8px 0;
+      background: rgba(56,189,248,0.06); border-left: 2.5px solid rgba(56,189,248,0.52);
     }
     .rep-quest-item:last-child { border-bottom: none; padding-bottom: 0; }
     .rep-q-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; }
@@ -214,7 +218,11 @@
       color: var(--accent); font-weight: 800; font-size: 0.75rem;
       display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .rep-q-body { font-size: 0.87rem; color: var(--text); line-height: 1.66; text-align: left; text-wrap: pretty; }
+    .rep-q-body {
+      display: block; font-size: 0.85rem; color: var(--text); line-height: 1.62; text-align: left; text-wrap: pretty;
+      padding: 6px 10px; border-radius: 0 8px 8px 0;
+      background: rgba(56,189,248,0.06); border-left: 2.5px solid rgba(56,189,248,0.52);
+    }
     .rep-q-tag {
       display: inline-block; font-size: 0.69rem; font-weight: 700; padding: 2px 7px;
       border-radius: 5px;
@@ -234,7 +242,8 @@
     .rep-q-tgt-pt {
       display: block; font-size: 0.78rem; font-weight: 600; color: var(--amber); line-height: 1.55;
       text-align: left; text-wrap: pretty;
-      padding-left: 10px; border-left: 2px solid rgba(245,196,81,0.48);
+      padding: 5px 10px; border-radius: 0 8px 8px 0;
+      background: rgba(245,196,81,0.07); border-left: 2.5px solid rgba(245,196,81,0.58);
     }
     .rep-bounty-clear {
       margin-top: 10px; padding: 8px 12px; border-radius: 8px;
@@ -484,61 +493,104 @@
     #revoSaveBtn.charging::after { animation: revoShimmer 0.65s ease; }
     @keyframes revoShimmer { to { transform: translateX(120%); } }
 
-    /* Energy Injection Overlay & Rank-Up Modal */
+    /* Energy Injection Overlay & Rank-Up / Evolution Modal */
     #revoInjectOverlay {
       position: fixed; inset: 0; z-index: 950; display: flex; align-items: center; justify-content: center;
-      padding: 20px; background: rgba(2, 6, 18, 0.65); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      padding: 20px; background: rgba(2, 6, 18, 0.68); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
       opacity: 0; visibility: hidden; transition: all 0.24s ease;
     }
     #revoInjectOverlay.show { opacity: 1; visibility: visible; }
     .revo-inject-card {
-      width: 100%; max-width: 340px; border-radius: 20px; padding: 20px; text-align: center;
-      background: linear-gradient(160deg, rgba(11, 24, 52, 0.96), rgba(6, 12, 28, 0.98));
-      border: 1px solid rgba(245, 196, 81, 0.55);
-      box-shadow: 0 0 40px rgba(37, 99, 235, 0.42), 0 0 20px rgba(245, 196, 81, 0.22);
+      width: 100%; max-width: 344px; border-radius: 22px; padding: 22px 20px; text-align: center;
+      background: linear-gradient(165deg, rgba(10, 20, 42, 0.94), rgba(5, 10, 24, 0.97));
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.6), 0 0 26px rgba(0, 212, 255, 0.16);
       transform: scale(0.92); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
     #revoInjectOverlay.show .revo-inject-card { transform: scale(1); }
-    .revo-inject-tag { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; color: #f5c451; margin-bottom: 6px; }
+    .revo-inject-tag {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.16em; color: #7dd3fc;
+      text-transform: uppercase; margin-bottom: 6px;
+    }
     .revo-inject-xp {
-      font-size: 36px; font-weight: 900; line-height: 1.1; margin: 4px 0 8px;
-      background: linear-gradient(90deg, #7dd3fc, #38bdf8, #f5c451);
+      font-size: 38px; font-weight: 900; line-height: 1.08; margin: 4px 0 8px; letter-spacing: -0.01em;
+      background: linear-gradient(90deg, #e0f2fe, #38bdf8 55%, #f5c451);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .revo-inject-gap { font-size: 12px; color: #cbd5e1; margin-bottom: 14px; }
-    .revo-mini-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: left; }
-    .revo-mb-lbl { font-size: 10px; color: var(--muted); margin-bottom: 4px; display: flex; justify-content: space-between; }
-    .revo-mb-track { height: 5px; border-radius: 999px; background: rgba(148,163,184,0.2); overflow: hidden; }
-    .revo-mb-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2563eb, #f5c451); transition: width 0.55s ease; }
+    .revo-inject-gap { font-size: 12.5px; color: #cbd5e1; margin-bottom: 16px; line-height: 1.45; }
+    .revo-mini-bars {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px;
+      text-align: left; padding-top: 12px; border-top: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .revo-mb-lbl {
+      font-size: 11px; color: #94a3b8; margin-bottom: 5px; display: flex; justify-content: space-between;
+      font-weight: 600; font-variant-numeric: tabular-nums;
+    }
+    .revo-mb-lbl span:last-child { color: #e2e8f0; }
+    .revo-mb-track { height: 6px; border-radius: 999px; background: rgba(148, 163, 184, 0.16); overflow: hidden; }
+    .revo-mb-fill { height: 100%; width: 0%; border-radius: 999px; transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+    #revoMbCeo { background: linear-gradient(90deg, #2563eb, #00d4ff 55%, #f5c451); }
+    #revoMbBody { background: linear-gradient(90deg, #059669, #34d399); }
+    #revoMbInt { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+    #revoMbSpi { background: linear-gradient(90deg, #7c3aed, #c084fc); }
 
     #revoRankModal {
       position: fixed; inset: 0; z-index: 980; display: flex; align-items: center; justify-content: center;
-      padding: 24px; background: radial-gradient(circle at 50% 45%, rgba(29,78,216,0.34), rgba(2,5,14,0.95) 68%);
-      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      padding: 24px; background: radial-gradient(circle at 50% 42%, rgba(14, 165, 233, 0.22), rgba(2, 6, 18, 0.94) 68%);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
       opacity: 0; visibility: hidden; transition: all 0.28s ease;
+    }
+    #revoRankModal.is-evolution {
+      background: radial-gradient(circle at 50% 38%, rgba(245, 196, 81, 0.24), rgba(14, 165, 233, 0.14) 36%, rgba(2, 6, 18, 0.96) 72%);
     }
     #revoRankModal.show { opacity: 1; visibility: visible; }
     .revo-rank-box {
-      width: 100%; max-width: 340px; border-radius: 24px; padding: 26px 22px; text-align: center;
-      background: linear-gradient(165deg, rgba(13, 27, 58, 0.96), rgba(4, 8, 20, 0.98));
-      border: 1.5px solid rgba(245, 196, 81, 0.78);
-      box-shadow: 0 0 60px rgba(56, 189, 248, 0.35), 0 0 32px rgba(245, 196, 81, 0.32);
+      position: relative; width: 100%; max-width: 348px; border-radius: 24px; padding: 26px 22px 22px; text-align: center;
+      background: linear-gradient(165deg, rgba(10, 20, 42, 0.95), rgba(4, 9, 22, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.68), 0 0 36px rgba(0, 212, 255, 0.2);
+      transform: translateY(10px) scale(0.96); transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #revoRankModal.show .revo-rank-box { transform: translateY(0) scale(1); }
+    #revoRankModal.is-evolution .revo-rank-box {
+      border-color: rgba(245, 196, 81, 0.68);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 46px rgba(245, 196, 81, 0.26), 0 0 24px rgba(56, 189, 248, 0.18);
     }
     .revo-rank-emblem {
-      width: 76px; height: 76px; margin: 0 auto 14px; border-radius: 20px; overflow: hidden;
-      border: 1.5px solid #f5c451; box-shadow: 0 0 28px rgba(245, 196, 81, 0.45);
+      width: 72px; height: 72px; margin: 0 auto 14px; border-radius: 18px; overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 24px rgba(0, 212, 255, 0.28);
       display: flex; align-items: center; justify-content: center; background: #071126;
     }
-    .revo-rank-kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.16em; color: #f5c451; }
+    #revoRankModal.is-evolution .revo-rank-emblem { display: none; }
+    .revo-rank-portrait {
+      display: none; width: 160px; height: 196px; margin: 0 auto 16px; border-radius: 18px; overflow: hidden;
+      border: 1.5px solid rgba(245, 196, 81, 0.72); background: #050b18;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6), 0 0 34px rgba(245, 196, 81, 0.32);
+    }
+    #revoRankModal.is-evolution .revo-rank-portrait { display: block; }
+    .revo-rank-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+    .revo-rank-kicker {
+      font-size: 11px; font-weight: 800; letter-spacing: 0.18em; color: #7dd3fc; text-transform: uppercase;
+    }
+    #revoRankModal.is-evolution .revo-rank-kicker { color: #f5c451; }
     .revo-rank-jump {
-      font-size: 32px; font-weight: 900; margin: 8px 0 6px;
-      background: linear-gradient(90deg, #fff, #7dd3fc, #f5c451);
+      font-size: 30px; font-weight: 900; margin: 8px 0 6px; letter-spacing: 0.02em;
+      background: linear-gradient(90deg, #ffffff, #7dd3fc 52%, #f5c451);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .revo-rank-title { font-size: 15px; font-weight: 700; color: #e2e8f0; margin-bottom: 18px; }
+    .revo-rank-title { font-size: 14.5px; font-weight: 700; color: #e2e8f0; margin-bottom: 20px; line-height: 1.45; }
     .revo-rank-close {
-      width: 100%; height: 44px; border: none; border-radius: 12px;
-      background: linear-gradient(135deg, #2563eb, #f5c451); color: #030712; font-weight: 800; font-size: 14px; cursor: pointer;
+      width: 100%; height: 44px; border-radius: 12px; cursor: pointer;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(37, 99, 235, 0.28));
+      border: 1px solid rgba(56, 189, 248, 0.45); color: #e0f2fe;
+      font-weight: 700; font-size: 14px; letter-spacing: 0.08em; transition: all 0.18s ease;
+    }
+    .revo-rank-close:active { transform: scale(0.98); }
+    #revoRankModal.is-evolution .revo-rank-close {
+      background: linear-gradient(135deg, rgba(245, 196, 81, 0.24), rgba(14, 165, 233, 0.2));
+      border-color: rgba(245, 196, 81, 0.62); color: #fef3c7;
     }
 
     .revo-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(148,163,184,0.12); }
@@ -570,18 +622,7 @@
   <div id="revoCover" onclick="revoEnterApp()" role="button" tabindex="0" aria-label="進入 R.EVO">
     <div class="revo-cover-halo"></div>
     <div class="revo-cover-emblem">
-      <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="revoCoverGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#00d4ff" />
-            <stop offset="55%" stop-color="#38bdf8" />
-            <stop offset="100%" stop-color="#f5c451" />
-          </linearGradient>
-        </defs>
-        <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" stroke="url(#revoCoverGrad)" stroke-width="2" fill="rgba(0,212,255,0.06)" />
-        <polygon points="32,12 49,22 49,42 32,52 15,42 15,22" stroke="rgba(245,196,81,0.55)" stroke-width="1.2" fill="none" />
-        <path d="M24 41V22h10.5c4.2 0 6.8 2.2 6.8 5.8 0 2.6-1.4 4.5-3.8 5.2L42 41h-4.6l-4-7.3H28V41h-4zm4-10.7h6c2 0 3.2-1 3.2-2.6S36 25.1 34 25.1h-6v5.2z" fill="url(#revoCoverGrad)" />
-      </svg>
+      <img class="revo-cover-icon" src="./icons/icon-180.png?v=2" alt="R.EVO" onerror="this.onerror=null;var b=window.__REVO_ASSET_BASE__||'';if(b)this.src=b.replace(/assets\/v7\/$/,'icons/icon-180.png');" />
     </div>
     <div class="revo-cover-title">R.EVO</div>
     <div class="revo-cover-sub">CHIBO CEO · R. SILVER</div>
@@ -590,6 +631,9 @@
 
   <!-- Stage 3: Minimalist Blue-Gold Shimmer Loader -->
   <div id="revoBootLoader" aria-live="polite">
+    <div class="revo-boot-logo">
+      <img class="revo-cover-icon" src="./icons/icon-180.png?v=2" alt="R.EVO" onerror="this.onerror=null;var b=window.__REVO_ASSET_BASE__||'';if(b)this.src=b.replace(/assets\/v7\/$/,'icons/icon-180.png');" />
+    </div>
     <div class="revo-boot-brand">R.EVO</div>
     <div class="revo-boot-track"><div class="revo-boot-fill" id="revoBootFill"></div></div>
     <div class="revo-boot-msg" id="revoBootMsg">正在同步個人進化數據...</div>
@@ -1049,9 +1093,9 @@
 
   <div id="revoInjectOverlay" onclick="this.classList.remove('show')">
     <div class="revo-inject-card" onclick="event.stopPropagation()">
-      <div class="revo-inject-tag" id="revoInjectTag">[ R.EVO // 進化能量已注入 ]</div>
+      <div class="revo-inject-tag" id="revoInjectTag">進化紀錄已注入</div>
       <div class="revo-inject-xp" id="revoInjectXp">+0 XP</div>
-      <div class="revo-inject-gap" id="revoInjectGap">已同步寫入試算表</div>
+      <div class="revo-inject-gap" id="revoInjectGap">今日進化數據已同步</div>
       <div class="revo-mini-bars">
         <div><div class="revo-mb-lbl"><span>全人</span><span id="revoMbCeoT">—</span></div><div class="revo-mb-track"><div class="revo-mb-fill" id="revoMbCeo"></div></div></div>
         <div><div class="revo-mb-lbl"><span>體</span><span id="revoMbBodyT">—</span></div><div class="revo-mb-track"><div class="revo-mb-fill" id="revoMbBody"></div></div></div>
@@ -1064,12 +1108,12 @@
   <div id="revoRankModal">
     <div class="revo-rank-box">
       <div class="revo-rank-emblem">
-        <svg width="42" height="42" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-          <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" stroke="#f5c451" stroke-width="2.4" fill="rgba(245,196,81,0.08)" />
-          <polygon points="32,16 44,24 44,40 32,48 20,40 20,24" stroke="#00d4ff" stroke-width="1.8" fill="none" />
-        </svg>
+        <img class="revo-cover-icon" src="./icons/icon-180.png?v=2" alt="R.EVO" onerror="this.onerror=null;var b=window.__REVO_ASSET_BASE__||'';if(b)this.src=b.replace(/assets\/v7\/$/,'icons/icon-180.png');" />
       </div>
-      <div class="revo-rank-kicker">[ R.EVO // EVOLUTION UNLOCKED ]</div>
+      <div class="revo-rank-portrait">
+        <img id="revoRankPortrait" src="" alt="Rank Evolution" />
+      </div>
+      <div class="revo-rank-kicker" id="revoRankKicker">等級提升 · LEVEL UP</div>
       <div class="revo-rank-jump" id="revoRankJump">Lv.11 → Lv.12</div>
       <div class="revo-rank-title" id="revoRankTitle">解鎖新稱號</div>
       <button type="button" class="revo-rank-close" onclick="revoCloseRankUp()">繼續進化</button>
