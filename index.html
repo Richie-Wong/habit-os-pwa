@@ -2956,6 +2956,7 @@
       let _v7FxRaf = null;
       let _v7FxKey = '';
       let _v7PreviewRank = null;
+      let _v7PreviewOpen = false;
       let _v7LastRole = null;
       let _v7OvTab = 'today';
       let _v7ActiveImgSlot = 0;
@@ -3388,11 +3389,18 @@
               '<span class="v7-stage-kicker" id="v7StageKicker">ENTREPRENEUR · RANK 0</span>' +
               '<span class="v7-stage-streak" id="v7StageStreak">' + REVO_ICONS.flame + '<span id="v7StreakTxt">0 DAYS</span></span>' +
             '</div>' +
+            '<div class="v7-preview-tray" id="v7PreviewTray" aria-label="階級相框特效預覽">' +
+              '<div class="v7-rank-pills" id="v7RankPills"></div>' +
+            '</div>' +
             '<div class="v7-stage-flanks">' +
-              '<div class="v7-rank-pill" id="v7RankPill" data-v7-nav="armory">' +
+              '<button type="button" class="v7-armory-btn" id="v7ArmoryBtn" aria-label="聖物裝備庫" title="聖物裝備庫">' +
+                '<svg class="revo-ico" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity="0.24" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>' +
+              '</button>' +
+              '<button type="button" class="v7-rank-pill" id="v7RankPill" aria-expanded="false" title="預覽階級相框特效">' +
                 '<span class="v7-rank-dot" id="v7RankDot"></span>' +
                 '<span class="v7-rank-text" id="v7RankText">—</span>' +
-              '</div>' +
+                '<span class="v7-rank-caret" aria-hidden="true">▾</span>' +
+              '</button>' +
             '</div>' +
           '</div>' +
           '<div class="v7-telemetry-deck">' +
@@ -3402,14 +3410,19 @@
               '<div class="v7-xp-row"><span class="v7-xp-lv" id="v7XpLv">LV. 1 / 99</span><span class="v7-xp-meta" id="v7XpMeta"></span></div>' +
               '<div class="v7-xp-track"><div class="v7-xp-fill" id="v7XpFill" style="width:0%"></div></div>' +
             '</div>' +
-            '<div class="v7-rank-strip">' +
-              '<span class="v7-rank-strip-lbl" id="v7RankStripLbl">EVOLUTION ARC</span>' +
-              '<div class="v7-rank-pills" id="v7RankPills"></div>' +
-            '</div>' +
           '</div>';
 
+        const armoryBtn = hero.querySelector('#v7ArmoryBtn');
+        if (armoryBtn) armoryBtn.addEventListener('click', () => navigateV7('armory'));
+
         const rankPill = hero.querySelector('#v7RankPill');
-        if (rankPill) rankPill.addEventListener('click', () => navigateV7('armory'));
+        if (rankPill) {
+          rankPill.addEventListener('click', () => {
+            _v7PreviewOpen = !_v7PreviewOpen;
+            if (typeof revoFeedback === 'function') revoFeedback('switch');
+            renderV7Hero(STATE);
+          });
+        }
 
         const stageEl = hero.querySelector('#v7StageVisual');
         if (stageEl) {
@@ -3436,6 +3449,7 @@
           const rk = (CONFIG && CONFIG.activeRole) || 'ceo';
           if (_v7LastRole !== rk) {
             _v7PreviewRank = null;
+            _v7PreviewOpen = false;
             _v7LastRole = rk;
           }
           const meta = V7_ROLES[rk] || V7_ROLES.ceo;
@@ -3555,12 +3569,18 @@
           if (xpMeta) xpMeta.textContent = cur ? (cur.curLvXp + ' / ' + cur.xpPerLv + ' XP · 轉職 ' + cur.evoPct + '%') : '';
           if (xpFill) xpFill.style.width = (cur ? cur.lvPct : 0) + '%';
 
-          const rankStripLbl = hero.querySelector('#v7RankStripLbl');
-          if (rankStripLbl) rankStripLbl.textContent = isLockedPreview ? '未解鎖階級預覽' : (isPreview ? '已解鎖階級預覽' : 'EVOLUTION ARC');
+          const previewTray = hero.querySelector('#v7PreviewTray');
+          if (previewTray) previewTray.classList.toggle('is-open', _v7PreviewOpen);
+          const rankPillBtn = hero.querySelector('#v7RankPill');
+          if (rankPillBtn) {
+            rankPillBtn.classList.toggle('is-open', _v7PreviewOpen);
+            rankPillBtn.classList.toggle('is-previewing', isPreview);
+            rankPillBtn.setAttribute('aria-expanded', _v7PreviewOpen ? 'true' : 'false');
+          }
 
           const rankPillsEl = hero.querySelector('#v7RankPills');
           if (rankPillsEl) {
-            rankPillsEl.innerHTML = [0, 1, 2, 3, 4, 5].map(r => {
+            const pillsHtml = [0, 1, 2, 3, 4, 5].map(r => {
               const cls = [
                 'v7-rpill',
                 r <= realRank ? 'unlocked' : '',
@@ -3569,6 +3589,8 @@
               ].filter(Boolean).join(' ');
               return '<button type="button" class="' + cls + '" data-v7-preview="' + r + '">R' + r + '</button>';
             }).join('');
+            const resetHtml = isPreview ? '<button type="button" class="v7-rpill v7-rpill-reset" data-v7-reset="1">還原</button>' : '';
+            rankPillsEl.innerHTML = pillsHtml + resetHtml;
             rankPillsEl.querySelectorAll('[data-v7-preview]').forEach(btn => {
               btn.addEventListener('click', () => {
                 const targetR = Number(btn.dataset.v7Preview);
@@ -3577,6 +3599,14 @@
                 renderV7Hero(STATE || data);
               });
             });
+            const resetBtn = rankPillsEl.querySelector('[data-v7-reset]');
+            if (resetBtn) {
+              resetBtn.addEventListener('click', () => {
+                if (typeof revoFeedback === 'function') revoFeedback('nav');
+                _v7PreviewRank = null;
+                renderV7Hero(STATE || data);
+              });
+            }
           }
 
           const fxCanvas = hero.querySelector('#v7FxCanvas');
