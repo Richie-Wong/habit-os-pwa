@@ -1691,10 +1691,39 @@ body.revo-booting #revoSaveDock {
     0 8px 22px rgba(0, 0, 0, 0.5),
     0 0 24px color-mix(in srgb, var(--accent, #00d4ff) 45%, transparent);
 }
-#revoSaveBtn.is-saved {
-  border-color: rgba(52, 211, 153, 0.9);
-  background: linear-gradient(180deg, rgba(16, 62, 52, 0.92) 0%, rgba(6, 24, 22, 0.97) 100%);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), 0 0 20px rgba(52, 211, 153, 0.36);
+#revoSaveBtn.is-success {
+  border-color: rgba(52, 211, 153, 0.92);
+  background: linear-gradient(180deg, rgba(16, 62, 52, 0.94) 0%, rgba(6, 24, 22, 0.98) 100%);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), 0 0 20px rgba(52, 211, 153, 0.38);
+}
+#revoSaveBtn.is-offline {
+  border-color: rgba(56, 189, 248, 0.85);
+  background: linear-gradient(180deg, rgba(14, 38, 68, 0.94) 0%, rgba(7, 17, 36, 0.98) 100%);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), 0 0 18px rgba(56, 189, 248, 0.3);
+}
+
+/* Uniform Tag System: Identical Unselected Glass Color & Strict Equal-Width Grid */
+.quick-chip,
+.quick-chip.preset,
+.quick-chip.cat-chip {
+  background: rgba(15, 27, 48, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  color: #cbd5e1;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.14s ease;
+}
+.quick-chip:hover,
+.quick-chip.preset:hover {
+  background: rgba(22, 40, 70, 0.86);
+  border-color: color-mix(in srgb, var(--accent, #00d4ff) 48%, transparent);
+  color: #f8fafc;
+}
+.quick-chip.on,
+.quick-chip.preset.on,
+.quick-chip.cat-chip.on {
+  background: color-mix(in srgb, var(--accent, #00d4ff) 20%, #0b1830);
+  border-color: color-mix(in srgb, var(--accent, #00d4ff) 85%, #ffffff);
+  color: #ffffff;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent, #00d4ff) 32%, transparent);
 }
 #revoSaveBtn::after {
   display: none;

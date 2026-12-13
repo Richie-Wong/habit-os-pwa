@@ -142,36 +142,41 @@ function revoStopAmbient(immediate) {
   }
 }
 
-/* ===== iOS Anti-Screech Background Mute & Clean Suspend ===== */
+/* ===== Bidirectional iOS Zero-Glitch Audio Lifecycle (Tear-Down on Leave, Clean Rebuild on Return) ===== */
+let _revoReturnTimer = null;
+
 function _revoMuteOnLeave() {
+  if (_revoReturnTimer) { clearTimeout(_revoReturnTimer); _revoReturnTimer = null; }
   try {
-    revoStopAmbient(true);
-    if (_revoAudioCtx && _revoMasterGain) {
-      const now = _revoAudioCtx.currentTime;
-      _revoMasterGain.gain.cancelScheduledValues(now);
-      _revoMasterGain.gain.setTargetAtTime(0.00001, now, 0.008);
-      setTimeout(() => {
-        if (document.visibilityState !== 'visible' && _revoAudioCtx && _revoAudioCtx.state === 'running') {
-          _revoAudioCtx.suspend().catch(() => {});
-        }
-      }, 65);
+    if (_revoAmbientNodes) {
+      const { osc1, osc2, lfo, master } = _revoAmbientNodes;
+      _revoAmbientNodes = null;
+      try { master.gain.value = 0; master.disconnect(); } catch (e) {}
+      try { osc1.stop(); osc2.stop(); lfo.stop(); } catch (e) {}
+    }
+    if (_revoMasterGain) {
+      try { _revoMasterGain.gain.value = 0; _revoMasterGain.disconnect(); } catch (e) {}
+      _revoMasterGain = null;
+    }
+    _revoMasterLP = null;
+    _revoNoiseBuf = null;
+    if (_revoAudioCtx) {
+      const oldCtx = _revoAudioCtx;
+      _revoAudioCtx = null;
+      try { oldCtx.close().catch(() => {}); } catch (e) {}
     }
   } catch (e) {}
 }
 
 function _revoRestoreOnReturn() {
-  try {
-    if (_revoAudioCtx && _revoMasterGain) {
-      const now = _revoAudioCtx.currentTime;
-      _revoAudioCtx.resume().catch(() => {});
-      _revoMasterGain.gain.cancelScheduledValues(now);
-      _revoMasterGain.gain.setValueAtTime(0.0001, now);
-      _revoMasterGain.gain.linearRampToValueAtTime(1.0, now + 0.25);
+  if (_revoReturnTimer) { clearTimeout(_revoReturnTimer); _revoReturnTimer = null; }
+  if (!REVO_PREFS.ambient || !_revoBootState.entered) return;
+  _revoReturnTimer = setTimeout(() => {
+    _revoReturnTimer = null;
+    if (document.visibilityState === 'visible' && REVO_PREFS.ambient && _revoBootState.entered) {
+      revoStartAmbient();
     }
-    if (REVO_PREFS.ambient && _revoBootState.entered) {
-      setTimeout(revoStartAmbient, 180);
-    }
-  } catch (e) {}
+  }, 480);
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -179,9 +184,7 @@ document.addEventListener('visibilitychange', () => {
   else if (document.visibilityState === 'visible') _revoRestoreOnReturn();
 });
 window.addEventListener('pagehide', _revoMuteOnLeave);
-window.addEventListener('blur', () => {
-  if (document.visibilityState !== 'visible') _revoMuteOnLeave();
-});
+document.addEventListener('freeze', _revoMuteOnLeave);
 
 function revoHaptic(tier) {
   if (!REVO_PREFS.haptic) return;
@@ -556,7 +559,7 @@ function revoSetSaveBtnState(state, detail) {
     } else if (_revoSaveState === 'offline') {
       btn.disabled = true;
       btn.classList.add('is-offline');
-      btn.textContent = '已離線暫存（待自動同步）';
+      btn.textContent = detail ? `已離線保存（${detail}）` : '已離線保存（待自動同步）';
     } else if (_revoSaveState === 'error') {
       btn.disabled = true;
       btn.classList.add('is-error');

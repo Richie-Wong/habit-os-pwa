@@ -667,7 +667,7 @@
 
     <!-- Daily Entry -->
     <section id="tab-daily" class="panel">
-      <form id="dailyForm" onsubmit="submitDaily(event)" oninput="updateLiveDailyPreview()" onchange="updateLiveDailyPreview()">
+      <form id="dailyForm" onsubmit="submitDaily(event)" oninput="updateLiveDailyPreview();captureDailyFormDraft()" onchange="updateLiveDailyPreview();captureDailyFormDraft()">
         <div class="card">
           <div class="revo-sec-head">
             <span class="revo-sec-title"><svg class="revo-ico revo-ico-glow" viewBox="0 0 24 24"><polygon fill="currentColor" fill-opacity="0.28" points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>每日進化打卡</span>
@@ -769,8 +769,6 @@
                 <button type="button" class="quick-chip cat-chip" data-cat="AI" onclick="toggleCategory('AI')">AI</button>
                 <button type="button" class="quick-chip cat-chip" data-cat="Engineering" onclick="toggleCategory('Engineering')">Engineering</button>
                 <button type="button" class="quick-chip cat-chip" data-cat="Investment" onclick="toggleCategory('Investment')">Investment</button>
-              </div>
-              <div class="revo-grid-2">
                 <button type="button" class="quick-chip cat-chip" data-cat="German" onclick="toggleCategory('German')">German</button>
                 <button type="button" class="quick-chip cat-chip" data-cat="Reading" onclick="toggleCategory('Reading')">Reading</button>
               </div>
@@ -785,7 +783,7 @@
             </div>
             <div class="revo-group-block">
               <span class="revo-group-label">體 · BODY</span>
-              <div class="revo-grid-2">
+              <div class="revo-grid-3">
                 <button type="button" class="quick-chip cat-chip" data-cat="Health" onclick="toggleCategory('Health')">Health</button>
                 <button type="button" class="quick-chip cat-chip" data-cat="Sport" onclick="toggleCategory('Sport')">Sport</button>
               </div>
@@ -2039,6 +2037,7 @@
         }
         const res = await apiGet('dashboard', force ? { force: '1' } : null);
         if (!res || !res.ok || !res.data) throw new Error((res && res.error) || 'API 回傳異常');
+        if (typeof applyPendingQueueToState === 'function') applyPendingQueueToState(res.data);
         saveCachedDashboard(res.data);
         renderAll(res.data);
         if (force && typeof revoFeedback === 'function') revoFeedback('goal');
@@ -2076,7 +2075,9 @@
 
       const dInput = document.getElementById('d_date');
       if (!dInput.value) dInput.value = todayISO();
-      loadDayIntoForm(dInput.value);
+      const activeEl = document.activeElement;
+      const isTypingDaily = activeEl && (activeEl.id === 'd_insight' || activeEl.id === 'd_remarks' || activeEl.closest && activeEl.closest('#dailyForm'));
+      if (!isTypingDaily) loadDayIntoForm(dInput.value);
       const ibInput = document.getElementById('ib_date');
       if (!ibInput.value) ibInput.value = todayISO();
 
@@ -2483,9 +2484,26 @@
       });
     }
 
+    function captureDailyFormDraft() {
+      const dateStr = document.getElementById('d_date') ? document.getElementById('d_date').value : '';
+      if (!dateStr || typeof saveDailyDraft !== 'function') return;
+      saveDailyDraft(dateStr, {
+        water: valNum('d_water'), breakfast: valNum('d_breakfast'), lunch: valNum('d_lunch'),
+        dinner: valNum('d_dinner'), shake: valNum('d_shake'), read_hr: valNum('d_read'),
+        deep_work_hr: valNum('d_deep_work'), meditation_min: valNum('d_meditation'),
+        sport_hr: valNum('d_sport'), bed: document.getElementById('d_bed').value || null,
+        wake: document.getElementById('d_wake').value || null, german: valNum('d_german'),
+        category: document.getElementById('d_category').value.trim(),
+        remarks: document.getElementById('d_remarks').value.trim(),
+        insight: document.getElementById('d_insight').value.trim()
+      });
+    }
+
     function loadDayIntoForm(dateStr) {
       const logs = (STATE && STATE.daily_logs) || [];
-      const row = logs.find(r => r.date === dateStr);
+      const baseRow = logs.find(r => r.date === dateStr) || null;
+      const draft = (typeof loadDailyDraft === 'function') ? loadDailyDraft(dateStr) : null;
+      const row = (baseRow || draft) ? Object.assign({}, baseRow || {}, draft || {}) : null;
       const setF = (id, v) => { document.getElementById(id).value = (v !== null && v !== undefined) ? v : ''; };
       setF('d_water', row?.water);
       setF('d_breakfast', row?.breakfast);
@@ -2596,7 +2614,7 @@
       const prevSnap = (typeof revoCaptureSnapshot === 'function') ? revoCaptureSnapshot() : null;
       if (typeof revoSetSaveBtnState === 'function') revoSetSaveBtnState('loading');
       else if (btn) btn.disabled = true;
-      st.textContent = '正在同步至雲端...'; st.className = 'status-msg';
+      st.textContent = '正在儲存並同步至雲端...'; st.className = 'status-msg';
       const entry = {
         date: document.getElementById('d_date').value,
         water: valNum('d_water'), breakfast: valNum('d_breakfast'), lunch: valNum('d_lunch'),
@@ -2608,28 +2626,40 @@
         remarks: document.getElementById('d_remarks').value.trim(),
         insight: document.getElementById('d_insight').value.trim()
       };
+
+      // Write-Ahead Safety: immediately persist locally to queue + cache BEFORE network call
+      if (typeof enqueueOp === 'function') enqueueOp({ type: 'daily', entry });
+      if (typeof applyOptimisticDaily === 'function') applyOptimisticDaily(entry, true);
+      const localRoleAfter = (STATE && typeof computeRoleState === 'function') ? computeRoleState(STATE, 'ceo') : null;
+      const estLocalDelta = (prevSnap && typeof prevSnap.ceo?.xp === 'number' && localRoleAfter && typeof localRoleAfter.totalXP === 'number' && localRoleAfter.totalXP > prevSnap.ceo.xp)
+        ? Math.round(localRoleAfter.totalXP - prevSnap.ceo.xp)
+        : (typeof revoEstimateDailyXp === 'function' ? revoEstimateDailyXp() : 0);
+
       try {
         if (!navigator.onLine) throw new Error('offline');
         const res = await apiPost('saveDaily', { entry });
         if (!res || !res.ok || !res.data) throw new Error((res && res.error) || 'API 寫入失敗');
+        if (typeof dequeueDailyByDate === 'function') dequeueDailyByDate(entry.date);
+        if (typeof clearDailyDraft === 'function') clearDailyDraft(entry.date);
+        if (typeof applyPendingQueueToState === 'function') applyPendingQueueToState(res.data);
         saveCachedDashboard(res.data);
         const prevXp = prevSnap?.ceo?.xp;
         const nextXp = res.data?.roles?.ceo?.xp;
-        const deltaXp = (typeof prevXp === 'number' && typeof nextXp === 'number' && nextXp >= prevXp)
+        const deltaXp = (typeof prevXp === 'number' && typeof nextXp === 'number' && nextXp > prevXp)
           ? Math.round(nextXp - prevXp)
-          : (typeof revoEstimateDailyXp === 'function' ? revoEstimateDailyXp() : 0);
+          : estLocalDelta;
         st.textContent = '已同步寫入雲端'; st.className = 'status-msg ok';
         renderAll(res.data);
         if (typeof revoSetSaveBtnState === 'function') revoSetSaveBtnState('success', deltaXp > 0 ? `+${deltaXp} XP` : '已更新');
         else if (btn) btn.disabled = false;
         if (typeof revoShowInjectResult === 'function') revoShowInjectResult(prevSnap, res.data, false);
       } catch (err) {
-        const isOffline = !navigator.onLine || String(err?.message || '').toLowerCase().includes('offline');
-        enqueueOp({ type: 'daily', entry });
-        applyOptimisticDaily(entry);
-        st.textContent = isOffline ? '已離線暫存，恢復連線後將自動同步' : '連線異常，已先離線暫存';
+        if (typeof clearDailyDraft === 'function') clearDailyDraft(entry.date);
+        if (STATE) renderAll(STATE);
+        st.textContent = '已安全保存於手機，恢復連線後將自動同步';
         st.className = 'status-msg ok';
-        if (typeof revoSetSaveBtnState === 'function') revoSetSaveBtnState(isOffline ? 'offline' : 'error', isOffline ? '' : '同步異常，已離線暫存');
+        const xpTag = estLocalDelta > 0 ? `+${estLocalDelta} XP` : '已更新';
+        if (typeof revoSetSaveBtnState === 'function') revoSetSaveBtnState('offline', xpTag);
         else if (btn) btn.disabled = false;
         if (typeof revoShowInjectResult === 'function') revoShowInjectResult(prevSnap, STATE, true);
       }

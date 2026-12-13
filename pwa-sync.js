@@ -31,12 +31,77 @@ function getSyncQueue() {
   } catch (e) { return []; }
 }
 
+const LS_DRAFT_PREFIX = 'revo_daily_draft_v1_';
+
+function saveDailyDraft(dateStr, draftObj) {
+  if (!dateStr || !draftObj) return;
+  try { localStorage.setItem(LS_DRAFT_PREFIX + dateStr, JSON.stringify(draftObj)); } catch (e) {}
+}
+
+function loadDailyDraft(dateStr) {
+  if (!dateStr) return null;
+  try {
+    const raw = localStorage.getItem(LS_DRAFT_PREFIX + dateStr);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+
+function clearDailyDraft(dateStr) {
+  if (!dateStr) return;
+  try { localStorage.removeItem(LS_DRAFT_PREFIX + dateStr); } catch (e) {}
+}
+
 function setSyncQueue(arr) {
   try {
     if (!arr || !arr.length) localStorage.removeItem(LS_QUEUE);
     else localStorage.setItem(LS_QUEUE, JSON.stringify(arr));
   } catch (e) {}
   updateQueueBadgeUI();
+}
+
+function dequeueDailyByDate(dateStr) {
+  if (!dateStr) return;
+  const q = getSyncQueue().filter(x => !(x.type === 'daily' && x.entry && x.entry.date === dateStr));
+  setSyncQueue(q);
+}
+
+function mergeDailyEntryIntoData(data, entry) {
+  if (!data || !entry || !entry.date) return;
+  const logs = data.daily_logs || [];
+  let row = logs.find(r => r.date === entry.date);
+  if (!row) {
+    row = { date: entry.date };
+    logs.push(row);
+    logs.sort((a, b) => a.date.localeCompare(b.date));
+  }
+  const fields = ['water','breakfast','lunch','dinner','shake','read_hr','deep_work_hr','meditation_min','sport_hr','bed','wake','german','category','remarks','insight'];
+  fields.forEach(fld => {
+    if (entry[fld] !== null && entry[fld] !== undefined && entry[fld] !== '') row[fld] = entry[fld];
+  });
+  const prot = (Number(row.breakfast) || 0) + (Number(row.lunch) || 0) + (Number(row.dinner) || 0) + (Number(row.shake) || 0);
+  if (prot > 0) row.protein = Math.round(prot);
+  if (typeof calcSleepHrs === 'function') {
+    const sl = calcSleepHrs(row.bed, row.wake);
+    if (sl !== null) row.sleep = sl;
+  }
+  data.daily_logs = logs;
+}
+
+function applyPendingQueueToState(data) {
+  if (!data) return data;
+  const q = getSyncQueue();
+  if (!q.length) return data;
+  q.forEach(item => {
+    if (item.type === 'daily' && item.entry) {
+      mergeDailyEntryIntoData(data, item.entry);
+    } else if (item.type === 'inbody' && item.entry) {
+      data.inbody_logs = data.inbody_logs || [];
+      if (!data.inbody_logs.some(x => x.date === item.entry.date && x.weight === item.entry.weight)) {
+        data.inbody_logs.push(item.entry);
+      }
+    }
+  });
+  return data;
 }
 
 function updateQueueBadgeUI() {
@@ -79,26 +144,12 @@ function enqueueOp(op) {
   setSyncQueue(q);
 }
 
-function applyOptimisticDaily(entry) {
-  if (!STATE || !entry || !entry.date) return;
-  const logs = STATE.daily_logs || [];
-  let row = logs.find(r => r.date === entry.date);
-  if (!row) {
-    row = { date: entry.date };
-    logs.push(row);
-    logs.sort((a, b) => a.date.localeCompare(b.date));
-  }
-  const fields = ['water','breakfast','lunch','dinner','shake','read_hr','deep_work_hr','meditation_min','sport_hr','bed','wake','german','category','remarks','insight'];
-  fields.forEach(f => {
-    if (entry[f] !== null && entry[f] !== undefined && entry[f] !== '') row[f] = entry[f];
-  });
-  const prot = (Number(row.breakfast) || 0) + (Number(row.lunch) || 0) + (Number(row.dinner) || 0) + (Number(row.shake) || 0);
-  if (prot > 0) row.protein = Math.round(prot);
-  const sl = calcSleepHrs(row.bed, row.wake);
-  if (sl !== null) row.sleep = sl;
-  STATE.daily_logs = logs;
+function applyOptimisticDaily(entry, skipRender) {
+  if (!entry || !entry.date) return;
+  if (!STATE) STATE = loadCachedDashboard() || { daily_logs: [], inbody_logs: [], gym_months: [], targets: {}, system_config: {} };
+  mergeDailyEntryIntoData(STATE, entry);
   saveCachedDashboard(STATE);
-  renderAll(STATE);
+  if (!skipRender) renderAll(STATE);
 }
 
 function applyOptimisticInBody(entry) {
@@ -112,6 +163,23 @@ function applyOptimisticInBody(entry) {
   renderAll(STATE);
 }
 
+async function _revoFetchJson(url, opts, timeoutMs) {
+  const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs || 8500) : null;
+  try {
+    const res = await fetch(url, Object.assign({}, opts, ctrl ? { signal: ctrl.signal } : {}));
+    const txt = await res.text();
+    let json = null;
+    try { json = JSON.parse(txt); } catch (e) { throw new Error('伺服器回應格式異常（可能網絡受限）'); }
+    return json;
+  } catch (err) {
+    if (err && err.name === 'AbortError') throw new Error('連線超時（已切換離線保護）');
+    throw err;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 async function apiGet(action, extraParams) {
   const creds = getApiCreds();
   if (!creds.url || !creds.key) throw new Error('尚未設定 API 連線');
@@ -121,8 +189,7 @@ async function apiGet(action, extraParams) {
   if (extraParams) {
     Object.entries(extraParams).forEach(([k, v]) => u.searchParams.set(k, String(v)));
   }
-  const res = await fetch(u.toString(), { method: 'GET', redirect: 'follow' });
-  const json = await res.json();
+  const json = await _revoFetchJson(u.toString(), { method: 'GET', redirect: 'follow' }, 8500);
   if (!json || !json.ok) throw new Error((json && json.error) || 'API 回應異常');
   return json;
 }
@@ -131,13 +198,12 @@ async function apiPost(action, payloadObj) {
   const creds = getApiCreds();
   if (!creds.url || !creds.key) throw new Error('尚未設定 API 連線');
   const body = Object.assign({ action, key: creds.key }, payloadObj || {});
-  const res = await fetch(creds.url, {
+  const json = await _revoFetchJson(creds.url, {
     method: 'POST',
     redirect: 'follow',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify(body)
-  });
-  const json = await res.json();
+  }, 8500);
   if (!json || !json.ok) throw new Error((json && json.error) || '寫入失敗');
   return json;
 }
