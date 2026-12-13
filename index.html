@@ -159,14 +159,34 @@
     .rep-kpi-badge.ok { color: var(--green); }
     .rep-kpi-badge.warn { color: var(--amber); }
     .rep-kpi-badge.bad { color: var(--rose); }
-    .rep-focus-item { padding-left: 12px; border-left: 3px solid var(--accent); }
-    .rep-focus-item.bad { border-left-color: var(--rose); }
-    .rep-focus-title { font-size: 0.78rem; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+    .rep-focus-item { padding: 11px 13px; border-left: 3px solid var(--accent); background: rgba(15,23,42,0.45); border-radius: 0 10px 10px 0; }
+    .rep-focus-item.bad { border-left-color: var(--rose); background: rgba(244,63,94,0.06); }
+    .rep-focus-title { font-size: 0.76rem; font-weight: 800; color: var(--text); margin-bottom: 6px; letter-spacing: 0.02em; }
+    .rep-focus-body { display: flex; flex-direction: column; gap: 6px; font-size: 0.86rem; color: #e2e8f0; line-height: 1.68; text-align: left; text-wrap: pretty; }
     .rep-bullets { list-style: none; display: flex; flex-direction: column; gap: 9px; }
-    .rep-bullets li { display: flex; align-items: flex-start; gap: 9px; font-size: 0.85rem; color: #cbd5e1; line-height: 1.65; }
-    .rep-row-ico { min-width: 18px; text-align: center; color: var(--accent); line-height: 1.65; flex-shrink: 0; }
-    .rep-row-txt { flex: 1; }
-    .rep-row-txt strong { color: var(--text); font-weight: 700; }
+    .rep-bullets li { display: flex; align-items: flex-start; gap: 8px; font-size: 0.85rem; color: #cbd5e1; line-height: 1.65; text-wrap: pretty; }
+    .rep-m-list { display: flex; flex-direction: column; gap: 8px; }
+    .rep-m-card {
+      padding: 10px 12px; border-radius: 10px;
+      background: rgba(15,23,42,0.52); border: 1px solid rgba(148,163,184,0.12);
+      display: flex; flex-direction: column; gap: 5px; text-align: left;
+    }
+    .rep-m-card.is-note { background: rgba(15,23,42,0.34); border-style: dashed; }
+    .rep-m-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .rep-m-lbl { font-size: 0.84rem; font-weight: 700; color: var(--text); flex-shrink: 0; }
+    .rep-m-val {
+      font-size: 0.94rem; font-weight: 800; color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; text-align: right; white-space: nowrap;
+    }
+    .rep-m-sub { font-size: 0.78rem; color: #94a3b8; line-height: 1.58; text-align: left; text-wrap: pretty; }
+    .rep-m-note { font-size: 0.82rem; color: #cbd5e1; line-height: 1.62; text-align: left; text-wrap: pretty; }
+    .rep-mini-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 3px; }
+    .rep-mini-cell {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 6px;
+      padding: 5px 8px; border-radius: 7px; background: rgba(148,163,184,0.08);
+    }
+    .rep-mini-k { font-size: 0.75rem; color: #94a3b8; white-space: nowrap; }
+    .rep-mini-v { font-size: 0.8rem; font-weight: 700; color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; }
     .rep-sec-hdr-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; }
     .rep-sec-sub { font-size: 0.73rem; color: var(--amber); font-weight: 600; }
     .rep-quest-list { display: flex; flex-direction: column; }
@@ -179,7 +199,7 @@
       color: var(--accent); font-weight: 800; font-size: 0.75rem;
       display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .rep-q-body { font-size: 0.87rem; color: var(--text); line-height: 1.65; text-align: left; }
+    .rep-q-body { font-size: 0.87rem; color: var(--text); line-height: 1.66; text-align: left; text-wrap: pretty; }
     .rep-q-tag {
       display: inline-block; font-size: 0.69rem; font-weight: 700; padding: 2px 7px;
       border-radius: 5px;
@@ -194,7 +214,13 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap;
     }
     .rep-q-xp.earned { background: rgba(52,211,153,0.18); color: var(--green); }
-    .rep-q-tgt { display: block; font-size: 0.78rem; color: var(--amber); line-height: 1.5; text-align: left; }
+    .rep-q-tgts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; }
+    .rep-q-tgt-lbl { font-size: 0.72rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .rep-q-tgt-pill {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 6px;
+      background: rgba(245,196,81,0.12); border: 1px solid rgba(245,196,81,0.24);
+      font-size: 0.75rem; font-weight: 600; color: var(--amber); line-height: 1.4; white-space: nowrap;
+    }
     .rep-bounty-clear {
       margin-top: 10px; padding: 8px 12px; border-radius: 8px;
       background: rgba(245,196,81,0.12); border: 1px solid rgba(245,196,81,0.35);
@@ -2241,18 +2267,81 @@
         return out;
       };
 
-      const formatBulletLine = line => {
-        // Only bold genuine short Chinese/label prefixes before a colon (never inside times like 01:00)
-        const colonM = line.match(/^([\u4e00-\u9fff]{2,10}(?:[（(][^）)]{1,10}[）)])?)[：:](\s*.+)$/);
-        if (colonM) {
-          return `<strong>${esc(colonM[1])}：</strong>${esc(colonM[2].trimStart())}`;
+      const tidyInline = raw => {
+        let s = esc(String(raw || ''));
+        // Prevent awkward breaks between numbers and units/classifiers (e.g. "5 晚", "1 支水", "2.5L", "20g")
+        s = s.replace(/([≥≤<>~±+]?\d+(?:[.:/–-]\d+)?(?:\s*(?:%|hr|min|kg|g|L|次|日|晚|天|週|支水|支|份|項|組|條)))(?![A-Za-z0-9])/g, '<span class="nowrap">$1</span>');
+        s = s.replace(/\s(<span class="nowrap">[^<]+<\/span>[)）])/g, '&nbsp;$1');
+        return s;
+      };
+
+      const cleanSubText = raw => {
+        let s = String(raw || '').trim().replace(/^[，,、；;：:]+/, '').trim();
+        // Strip single outer full-width/half-width parentheses wrapper
+        if ((s.startsWith('（') && s.endsWith('）')) || (s.startsWith('(') && s.endsWith(')'))) {
+          const inner = s.slice(1, -1).trim();
+          if (!inner.includes('）') && !inner.includes(')')) s = inner;
         }
-        // Only bold leading Chinese metric labels followed by space + value (never English phrases like Gym Database)
-        const leadM = line.match(/^([\u4e00-\u9fff]{2,8})\s+(.+)$/);
-        if (leadM) {
-          return `<strong>${esc(leadM[1])}</strong> ${esc(leadM[2])}`;
+        // Clean comma separators between short clauses into airy middle dots
+        s = s.replace(/[，,]\s*/g, ' · ');
+        return tidyInline(s);
+      };
+
+      const renderMetricCard = line => {
+        // Pattern 1: Colon breakdown (e.g. "分餐均值：早餐 14.3g、午餐 34.3g...")
+        const colM = line.match(/^([\u4e00-\u9fff]{2,10})[：:]\s*(.+)$/);
+        if (colM) {
+          const lbl = colM[1];
+          let rest = colM[2].trim();
+          let foot = '';
+          const footM = rest.match(/[（(]([^）)]+)[）)]\s*$/);
+          if (footM) {
+            foot = footM[1].trim();
+            rest = rest.slice(0, footM.index).trim();
+          }
+          const segs = splitTopLevel(rest, ['、', '，', ',']).map(s => s.trim()).filter(Boolean);
+          const pairs = segs.map(seg => {
+            const pm = seg.match(/^([^\s\d]{1,8})\s+(.+)$/);
+            return pm ? { k: pm[1], v: pm[2] } : null;
+          }).filter(Boolean);
+          if (pairs.length >= 2 && pairs.length === segs.length) {
+            return `
+              <div class="rep-m-card">
+                <div class="rep-m-lbl">${esc(lbl)}</div>
+                <div class="rep-mini-grid">
+                  ${pairs.map(p => `<div class="rep-mini-cell"><span class="rep-mini-k">${esc(p.k)}</span><span class="rep-mini-v">${esc(p.v)}</span></div>`).join('')}
+                </div>
+                ${foot ? `<div class="rep-m-sub">${cleanSubText(foot)}</div>` : ''}
+              </div>
+            `;
+          }
+          return `
+            <div class="rep-m-card">
+              <div class="rep-m-lbl">${esc(lbl)}</div>
+              <div class="rep-m-sub">${tidyInline(rest)}${foot ? ` · ${cleanSubText(foot)}` : ''}</div>
+            </div>
+          `;
         }
-        return esc(line);
+
+        // Pattern 2: Metric label + headline numeric value + optional detail (e.g. "蛋白質均值 95.7g（...）")
+        const metM = line.match(/^([\u4e00-\u9fff]{2,8})\s+([^（(，,；;]+)(.*)$/);
+        if (metM && /\d/.test(metM[2])) {
+          const lbl = metM[1].trim();
+          const val = metM[2].trim();
+          const sub = metM[3].trim();
+          return `
+            <div class="rep-m-card">
+              <div class="rep-m-top">
+                <span class="rep-m-lbl">${esc(lbl)}</span>
+                <span class="rep-m-val">${esc(val)}</span>
+              </div>
+              ${sub ? `<div class="rep-m-sub">${cleanSubText(sub)}</div>` : ''}
+            </div>
+          `;
+        }
+
+        // Pattern 3: Narrative note (e.g. "Gym Database 最新紀錄停於...")
+        return `<div class="rep-m-card is-note"><div class="rep-m-note">${tidyInline(line)}</div></div>`;
       };
 
       const toBullets = txt => {
@@ -2260,7 +2349,15 @@
           .map(s => s.replace(/^[\s•·\-–—]+/, '').trim())
           .filter(Boolean);
         if (!items.length) return '';
-        return `<ul class="rep-bullets">${items.map(line => `<li><span class="rep-row-ico">·</span><span class="rep-row-txt">${formatBulletLine(line)}</span></li>`).join('')}</ul>`;
+        return `<div class="rep-m-list">${items.map(renderMetricCard).join('')}</div>`;
+      };
+
+      const toFocusLines = txt => {
+        const items = splitTopLevel(txt, ['\n', '；', '。', '|', '｜'])
+          .map(s => s.replace(/^[\s•·\-–—]+/, '').trim())
+          .filter(Boolean);
+        if (!items.length) return '';
+        return `<div class="rep-focus-body">${items.map(line => `<div>${tidyInline(line)}</div>`).join('')}</div>`;
       };
 
       const renderKpiRow = raw => {
@@ -2323,9 +2420,10 @@
           const topBadge = i === 0 ? '<span class="rep-q-tag top">優先突破</span>' : '';
           const xpBadge = `<span class="rep-q-xp ${isDone ? 'earned' : ''}">${isDone ? '+150 XP 已領取' : '賞金 +150 XP'}</span>`;
           let targetHtml = '';
-          const tgtM = body.match(/[（(](目標[：:][^）)]+)[）)]\s*$/);
+          const tgtM = body.match(/[（(]目標[：:]\s*([^）)]+)[）)]\s*$/);
           if (tgtM) {
-            targetHtml = `<span class="rep-q-tgt">${esc(tgtM[1])}</span>`;
+            const tgtItems = splitTopLevel(tgtM[1], ['、', '；', ';']).map(s => s.trim()).filter(Boolean);
+            targetHtml = `<div class="rep-q-tgts"><span class="rep-q-tgt-lbl">目標</span>${tgtItems.map(t => `<span class="rep-q-tgt-pill">${esc(t)}</span>`).join('')}</div>`;
             body = body.slice(0, tgtM.index).trim();
           }
           return `
@@ -2337,7 +2435,7 @@
                 </div>
                 ${xpBadge}
               </div>
-              <div class="rep-q-body">${esc(body)}</div>
+              <div class="rep-q-body">${tidyInline(body)}</div>
               ${targetHtml}
             </div>
           `;
@@ -2410,7 +2508,7 @@
               ${(diag.bottleneck || diag.fallback) ? `
                 <div class="rep-focus-item ${diag.bottleneck ? 'bad' : ''}">
                   <div class="rep-focus-title">${diag.bottleneck ? '本週核心瓶頸' : '系統診斷'}</div>
-                  ${toBullets(diag.bottleneck || diag.fallback)}
+                  ${toFocusLines(diag.bottleneck || diag.fallback)}
                 </div>
               ` : ''}
 
