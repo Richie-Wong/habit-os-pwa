@@ -1926,8 +1926,9 @@
       });
 
       // Role-Specific Daily Quest List
-      const latest = logs[logs.length - 1] || null;
-      document.getElementById('questDate').textContent = latest ? latest.date : '尚無紀錄';
+      const todayStr = todayISO();
+      const latest = logs.find(x => x.date === todayStr) || null;
+      document.getElementById('questDate').textContent = latest ? todayStr : `${todayStr} · 未打卡`;
       const buffFor = q => {
         let pct = Math.round(((titleData.buffs[q] || 0) + (titleData.buffs.global || 0)) * 100);
         eq.forEach(id => {
@@ -2988,9 +2989,9 @@
       function getTodayRec(data) {
         const logs = (data && data.daily_logs) || [];
         if (!logs.length) return {};
-        const dEl = document.getElementById('d_date');
-        const dt = (dEl && dEl.value) || logs[logs.length - 1].date;
-        return logs.find(x => x.date === dt) || logs[logs.length - 1] || {};
+        const dt = typeof todayISO === 'function' ? todayISO() : '';
+        if (!dt) return {};
+        return logs.find(x => x.date === dt) || {};
       }
 
       function stripRankPrefix(txt) {
