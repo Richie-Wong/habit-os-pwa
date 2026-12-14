@@ -171,4 +171,11 @@ document.addEventListener('DOMContentLoaded', () => {
       return origRank.apply(this, arguments);
     };
   }
+  if (typeof window.revoShowEvolution === 'function') {
+    const origEvo = window.revoShowEvolution;
+    window.revoShowEvolution = function () {
+      RevoFxV6.fireShockwave(true);
+      return origEvo.apply(this, arguments);
+    };
+  }
 });

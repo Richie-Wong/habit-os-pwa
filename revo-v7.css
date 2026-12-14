@@ -264,7 +264,6 @@ body.revo-booting #revoSaveDock {
   position: fixed;
   top: calc(72px + env(safe-area-inset-top, 0px));
   bottom: auto;
-  pointer-events: none;
   left: 50%;
   right: auto;
   transform: translateX(-50%);
@@ -320,19 +319,6 @@ body.revo-booting #revoSaveDock {
   box-shadow: 0 0 18px color-mix(in srgb, var(--accent, #00d4ff) 34%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
-.btn-primary {
-  background: linear-gradient(135deg, var(--accent, #00d4ff) 0%, color-mix(in srgb, var(--accent, #00d4ff) 55%, #1d4ed8) 100%);
-  color: #030712;
-  border: 1px solid color-mix(in srgb, var(--accent, #00d4ff) 70%, #ffffff);
-  font-weight: 800;
-  box-shadow: 0 0 18px color-mix(in srgb, var(--accent, #00d4ff) 36%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
-}
-.btn-primary:hover {
-  filter: brightness(1.08);
-  box-shadow: 0 0 24px color-mix(in srgb, var(--accent, #00d4ff) 52%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-}
-.btn-primary:active { transform: scale(0.97); }
 
 /* =====================================================================
    3. Floating Frosted-Glass Top Identity Bar (Overview Only / Compact Dot)
@@ -855,20 +841,22 @@ body.revo-booting #revoSaveDock {
 }
 
 .v7-armory-btn {
+  -webkit-appearance: none;
+  appearance: none;
   pointer-events: auto;
   width: 36px;
   height: 36px;
   padding: 0;
   border-radius: 999px;
-  background: var(--v7-glass);
+  background: rgba(6, 12, 26, 0.78);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid color-mix(in srgb, var(--v7-role-accent) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--v7-role-accent) 48%, rgba(255, 255, 255, 0.14));
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.18),
     0 0 16px color-mix(in srgb, var(--v7-role-accent) 24%, transparent),
     0 10px 24px rgba(0, 0, 0, 0.5);
-  color: #e2e8f0;
+  color: color-mix(in srgb, var(--v7-role-accent) 88%, #ffffff);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -896,15 +884,17 @@ body.revo-booting #revoSaveDock {
   left: 14px;
   right: 14px;
   bottom: 58px;
-  z-index: 7;
+  z-index: 8;
   display: flex;
   justify-content: flex-end;
   pointer-events: none;
+  visibility: hidden;
   opacity: 0;
   transform: translateY(8px) scale(0.96);
-  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.2s ease;
 }
 .v7-preview-tray.is-open {
+  visibility: visible;
   opacity: 1;
   transform: translateY(0) scale(1);
 }
@@ -929,10 +919,13 @@ body.revo-booting #revoSaveDock {
 }
 
 .v7-rank-pill {
+  -webkit-appearance: none;
+  appearance: none;
   pointer-events: auto;
-  padding: 7px 12px 7px 14px;
+  height: 36px;
+  padding: 0 12px 0 14px;
   border-radius: 999px;
-  background: var(--v7-glass);
+  background: rgba(6, 12, 26, 0.78);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border: 1px solid color-mix(in srgb, var(--v7-role-accent) 55%, transparent);
@@ -940,6 +933,7 @@ body.revo-booting #revoSaveDock {
     inset 0 1px 0 rgba(255, 255, 255, 0.18),
     0 0 16px color-mix(in srgb, var(--v7-role-accent) 26%, transparent),
     0 10px 24px rgba(0, 0, 0, 0.5);
+  color: #f8fafc;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -980,9 +974,9 @@ body.revo-booting #revoSaveDock {
 .v7-rank-caret {
   font-size: 10px;
   line-height: 1;
-  color: #cbd5e1;
-  opacity: 0.85;
-  transition: transform 0.2s ease;
+  color: color-mix(in srgb, var(--v7-role-accent) 82%, #ffffff);
+  opacity: 0.9;
+  transition: transform 0.2s ease, color 0.2s ease;
 }
 .v7-rank-pill.is-open .v7-rank-caret {
   transform: rotate(180deg);
@@ -1283,29 +1277,15 @@ body.revo-booting #revoSaveDock {
   50% { transform: translateY(-50%) scale(1.25); opacity: 1; }
 }
 
-/* Compact 6-Rank Evolution Preview Bar */
-.v7-rank-strip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  margin-top: 10px;
-  padding-top: 9px;
-  border-top: 1px solid rgba(56, 189, 248, 0.12);
-}
-.v7-rank-strip-lbl {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: #94a3b8;
-  white-space: nowrap;
-}
+/* Compact 6-Rank Evolution Preview Pills */
 .v7-rank-pills {
   display: flex;
   align-items: center;
   gap: 5px;
 }
 .v7-rpill {
+  -webkit-appearance: none;
+  appearance: none;
   padding: 4px 8px;
   border-radius: 999px;
   border: 1px solid rgba(56, 189, 248, 0.18);
@@ -1889,21 +1869,24 @@ body.revo-booting #revoSaveDock {
 /* Uniform Tag System: Identical Unselected Glass Color & Strict Equal-Width Grid */
 .quick-chip,
 .quick-chip.preset,
-.quick-chip.cat-chip {
+.quick-chip.cat-chip,
+.quick-chip.freeze-chip {
   background: rgba(15, 27, 48, 0.72);
   border: 1px solid rgba(148, 163, 184, 0.22);
   color: #cbd5e1;
   transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.14s ease;
 }
 .quick-chip:hover,
-.quick-chip.preset:hover {
+.quick-chip.preset:hover,
+.quick-chip.freeze-chip:hover {
   background: rgba(22, 40, 70, 0.86);
   border-color: color-mix(in srgb, var(--accent, #00d4ff) 48%, transparent);
   color: #f8fafc;
 }
 .quick-chip.on,
 .quick-chip.preset.on,
-.quick-chip.cat-chip.on {
+.quick-chip.cat-chip.on,
+.quick-chip.freeze-chip.on {
   background: color-mix(in srgb, var(--accent, #00d4ff) 20%, #0b1830);
   border-color: color-mix(in srgb, var(--accent, #00d4ff) 85%, #ffffff);
   color: #ffffff;

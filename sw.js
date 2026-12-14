@@ -1,4 +1,4 @@
-const CACHE_NAME = 'r-evo-pwa-v7-5-4';
+const CACHE_NAME = 'r-evo-pwa-v7-5-5';
 const APP_SHELL = [
   './',
   './index.html',
@@ -31,6 +31,8 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const req = event.request;
+  if (req.method !== 'GET') return;
+
   const url = new URL(req.url);
 
   // Never cache Apps Script API calls — those use localStorage cache + Pending Sync Queue
@@ -38,21 +40,24 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Network-first for HTML so updates propagate smoothly, falling back to cache offline
-  if (req.mode === 'navigate' || url.pathname.endsWith('index.html')) {
+  // Network-first for HTML & same-origin code/config assets so CSS/JS always stay in sync with HTML
+  const isSameOriginCode = url.origin === self.location.origin && /\.(html|css|js|json)$/i.test(url.pathname);
+  if (req.mode === 'navigate' || isSameOriginCode) {
     event.respondWith(
       fetch(req)
         .then(res => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then(c => c.put(req, clone));
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then(c => c.put(req, clone));
+          }
           return res;
         })
-        .catch(() => caches.match('./index.html'))
+        .catch(() => caches.match(req).then(cached => cached || (req.mode === 'navigate' ? caches.match('./index.html') : undefined)))
     );
     return;
   }
 
-  // Cache-first for static assets & Chart.js CDN
+  // Cache-first for static media assets & Chart.js CDN
   event.respondWith(
     caches.match(req).then(cached => {
       if (cached) return cached;
