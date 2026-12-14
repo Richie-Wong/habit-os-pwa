@@ -449,10 +449,10 @@ body.revo-booting #revoSaveDock {
   width: 100%;
   height: 360px;
   overflow: hidden;
+  isolation: isolate;
   display: flex;
   align-items: center;
   justify-content: center;
-  perspective: 900px;
 }
 
 .v7-stage-img {
@@ -460,6 +460,8 @@ body.revo-booting #revoSaveDock {
   inset: -4%;
   width: 108%;
   height: 108%;
+  z-index: 1;
+  pointer-events: none;
   object-fit: cover;
   object-position: center 22%;
   -webkit-mask-image: linear-gradient(to bottom, #000 66%, transparent 100%);
@@ -471,10 +473,6 @@ body.revo-booting #revoSaveDock {
 }
 .v7-stage-img.is-active {
   opacity: 1;
-}
-.v7-stage-visual.is-locked-preview .v7-stage-img.is-active {
-  filter: grayscale(0.95) blur(3.5px) brightness(0.42);
-  animation: none;
 }
 @keyframes v7KenBurns {
   0%, 100% { transform: scale(1.00) translate3d(0px, 0px, 0); }
@@ -517,10 +515,6 @@ body.revo-booting #revoSaveDock {
   z-index: 4;
   pointer-events: none;
   border-radius: 18px;
-}
-.v7-stage-visual.is-locked-preview .v7-stage-sweep,
-.v7-stage-visual.is-locked-preview .v7-atmo-layer {
-  opacity: 0.18;
 }
 
 /* CEO: Liquid Platinum Silver God Rays + Mirror Chrome Frame */
@@ -653,14 +647,13 @@ body.revo-booting #revoSaveDock {
 
 .v7-lock-overlay {
   position: absolute;
-  inset: 0;
-  z-index: 5;
+  top: 48px;
+  left: 14px;
+  right: 14px;
+  z-index: 6;
   display: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 20px;
+  align-items: flex-start;
+  justify-content: flex-start;
   pointer-events: none;
 }
 .v7-stage-visual.is-locked-preview .v7-lock-overlay {
@@ -668,40 +661,45 @@ body.revo-booting #revoSaveDock {
 }
 .v7-lock-badge {
   display: inline-flex;
-  flex-direction: column;
   align-items: center;
-  gap: 7px;
-  padding: 14px 20px;
-  border-radius: 18px;
-  background: rgba(5, 10, 24, 0.84);
+  gap: 8px;
+  padding: 5px 12px 5px 8px;
+  border-radius: 999px;
+  background: rgba(6, 12, 26, 0.78);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(245, 196, 81, 0.56);
-  box-shadow: 0 0 28px rgba(0, 212, 255, 0.24), 0 0 18px rgba(245, 196, 81, 0.2);
-  text-align: center;
+  border: 1px solid color-mix(in srgb, var(--v7-role-accent) 48%, rgba(245, 196, 81, 0.4));
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 14px color-mix(in srgb, var(--v7-role-accent) 22%, transparent);
 }
 .v7-lock-ico {
-  width: 34px;
-  height: 34px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   color: var(--v7-gold);
-  background: rgba(245, 196, 81, 0.12);
-  border: 1px solid rgba(245, 196, 81, 0.45);
+  background: rgba(245, 196, 81, 0.14);
+  border: 1px solid rgba(245, 196, 81, 0.42);
+}
+.v7-lock-ico .revo-ico {
+  width: 11px;
+  height: 11px;
 }
 .v7-lock-title {
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 800;
   color: #f8fafc;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
 }
 .v7-lock-sub {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
-  color: #7dd3fc;
+  color: color-mix(in srgb, var(--v7-role-accent) 82%, #ffffff);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .v7-stage-vignette {
@@ -832,7 +830,8 @@ body.revo-booting #revoSaveDock {
   left: 14px;
   right: 14px;
   bottom: 14px;
-  z-index: 7;
+  z-index: 12;
+  transform: translateZ(0);
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
@@ -884,19 +883,19 @@ body.revo-booting #revoSaveDock {
   left: 14px;
   right: 14px;
   bottom: 58px;
-  z-index: 8;
+  z-index: 15;
   display: flex;
   justify-content: flex-end;
   pointer-events: none;
   visibility: hidden;
   opacity: 0;
-  transform: translateY(8px) scale(0.96);
+  transform: translate3d(0, 8px, 0) scale(0.96);
   transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.2s ease;
 }
 .v7-preview-tray.is-open {
   visibility: visible;
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transform: translate3d(0, 0, 0) scale(1);
 }
 .v7-preview-tray .v7-rank-pills {
   pointer-events: none;

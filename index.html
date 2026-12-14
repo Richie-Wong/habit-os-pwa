@@ -3433,6 +3433,9 @@
           rankPill.addEventListener('click', e => {
             e.stopPropagation();
             _v7PreviewOpen = !_v7PreviewOpen;
+            if (previewTrayEl) previewTrayEl.classList.toggle('is-open', _v7PreviewOpen);
+            rankPill.classList.toggle('is-open', _v7PreviewOpen);
+            rankPill.setAttribute('aria-expanded', _v7PreviewOpen ? 'true' : 'false');
             if (typeof revoFeedback === 'function') revoFeedback('switch');
             renderV7Hero(STATE || {});
           });
@@ -3444,6 +3447,10 @@
             if (!_v7PreviewOpen) return;
             if (e.target && e.target.closest && e.target.closest('#v7PreviewTray, #v7RankPill')) return;
             _v7PreviewOpen = false;
+            const pt = document.getElementById('v7PreviewTray');
+            const rp = document.getElementById('v7RankPill');
+            if (pt) pt.classList.remove('is-open');
+            if (rp) { rp.classList.remove('is-open'); rp.setAttribute('aria-expanded', 'false'); }
             renderV7Hero(STATE || {});
           });
         }
