@@ -525,7 +525,7 @@ function revoEstimateDailyXp() {
     Math.round(Math.min(1.2, w / t.water) * 30) +
     Math.round(Math.min(1.15, p / t.protein) * 35) +
     Math.round(Math.min(1.5, dw / t.deep_work) * 35) +
-    Math.round(Math.min(1.5, rd / 0.5) * 25) +
+    Math.round(Math.min(1.5, rd / 1.0) * 25) +
     Math.round(Math.min(1.5, sp / t.activity) * 35) +
     Math.round(Math.min(1.2, md / t.meditation_min) * 20) +
     Math.round(Math.min(1.2, de / t.german_min) * 20) +
@@ -538,7 +538,7 @@ function revoSyncStepperUI() {
   const rows = [
     { id: 'd_water', row: 'rs-water', val: 'rv-water', goal: t.water, unit: 'L', dec: 2 },
     { id: 'd_deep_work', row: 'rs-dw', val: 'rv-dw', goal: t.deep_work, unit: 'hr', dec: 2 },
-    { id: 'd_read', row: 'rs-read', val: 'rv-read', goal: 0.5, unit: 'hr', dec: 2 },
+    { id: 'd_read', row: 'rs-read', val: 'rv-read', goal: 1.0, unit: 'hr', dec: 2 },
     { id: 'd_sport', row: 'rs-sport', val: 'rv-sport', goal: t.activity, unit: 'hr', dec: 2 },
     { id: 'd_meditation', row: 'rs-med', val: 'rv-med', goal: t.meditation_min, unit: 'm', dec: 0 },
     { id: 'd_german', row: 'rs-de', val: 'rv-de', goal: t.german_min, unit: 'm', dec: 0 }

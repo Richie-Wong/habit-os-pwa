@@ -767,7 +767,10 @@
           </div>
           <div class="field" style="margin-bottom:12px;">
             <div class="revo-sec-head" style="margin-bottom:6px;">
-              <span class="revo-sec-title" style="font-size:12px;">記錄日期</span>
+              <span style="display:inline-flex;align-items:center;gap:6px;">
+                <span class="revo-sec-title" style="font-size:12px;">記錄日期</span>
+                <span class="v7-date-wk" id="v7DateWeekday"></span>
+              </span>
               <span class="revo-sec-hint">支援回溯任意歷史日期</span>
             </div>
             <div class="v7-date-bar">
@@ -814,11 +817,11 @@
               </div>
             </div>
             <div class="revo-step-row" id="rs-read">
-              <div class="revo-step-info"><div class="revo-step-name"><svg class="revo-ico" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity="0.24" d="M6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20v5H6.5A2.5 2.5 0 0 1 4 19.5z"/></svg>知識輸入</div><div class="revo-step-val" id="rv-read">進度 <strong>0 / 0.5hr</strong></div></div>
+              <div class="revo-step-info"><div class="revo-step-name"><svg class="revo-ico" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity="0.24" d="M6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20v5H6.5A2.5 2.5 0 0 1 4 19.5z"/></svg>知識輸入</div><div class="revo-step-val" id="rv-read">進度 <strong>0 / 1.0hr</strong></div></div>
               <div class="revo-step-btns">
-                <button type="button" class="revo-sbtn" onclick="revoStep('d_read', -0.17, 2)">−</button>
+                <button type="button" class="revo-sbtn" onclick="revoStep('d_read', -0.25, 2)">−</button>
                 <button type="button" class="revo-sbtn plus" onclick="revoStep('d_read', 0.25, 2)">＋</button>
-                <button type="button" class="revo-sbtn revo-goal-btn" onclick="revoGoal('d_read', 0.5, 'rs-read')">一鍵達標</button>
+                <button type="button" class="revo-sbtn revo-goal-btn" onclick="revoGoal('d_read', 1.0, 'rs-read')">一鍵達標</button>
               </div>
             </div>
             <div class="revo-step-row" id="rs-sport">
@@ -919,7 +922,7 @@
               <div class="field"><label>午餐蛋白質 (g)</label><input type="number" step="1" id="d_lunch" placeholder="35" /></div>
               <div class="field"><label>晚餐蛋白質 (g)</label><input type="number" step="1" id="d_dinner" placeholder="35" /></div>
               <div class="field"><label>蛋白粉 (g)</label><input type="number" step="1" id="d_shake" placeholder="25" /></div>
-              <div class="field"><label>知識輸入 (hr)</label><input type="number" step="0.01" id="d_read" placeholder="0.5" /></div>
+              <div class="field"><label>知識輸入 (hr)</label><input type="number" step="0.01" id="d_read" placeholder="1.0" /></div>
               <div class="field"><label>深度工作 (hr)</label><input type="number" step="0.01" id="d_deep_work" placeholder="1.0" /></div>
               <div class="field"><label>冥想 (min)</label><input type="number" step="1" id="d_meditation" placeholder="10" /></div>
               <div class="field"><label>運動 (hr)</label><input type="number" step="0.01" id="d_sport" placeholder="1.0" /></div>
@@ -1953,7 +1956,7 @@
         early_bed: { label: '規律入睡（00:00 前）', cur: latest?.bed || '—', tgt: t.bed_guide, unit: '', ok: isBeforeMidnight(latest?.bed), bq: 'sleep' },
         meditation: { label: '冥想靜修', cur: latest?.meditation_min ?? 0, tgt: t.meditation_min || 10, unit: 'min', ok: (latest?.meditation_min || 0) >= (t.meditation_min || 10), bq: 'deep_work' },
         deep_work: { label: '深度工作', cur: latest?.deep_work_hr ?? 0, tgt: t.deep_work || 1.0, unit: 'hr', ok: (latest?.deep_work_hr || 0) >= (t.deep_work || 1.0), bq: 'deep_work' },
-        read: { label: '知識輸入', cur: latest?.read_hr ?? 0, tgt: 0.2, unit: 'hr', ok: (latest?.read_hr || 0) > 0, bq: 'deep_work' },
+        read: { label: '知識輸入', cur: latest?.read_hr ?? 0, tgt: 1.0, unit: 'hr', ok: (latest?.read_hr || 0) > 0, bq: 'deep_work' },
         german: { label: '語言修煉 · 德文', cur: latest?.german ?? 0, tgt: t.german_min || 10, unit: 'min', ok: (latest?.german || 0) >= (t.german_min || 10), bq: 'deep_work' },
         insight_spirit: { label: '心靈洞察', cur: insSetLatest.spiritual ? (latest.category || '通用') : '未填寫', tgt: '1 則', unit: '', ok: insSetLatest.spiritual, bq: 'deep_work' },
         insight_intel: { label: '智識洞察', cur: insSetLatest.intellect ? (latest.category || '通用') : '未填寫', tgt: '1 則', unit: '', ok: insSetLatest.intellect, bq: 'deep_work' }
@@ -1975,7 +1978,7 @@
       const doneCnt = activeQuests.filter(q => q.ok).length;
       document.getElementById('questBanner').innerHTML = doneCnt === activeQuests.length
         ? '<div class="quest-banner quest-cleared">本身份今日任務全數達成</div>'
-        : `<div class="quest-banner quest-progress">已完成 ${doneCnt} / ${activeQuests.length} 項任務（零扣分制）</div>`;
+        : `<div class="quest-banner quest-progress">已完成 ${doneCnt} / ${activeQuests.length} 項任務</div>`;
 
       // Dynamic Titles (Lv.1-4 Evolution) + Permanent Achievements (Blue-Gold Metallic Plaques)
       const activeTitles = titleData.titles.filter(x => x.type === 'active');
@@ -2781,6 +2784,12 @@
       setF('d_insight', row?.insight);
       const hint = document.getElementById('dailyLoadedHint');
       if (hint) hint.textContent = row ? `已載入 ${dateStr}` : `${dateStr} 全新紀錄`;
+      const wkEl = document.getElementById('v7DateWeekday');
+      if (wkEl && dateStr) {
+        const dObj = new Date(dateStr + 'T12:00:00');
+        const wkNames = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+        wkEl.textContent = isNaN(dObj.getTime()) ? '' : wkNames[dObj.getDay()];
+      }
       const todayBtn = document.getElementById('v7TodayBtn');
       if (todayBtn) todayBtn.classList.toggle('is-today', dateStr === todayISO());
       syncQuickChipsUI();
@@ -2839,7 +2848,7 @@
         </div>
         <div class="revo-live-row cols-3">
           <span class="live-pill ${pillCls(dw, dwTarget)}">深度 ${hrWithMin(dw)}</span>
-          <span class="live-pill ${pillCls(read, 0.5)}">知識 ${hrWithMin(read)}</span>
+          <span class="live-pill ${pillCls(read, 1.0)}">知識 ${hrWithMin(read)}</span>
           <span class="live-pill ${pillCls(german, deTarget)}">德文 ${german}/${deTarget}m</span>
         </div>
         <div class="revo-live-row cols-2">
@@ -3179,7 +3188,7 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
         const baseCount = 24 + displayRank * 8;
-        const count = Math.round(baseCount * (awakened ? 1.25 : 1));
+        const count = Math.round(baseCount * (roleKey === 'ceo' ? 0.48 : 1) * (awakened ? 1.25 : 1));
         const isHighRank = displayRank >= 4;
         const isMaxRank = displayRank === 5;
         const isArcticBody = roleKey === 'body' && displayRank === 5;
@@ -3234,16 +3243,15 @@
             };
           }
           return {
-            x: Math.random() * w, y: Math.random() * h,
-            vx: (Math.random() - 0.5) * 0.22,
-            vy: (-0.3 - Math.random() * 0.52) * speedScale,
-            r: 1.5 + Math.random() * 2.4,
-            len: 14 + Math.random() * 22,
-            a: 0.48 + Math.random() * 0.48,
+            x: Math.random() < 0.72 ? pickSideX() : Math.random() * w,
+            y: Math.random() * h,
+            vx: (Math.random() - 0.5) * 0.14,
+            vy: (-0.2 - Math.random() * 0.34) * speedScale,
+            r: 1.1 + Math.random() * 1.6,
+            a: 0.36 + Math.random() * 0.4,
             phase: Math.random() * 6.28,
-            bright: Math.random() < (0.4 + displayRank * 0.1),
-            sparkle: Math.random() < (0.24 + displayRank * 0.09),
-            filament: displayRank >= 3 && Math.random() < (displayRank >= 5 ? 0.28 : 0.18)
+            bright: Math.random() < (0.35 + displayRank * 0.08),
+            sparkle: Math.random() < (0.16 + displayRank * 0.06)
           };
         });
 
@@ -3261,40 +3269,13 @@
             g.addColorStop(1, `rgba(${auroraRgb}, ${pulse * 0.72})`);
             ctx.fillStyle = g;
             ctx.fillRect(0, 0, w, h * 0.4);
-
-            if (roleKey === 'ceo') {
-              const crownPulse = (isMaxRank ? 0.34 : 0.22) + 0.1 * Math.sin(t * 1.15);
-              const cg = ctx.createRadialGradient(w * 0.5, 0, 4, w * 0.5, 0, w * (isMaxRank ? 0.62 : 0.48));
-              cg.addColorStop(0, `rgba(255, 255, 255, ${crownPulse})`);
-              cg.addColorStop(0.45, `rgba(226, 232, 240, ${crownPulse * 0.45})`);
-              cg.addColorStop(1, 'rgba(226, 232, 240, 0)');
-              ctx.fillStyle = cg;
-              ctx.fillRect(0, 0, w, h * 0.45);
-
-              const pillars = [
-                { rgb: '56, 189, 248', ang: -0.68, rad: w * 0.46 },
-                { rgb: '52, 211, 153', ang: 0,     rad: w * 0.52 },
-                { rgb: '168, 85, 247', ang: 0.68,  rad: w * 0.46 }
-              ];
-              pillars.forEach((pl, idx) => {
-                const sweep = Math.sin(t * 0.8 + idx * 2.1) * 0.16;
-                const a = (isMaxRank ? 0.22 : 0.13) * (0.7 + 0.3 * Math.sin(t * 1.3 + idx));
-                ctx.save();
-                ctx.strokeStyle = `rgba(${pl.rgb}, ${a})`;
-                ctx.lineWidth = isMaxRank ? 1.4 : 1.0;
-                ctx.beginPath();
-                ctx.arc(w * 0.5, h * 0.08, pl.rad, Math.PI * 0.16 + pl.ang * 0.18 + sweep, Math.PI * 0.84 + pl.ang * 0.18 + sweep);
-                ctx.stroke();
-                ctx.restore();
-              });
-            }
           }
 
           for (const p of pts) {
             p.x += p.vx;
             p.y += p.vy;
             if (roleKey === 'spiritual') p.x += Math.sin(t + p.phase) * 0.22;
-            if (p.y < -18) { p.y = h + 14; p.x = roleKey === 'intellect' ? pickSideX() : Math.random() * w; }
+            if (p.y < -18) { p.y = h + 14; p.x = (roleKey === 'intellect' || (roleKey === 'ceo' && Math.random() < 0.72)) ? pickSideX() : Math.random() * w; }
             if (p.y > h + 18) { p.y = -14; p.x = Math.random() * w; }
             if (p.x < -18) p.x = w + 14;
             if (p.x > w + 18) p.x = -14;
@@ -3344,33 +3325,20 @@
               ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
               ctx.fill();
             } else {
-              if (p.filament) {
-                const fg = ctx.createLinearGradient(p.x, p.y, p.x, p.y + p.len * 1.5);
-                fg.addColorStop(0, 'rgba(255, 255, 255, 0)');
-                fg.addColorStop(0.45, `rgba(248, 250, 252, ${alpha * 0.72})`);
-                fg.addColorStop(1, 'rgba(226, 232, 240, 0)');
-                ctx.strokeStyle = fg;
-                ctx.lineWidth = isMaxRank ? 1.45 : 1.1;
-                ctx.lineCap = 'round';
-                ctx.beginPath();
-                ctx.moveTo(p.x, p.y);
-                ctx.lineTo(p.x, p.y + p.len * 1.5);
-                ctx.stroke();
-              }
               const col = p.bright ? '255, 255, 255' : '226, 232, 240';
-              const cr = p.r * (isMaxRank ? 1.9 : 1.6);
+              const cr = p.r * (isMaxRank ? 1.55 : 1.35);
               const rg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, cr);
               rg.addColorStop(0, `rgba(${col}, ${alpha})`);
-              rg.addColorStop(0.5, `rgba(226, 232, 240, ${alpha * 0.48})`);
+              rg.addColorStop(0.5, `rgba(226, 232, 240, ${alpha * 0.42})`);
               rg.addColorStop(1, 'rgba(248, 250, 252, 0)');
               ctx.fillStyle = rg;
               ctx.beginPath();
               ctx.arc(p.x, p.y, cr, 0, Math.PI * 2);
               ctx.fill();
               if (p.sparkle) {
-                const arm = cr * (isMaxRank ? 2.5 : (isHighRank ? 2.15 : 1.75)) * (0.72 + 0.28 * flicker);
-                ctx.strokeStyle = `rgba(255, 255, 255, ${alpha * 0.82})`;
-                ctx.lineWidth = isMaxRank ? 1.15 : 0.9;
+                const arm = cr * (isMaxRank ? 1.65 : 1.35) * (0.75 + 0.25 * flicker);
+                ctx.strokeStyle = `rgba(255, 255, 255, ${alpha * 0.65})`;
+                ctx.lineWidth = 0.85;
                 ctx.beginPath();
                 ctx.moveTo(p.x - arm, p.y);
                 ctx.lineTo(p.x + arm, p.y);
@@ -3605,7 +3573,7 @@
             { name: '蛋白質', val: Number(today.protein || 0), goal: Number(t.protein || 110), unit: 'g', dec: 0 },
             { name: '運動', val: Number(today.sport_hr || 0), goal: Number(t.activity || 1.0), unit: 'h', dec: 1 },
             { name: '深度工作', val: Number(today.deep_work_hr || 0), goal: Number(t.deep_work || 1.0), unit: 'h', dec: 1 },
-            { name: '知識輸入', val: Number(today.read_hr || 0), goal: 0.5, unit: 'h', dec: 1 },
+            { name: '知識輸入', val: Number(today.read_hr || 0), goal: 1.0, unit: 'h', dec: 1 },
             { name: '德文', val: Number(today.german || 0), goal: Number(t.german_min || 10), unit: 'm', dec: 0 },
             { name: '冥想', val: Number(today.meditation_min || 0), goal: Number(t.meditation_min || 10), unit: 'm', dec: 0 },
             { name: '規律睡眠', val: Number(today.sleep || 0), goal: Number(t.sleep_min || 7.0), unit: 'h', dec: 1 }
