@@ -3188,7 +3188,7 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
         const baseCount = 24 + displayRank * 8;
-        const count = Math.round(baseCount * (roleKey === 'ceo' ? 0.48 : 1) * (awakened ? 1.25 : 1));
+        const count = Math.round(baseCount * (roleKey === 'ceo' && displayRank === 5 ? 0.72 : 1) * (awakened ? 1.25 : 1));
         const isHighRank = displayRank >= 4;
         const isMaxRank = displayRank === 5;
         const isArcticBody = roleKey === 'body' && displayRank === 5;
@@ -3243,15 +3243,16 @@
             };
           }
           return {
-            x: Math.random() < 0.72 ? pickSideX() : Math.random() * w,
-            y: Math.random() * h,
-            vx: (Math.random() - 0.5) * 0.14,
-            vy: (-0.2 - Math.random() * 0.34) * speedScale,
-            r: 1.1 + Math.random() * 1.6,
-            a: 0.36 + Math.random() * 0.4,
+            x: Math.random() * w, y: Math.random() * h,
+            vx: (Math.random() - 0.5) * 0.22,
+            vy: (-0.3 - Math.random() * 0.52) * speedScale,
+            r: 1.5 + Math.random() * 2.4,
+            len: 14 + Math.random() * 22,
+            a: 0.48 + Math.random() * 0.48,
             phase: Math.random() * 6.28,
-            bright: Math.random() < (0.35 + displayRank * 0.08),
-            sparkle: Math.random() < (0.16 + displayRank * 0.06)
+            bright: Math.random() < (0.4 + displayRank * 0.1),
+            sparkle: Math.random() < (0.24 + displayRank * 0.09),
+            filament: displayRank >= 3 && Math.random() < (displayRank >= 5 ? 0.28 : 0.18)
           };
         });
 
@@ -3269,13 +3270,40 @@
             g.addColorStop(1, `rgba(${auroraRgb}, ${pulse * 0.72})`);
             ctx.fillStyle = g;
             ctx.fillRect(0, 0, w, h * 0.4);
+
+            if (roleKey === 'ceo') {
+              const crownPulse = (isMaxRank ? 0.34 : 0.22) + 0.1 * Math.sin(t * 1.15);
+              const cg = ctx.createRadialGradient(w * 0.5, 0, 4, w * 0.5, 0, w * (isMaxRank ? 0.62 : 0.48));
+              cg.addColorStop(0, `rgba(255, 255, 255, ${crownPulse})`);
+              cg.addColorStop(0.45, `rgba(226, 232, 240, ${crownPulse * 0.45})`);
+              cg.addColorStop(1, 'rgba(226, 232, 240, 0)');
+              ctx.fillStyle = cg;
+              ctx.fillRect(0, 0, w, h * 0.45);
+
+              const pillars = [
+                { rgb: '56, 189, 248', ang: -0.68, rad: w * 0.46 },
+                { rgb: '52, 211, 153', ang: 0,     rad: w * 0.52 },
+                { rgb: '168, 85, 247', ang: 0.68,  rad: w * 0.46 }
+              ];
+              pillars.forEach((pl, idx) => {
+                const sweep = Math.sin(t * 0.8 + idx * 2.1) * 0.16;
+                const a = (isMaxRank ? 0.22 : 0.13) * (0.7 + 0.3 * Math.sin(t * 1.3 + idx));
+                ctx.save();
+                ctx.strokeStyle = `rgba(${pl.rgb}, ${a})`;
+                ctx.lineWidth = isMaxRank ? 1.4 : 1.0;
+                ctx.beginPath();
+                ctx.arc(w * 0.5, h * 0.08, pl.rad, Math.PI * 0.16 + pl.ang * 0.18 + sweep, Math.PI * 0.84 + pl.ang * 0.18 + sweep);
+                ctx.stroke();
+                ctx.restore();
+              });
+            }
           }
 
           for (const p of pts) {
             p.x += p.vx;
             p.y += p.vy;
             if (roleKey === 'spiritual') p.x += Math.sin(t + p.phase) * 0.22;
-            if (p.y < -18) { p.y = h + 14; p.x = (roleKey === 'intellect' || (roleKey === 'ceo' && Math.random() < 0.72)) ? pickSideX() : Math.random() * w; }
+            if (p.y < -18) { p.y = h + 14; p.x = roleKey === 'intellect' ? pickSideX() : Math.random() * w; }
             if (p.y > h + 18) { p.y = -14; p.x = Math.random() * w; }
             if (p.x < -18) p.x = w + 14;
             if (p.x > w + 18) p.x = -14;
@@ -3325,20 +3353,33 @@
               ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
               ctx.fill();
             } else {
+              if (p.filament) {
+                const fg = ctx.createLinearGradient(p.x, p.y, p.x, p.y + p.len * 1.5);
+                fg.addColorStop(0, 'rgba(255, 255, 255, 0)');
+                fg.addColorStop(0.45, `rgba(248, 250, 252, ${alpha * 0.72})`);
+                fg.addColorStop(1, 'rgba(226, 232, 240, 0)');
+                ctx.strokeStyle = fg;
+                ctx.lineWidth = isMaxRank ? 1.45 : 1.1;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(p.x, p.y + p.len * 1.5);
+                ctx.stroke();
+              }
               const col = p.bright ? '255, 255, 255' : '226, 232, 240';
-              const cr = p.r * (isMaxRank ? 1.55 : 1.35);
+              const cr = p.r * (isMaxRank ? 1.9 : 1.6);
               const rg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, cr);
               rg.addColorStop(0, `rgba(${col}, ${alpha})`);
-              rg.addColorStop(0.5, `rgba(226, 232, 240, ${alpha * 0.42})`);
+              rg.addColorStop(0.5, `rgba(226, 232, 240, ${alpha * 0.48})`);
               rg.addColorStop(1, 'rgba(248, 250, 252, 0)');
               ctx.fillStyle = rg;
               ctx.beginPath();
               ctx.arc(p.x, p.y, cr, 0, Math.PI * 2);
               ctx.fill();
               if (p.sparkle) {
-                const arm = cr * (isMaxRank ? 1.65 : 1.35) * (0.75 + 0.25 * flicker);
-                ctx.strokeStyle = `rgba(255, 255, 255, ${alpha * 0.65})`;
-                ctx.lineWidth = 0.85;
+                const arm = cr * (isMaxRank ? 2.5 : (isHighRank ? 2.15 : 1.75)) * (0.72 + 0.28 * flicker);
+                ctx.strokeStyle = `rgba(255, 255, 255, ${alpha * 0.82})`;
+                ctx.lineWidth = isMaxRank ? 1.15 : 0.9;
                 ctx.beginPath();
                 ctx.moveTo(p.x - arm, p.y);
                 ctx.lineTo(p.x + arm, p.y);
