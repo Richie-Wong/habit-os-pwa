@@ -3188,7 +3188,7 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
         const baseCount = 24 + displayRank * 8;
-        const count = Math.round(baseCount * (roleKey === 'ceo' && displayRank === 5 ? 0.72 : 1) * (awakened ? 1.25 : 1));
+        const count = Math.round(baseCount * (roleKey === 'ceo' && displayRank === 5 ? 0.56 : 1) * (awakened ? 1.25 : 1));
         const isHighRank = displayRank >= 4;
         const isMaxRank = displayRank === 5;
         const isArcticBody = roleKey === 'body' && displayRank === 5;
@@ -3252,7 +3252,7 @@
             phase: Math.random() * 6.28,
             bright: Math.random() < (0.4 + displayRank * 0.1),
             sparkle: Math.random() < (0.24 + displayRank * 0.09),
-            filament: displayRank >= 3 && Math.random() < (displayRank >= 5 ? 0.28 : 0.18)
+            filament: displayRank >= 3 && Math.random() < (displayRank >= 5 ? 0.12 : 0.18)
           };
         });
 
@@ -3272,13 +3272,13 @@
             ctx.fillRect(0, 0, w, h * 0.4);
 
             if (roleKey === 'ceo') {
-              const crownPulse = (isMaxRank ? 0.34 : 0.22) + 0.1 * Math.sin(t * 1.15);
-              const cg = ctx.createRadialGradient(w * 0.5, 0, 4, w * 0.5, 0, w * (isMaxRank ? 0.62 : 0.48));
+              const crownPulse = (isMaxRank ? 0.15 : 0.22) + (isMaxRank ? 0.05 : 0.1) * Math.sin(t * 1.15);
+              const cg = ctx.createRadialGradient(w * 0.5, 0, 4, w * 0.5, 0, w * (isMaxRank ? 0.46 : 0.48));
               cg.addColorStop(0, `rgba(255, 255, 255, ${crownPulse})`);
-              cg.addColorStop(0.45, `rgba(226, 232, 240, ${crownPulse * 0.45})`);
+              cg.addColorStop(0.45, `rgba(226, 232, 240, ${crownPulse * 0.4})`);
               cg.addColorStop(1, 'rgba(226, 232, 240, 0)');
               ctx.fillStyle = cg;
-              ctx.fillRect(0, 0, w, h * 0.45);
+              ctx.fillRect(0, 0, w, h * 0.38);
 
               const pillars = [
                 { rgb: '56, 189, 248', ang: -0.68, rad: w * 0.46 },
@@ -3287,10 +3287,10 @@
               ];
               pillars.forEach((pl, idx) => {
                 const sweep = Math.sin(t * 0.8 + idx * 2.1) * 0.16;
-                const a = (isMaxRank ? 0.22 : 0.13) * (0.7 + 0.3 * Math.sin(t * 1.3 + idx));
+                const a = (isMaxRank ? 0.11 : 0.13) * (0.7 + 0.3 * Math.sin(t * 1.3 + idx));
                 ctx.save();
                 ctx.strokeStyle = `rgba(${pl.rgb}, ${a})`;
-                ctx.lineWidth = isMaxRank ? 1.4 : 1.0;
+                ctx.lineWidth = 1.0;
                 ctx.beginPath();
                 ctx.arc(w * 0.5, h * 0.08, pl.rad, Math.PI * 0.16 + pl.ang * 0.18 + sweep, Math.PI * 0.84 + pl.ang * 0.18 + sweep);
                 ctx.stroke();
@@ -3377,7 +3377,7 @@
               ctx.arc(p.x, p.y, cr, 0, Math.PI * 2);
               ctx.fill();
               if (p.sparkle) {
-                const arm = cr * (isMaxRank ? 2.5 : (isHighRank ? 2.15 : 1.75)) * (0.72 + 0.28 * flicker);
+                const arm = cr * (isMaxRank ? 1.85 : (isHighRank ? 2.15 : 1.75)) * (0.72 + 0.28 * flicker);
                 ctx.strokeStyle = `rgba(255, 255, 255, ${alpha * 0.82})`;
                 ctx.lineWidth = isMaxRank ? 1.15 : 0.9;
                 ctx.beginPath();
