@@ -1946,8 +1946,12 @@ body.revo-booting #revoSaveDock {
 
 /* CEO R5 refined balance: keep original frame, calm white glare & sweep */
 #revoV7Hero.v7-role-ceo.v7-rank-r5 .v7-atmo-layer {
-  opacity: 0.52;
+  opacity: 0.32;
 }
 #revoV7Hero.v7-role-ceo.v7-rank-r5 .v7-stage-sweep {
-  opacity: 0.46;
+  opacity: 0.28;
+}
+#revoV7Hero.v7-role-ceo.v7-rank-r5 .v7-frame-corners {
+  box-shadow: inset 0 0 12px rgba(248, 250, 252, 0.14), 0 0 18px rgba(226, 232, 240, 0.36);
+  animation: none;
 }
