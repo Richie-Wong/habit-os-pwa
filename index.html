@@ -533,7 +533,7 @@
     .revo-mb-lbl span:last-child { color: #e2e8f0; }
     .revo-mb-track { height: 6px; border-radius: 999px; background: rgba(148, 163, 184, 0.16); overflow: hidden; }
     .revo-mb-fill { height: 100%; width: 0%; border-radius: 999px; transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
-    #revoMbCeo { background: linear-gradient(90deg, #94a3b8, #e2e8f0 60%, #ffffff); }
+    #revoMbCeo { background: linear-gradient(90deg, #64748b, #94a3b8 42%, #cbd5e1 74%, #94a3b8); }
     #revoMbBody { background: linear-gradient(90deg, #059669, #34d399); }
     #revoMbInt { background: linear-gradient(90deg, #0284c7, #38bdf8); }
     #revoMbSpi { background: linear-gradient(90deg, #7c3aed, #c084fc); }
@@ -1163,7 +1163,7 @@
         goalTitle: '終極藍圖（全人 · Holistic Reality）',
         goalText: '統合心、智、體三線終極目標',
         goalItems: ['深度著書影響者', 'HKGov Engineer 與 ChiBo Limited CEO', '體重 75 kg 且體脂率低於 15%'],
-        accent: '#e2e8f0',
+        accent: '#b4c2d4',
         quests: ['pillar_spirit', 'pillar_intel', 'pillar_body', 'sleep'],
         xp: { water: 20, protein: 35, sport: 35, sleep: 25, deep_work: 40, read: 25, german: 25, meditation: 30, insight: 25 },
         ranks: [
@@ -2963,7 +2963,7 @@
     /* R.EVO v7.4 — Anti-Flicker Double-Buffered Stage, Locked Preview, Refactored Particles & Role Accent */
     (function () {
       const V7_ROLES = {
-        ceo:       { badge: 'ENTREPRENEUR', short: '全人', prefix: 'ceo',       accent: '#e2e8f0' },
+        ceo:       { badge: 'ENTREPRENEUR', short: '全人', prefix: 'ceo',       accent: '#b4c2d4' },
         intellect: { badge: 'ENGINEER',     short: '智',   prefix: 'intellect', accent: '#38bdf8' },
         body:      { badge: 'HUNTER',       short: '體',   prefix: 'body',      accent: '#34d399' },
         spiritual: { badge: 'MENTOR',       short: '心',   prefix: 'spiritual', accent: '#a855f7' }
@@ -3187,8 +3187,8 @@
         canvas.height = h * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        const baseCount = 24 + displayRank * 8;
-        const count = Math.round(baseCount * (roleKey === 'ceo' && displayRank === 5 ? 0.44 : 1) * (awakened ? 1.25 : 1));
+        const baseCount = roleKey === 'ceo' ? ([14, 18, 22, 28, 34, 40][displayRank] || 20) : (24 + displayRank * 8);
+        const count = Math.round(baseCount * (awakened ? 1.25 : 1));
         const isHighRank = displayRank >= 4;
         const isMaxRank = displayRank === 5;
         const isArcticBody = roleKey === 'body' && displayRank === 5;
@@ -3252,7 +3252,7 @@
             phase: Math.random() * 6.28,
             bright: Math.random() < (0.4 + displayRank * 0.1),
             sparkle: Math.random() < (0.24 + displayRank * 0.09),
-            filament: displayRank >= 3 && Math.random() < (displayRank >= 5 ? 0.06 : 0.18)
+            filament: displayRank >= 3 && Math.random() < (displayRank === 5 ? 0.16 : (displayRank === 4 ? 0.12 : 0.08))
           };
         });
 
@@ -3272,8 +3272,8 @@
             ctx.fillRect(0, 0, w, h * 0.4);
 
             if (roleKey === 'ceo') {
-              const crownPulse = (isMaxRank ? 0.1 : 0.09) + 0.03 * Math.sin(t * 1.15);
-              const cg = ctx.createRadialGradient(w * 0.5, 0, 4, w * 0.5, 0, w * 0.44);
+              const crownPulse = (isMaxRank ? 0.12 : 0.08) + 0.03 * Math.sin(t * 1.15);
+              const cg = ctx.createRadialGradient(w * 0.5, 0, 4, w * 0.5, 0, w * (isMaxRank ? 0.46 : 0.4));
               cg.addColorStop(0, `rgba(203, 213, 225, ${crownPulse})`);
               cg.addColorStop(0.45, `rgba(148, 163, 184, ${crownPulse * 0.4})`);
               cg.addColorStop(1, 'rgba(148, 163, 184, 0)');
@@ -3287,7 +3287,7 @@
               ];
               pillars.forEach((pl, idx) => {
                 const sweep = Math.sin(t * 0.8 + idx * 2.1) * 0.16;
-                const a = (isMaxRank ? 0.06 : 0.13) * (0.7 + 0.3 * Math.sin(t * 1.3 + idx));
+                const a = (isMaxRank ? 0.11 : 0.07) * (0.7 + 0.3 * Math.sin(t * 1.3 + idx));
                 ctx.save();
                 ctx.strokeStyle = `rgba(${pl.rgb}, ${a})`;
                 ctx.lineWidth = 1.0;
@@ -3356,7 +3356,7 @@
               if (p.filament) {
                 const fg = ctx.createLinearGradient(p.x, p.y, p.x, p.y + p.len * 1.5);
                 fg.addColorStop(0, 'rgba(255, 255, 255, 0)');
-                fg.addColorStop(0.45, `rgba(248, 250, 252, ${alpha * 0.72})`);
+                fg.addColorStop(0.45, `rgba(186, 198, 214, ${alpha * 0.65})`);
                 fg.addColorStop(1, 'rgba(226, 232, 240, 0)');
                 ctx.strokeStyle = fg;
                 ctx.lineWidth = isMaxRank ? 1.45 : 1.1;
@@ -3366,19 +3366,19 @@
                 ctx.lineTo(p.x, p.y + p.len * 1.5);
                 ctx.stroke();
               }
-              const col = p.bright ? '255, 255, 255' : '226, 232, 240';
+              const col = p.bright ? '203, 213, 225' : '148, 163, 184';
               const cr = p.r * (isMaxRank ? 1.9 : 1.6);
               const rg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, cr);
               rg.addColorStop(0, `rgba(${col}, ${alpha})`);
-              rg.addColorStop(0.5, `rgba(226, 232, 240, ${alpha * 0.48})`);
+              rg.addColorStop(0.5, `rgba(148, 163, 184, ${alpha * 0.46})`);
               rg.addColorStop(1, 'rgba(248, 250, 252, 0)');
               ctx.fillStyle = rg;
               ctx.beginPath();
               ctx.arc(p.x, p.y, cr, 0, Math.PI * 2);
               ctx.fill();
               if (p.sparkle) {
-                const arm = cr * (isMaxRank ? 1.45 : (isHighRank ? 2.15 : 1.75)) * (0.72 + 0.28 * flicker);
-                ctx.strokeStyle = `rgba(255, 255, 255, ${alpha * 0.82})`;
+                const arm = cr * (isMaxRank ? 1.9 : (isHighRank ? 1.7 : (displayRank >= 3 ? 1.5 : 1.35))) * (0.72 + 0.28 * flicker);
+                ctx.strokeStyle = `rgba(203, 213, 225, ${alpha * 0.78})`;
                 ctx.lineWidth = isMaxRank ? 1.15 : 0.9;
                 ctx.beginPath();
                 ctx.moveTo(p.x - arm, p.y);
