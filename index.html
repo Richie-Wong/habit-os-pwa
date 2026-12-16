@@ -3193,7 +3193,7 @@
         const isMaxRank = displayRank === 5;
         const isArcticBody = roleKey === 'body' && displayRank === 5;
         const isForestBody = roleKey === 'body' && displayRank === 4;
-        const auroraRgb = isArcticBody ? '186, 230, 253' : (roleKey === 'body' ? '52, 211, 153' : (roleKey === 'intellect' ? '56, 189, 248' : (roleKey === 'spiritual' ? '168, 85, 247' : '226, 232, 240')));
+        const auroraRgb = isArcticBody ? '186, 230, 253' : (roleKey === 'body' ? '52, 211, 153' : (roleKey === 'intellect' ? '56, 189, 248' : (roleKey === 'spiritual' ? '168, 85, 247' : '148, 163, 184')));
 
         const pickSideX = () => (Math.random() < 0.5 ? Math.random() * (w * 0.24) : w * 0.76 + Math.random() * (w * 0.24));
 
@@ -3272,13 +3272,13 @@
             ctx.fillRect(0, 0, w, h * 0.4);
 
             if (roleKey === 'ceo') {
-              const crownPulse = (isMaxRank ? 0.08 : 0.22) + (isMaxRank ? 0.03 : 0.1) * Math.sin(t * 1.15);
-              const cg = ctx.createRadialGradient(w * 0.5, 0, 4, w * 0.5, 0, w * (isMaxRank ? 0.46 : 0.48));
-              cg.addColorStop(0, `rgba(255, 255, 255, ${crownPulse})`);
-              cg.addColorStop(0.45, `rgba(226, 232, 240, ${crownPulse * 0.4})`);
-              cg.addColorStop(1, 'rgba(226, 232, 240, 0)');
+              const crownPulse = (isMaxRank ? 0.1 : 0.09) + 0.03 * Math.sin(t * 1.15);
+              const cg = ctx.createRadialGradient(w * 0.5, 0, 4, w * 0.5, 0, w * 0.44);
+              cg.addColorStop(0, `rgba(203, 213, 225, ${crownPulse})`);
+              cg.addColorStop(0.45, `rgba(148, 163, 184, ${crownPulse * 0.4})`);
+              cg.addColorStop(1, 'rgba(148, 163, 184, 0)');
               ctx.fillStyle = cg;
-              ctx.fillRect(0, 0, w, h * 0.38);
+              ctx.fillRect(0, 0, w, h * 0.34);
 
               const pillars = [
                 { rgb: '56, 189, 248', ang: -0.68, rad: w * 0.46 },
