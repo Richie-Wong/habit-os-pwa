@@ -309,10 +309,22 @@ async function updateConnectionFromSettings() {
   }
 }
 
-function clearLocalPwaCache() {
+async function clearLocalPwaCache() {
   localStorage.removeItem(LS_CACHE);
-  showToast('已清除本機快取（保留金鑰與待同步佇列）');
-  if (navigator.onLine) loadData(true);
+  if ('caches' in window) {
+    try {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    } catch (e) {}
+  }
+  if ('serviceWorker' in navigator) {
+    try {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.update()));
+    } catch (e) {}
+  }
+  showToast('已清除本機與介面快取，正在重新載入...');
+  if (navigator.onLine) setTimeout(() => location.reload(), 350);
 }
 
 function populatePwaSettingsFields() {
@@ -341,6 +353,6 @@ document.addEventListener('visibilitychange', () => {
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
   });
 }

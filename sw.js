@@ -1,4 +1,4 @@
-const CACHE_NAME = 'r-evo-pwa-v7-5-21';
+const CACHE_NAME = 'r-evo-pwa-v7-5-22';
 const APP_SHELL = [
   './',
   './index.html',
@@ -40,11 +40,11 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Network-first for HTML & same-origin code/config assets so CSS/JS always stay in sync with HTML
+  // Network-first (bypassing 10-min GitHub Pages HTTP cache) for HTML & same-origin code/config assets
   const isSameOriginCode = url.origin === self.location.origin && /\.(html|css|js|json)$/i.test(url.pathname);
   if (req.mode === 'navigate' || isSameOriginCode) {
     event.respondWith(
-      fetch(req)
+      fetch(req.url, { cache: 'no-cache' })
         .then(res => {
           if (res && res.status === 200) {
             const clone = res.clone();
