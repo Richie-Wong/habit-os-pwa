@@ -447,7 +447,9 @@ body.revo-booting #revoSaveDock {
 .v7-stage-visual {
   position: relative;
   width: 100%;
-  height: 360px;
+  aspect-ratio: 3 / 4;
+  height: auto;
+  max-height: 540px;
   overflow: hidden;
   isolation: isolate;
   display: flex;
@@ -457,27 +459,26 @@ body.revo-booting #revoSaveDock {
 
 .v7-stage-img {
   position: absolute;
-  inset: -4%;
-  width: 108%;
-  height: 108%;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: 1;
   pointer-events: none;
   object-fit: cover;
-  object-position: center 22%;
-  -webkit-mask-image: linear-gradient(to bottom, #000 66%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 66%, transparent 100%);
+  object-position: center 12%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
   opacity: 0;
   transition: opacity 0.36s ease, transform 0.24s ease-out, filter 0.35s ease;
   will-change: transform, opacity;
-  animation: v7KenBurns 12s ease-in-out infinite;
+  animation: v7KenBurns 14s ease-in-out infinite;
 }
 .v7-stage-img.is-active {
   opacity: 1;
 }
 @keyframes v7KenBurns {
   0%, 100% { transform: scale(1.00) translate3d(0px, 0px, 0); }
-  33% { transform: scale(1.036) translate3d(-4px, -3px, 0); }
-  66% { transform: scale(1.024) translate3d(4px, -2px, 0); }
+  50% { transform: scale(1.018) translate3d(0px, -2px, 0); }
 }
 
 /* Living Diagonal Light Sweep + Thematic Atmosphere + Custom Role Frame Corners */
@@ -1783,7 +1784,15 @@ body.revo-booting #revoSaveDock {
    10. Responsive Desktop Stage + Floating Glass Mobile Tab Bar
    ===================================================================== */
 @media (min-width: 760px) {
-  .v7-stage-visual { height: 460px; }
+  .v7-stage-visual {
+    aspect-ratio: auto;
+    height: 540px;
+    max-height: none;
+  }
+  .v7-stage-img {
+    object-fit: contain;
+    object-position: center top;
+  }
 }
 
 @media (max-width: 760px) {
