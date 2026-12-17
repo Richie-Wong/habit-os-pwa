@@ -1783,15 +1783,17 @@ body.revo-booting #revoSaveDock {
 /* =====================================================================
    10. Responsive Desktop Stage + Floating Glass Mobile Tab Bar
    ===================================================================== */
+@media (min-width: 430px) {
+  .v7-stage-img {
+    object-fit: contain;
+    object-position: center top;
+  }
+}
 @media (min-width: 760px) {
   .v7-stage-visual {
     aspect-ratio: auto;
     height: 540px;
     max-height: none;
-  }
-  .v7-stage-img {
-    object-fit: contain;
-    object-position: center top;
   }
 }
 

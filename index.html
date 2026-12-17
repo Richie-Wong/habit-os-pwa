@@ -568,7 +568,7 @@
     }
     #revoRankModal.is-evolution .revo-rank-emblem { display: none; }
     .revo-rank-portrait {
-      display: none; width: 160px; height: 196px; margin: 0 auto 16px; border-radius: 18px; overflow: hidden;
+      display: none; width: 165px; aspect-ratio: 3 / 4; height: auto; margin: 0 auto 16px; border-radius: 18px; overflow: hidden;
       border: 1.5px solid rgba(245, 196, 81, 0.72); background: #050b18;
       box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6), 0 0 34px rgba(245, 196, 81, 0.32);
     }
@@ -1364,6 +1364,17 @@
       syncConfigBackground(CONFIG);
     }
 
+    function applyRecommendedWeapons(ids) {
+      const next = (Array.isArray(ids) ? ids : []).filter(id => WEAPONS.some(w => w.id === id)).slice(0, 2);
+      if (!next.length) return;
+      CONFIG.equippedWeapons = next;
+      const names = next.map(id => WEAPONS.find(w => w.id === id)?.name).filter(Boolean).join(' ＋ ');
+      showToast(`已套用推薦配置：${esc(names)}`);
+      if (typeof revoFeedback === 'function') revoFeedback('goal');
+      renderHUDAndArmory(STATE);
+      syncConfigBackground(CONFIG);
+    }
+
     function switchTab(id, btn) {
       document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -2070,34 +2081,73 @@
         `;
       }).join('');
 
-      // Auto Audit (Formal Written Chinese + Correct Chinese Relic Names)
+      // Auto Audit: Focused Lowest Completion Rates + Best 2 Unlocked Relics Recommendation
       const audits = [];
       const recent30 = logs.slice(-30);
       recent30.forEach(r => {
-        if (r.water != null && r.water > 10) audits.push({ level: 'bad', text: `${r.date} 飲水數值為 ${r.water} L，疑漏填小數點，請核對。` });
-        if (r.protein != null && r.protein > 350) audits.push({ level: 'bad', text: `${r.date} 蛋白質數值為 ${r.protein} g，偏高請核對。` });
-        if (r.sleep != null && (r.sleep <= 0 || r.sleep > 16)) audits.push({ level: 'bad', text: `${r.date} 睡眠時數異常（${r.sleep} hr），請檢查入睡與起床時間。` });
+        if (r.water != null && r.water > 10) audits.push({ level: 'bad', html: esc(`${r.date} 飲水數值為 ${r.water} L，疑漏填小數點，請核對。`) });
+        if (r.protein != null && r.protein > 350) audits.push({ level: 'bad', html: esc(`${r.date} 蛋白質數值為 ${r.protein} g，偏高請核對。`) });
+        if (r.sleep != null && (r.sleep <= 0 || r.sleep > 16)) audits.push({ level: 'bad', html: esc(`${r.date} 睡眠時數異常（${r.sleep} hr），請檢查入睡與起床時間。`) });
       });
       if (logs.length) {
         const diffDays = Math.floor((new Date() - new Date(logs[logs.length - 1].date + 'T00:00:00')) / 86400000);
-        if (diffDays > 2) audits.push({ level: 'warn', text: `距離最近一次每日記錄（${logs[logs.length - 1].date}）已超過 ${diffDays} 日未更新。` });
+        if (diffDays > 2) audits.push({ level: 'warn', html: esc(`距離最近一次每日記錄（${logs[logs.length - 1].date}）已超過 ${diffDays} 日未更新。`) });
       }
       if (recent30.length >= 7) {
-        [
-          { k: '飲水', w: '冰川水脈', r: recent30.filter(x => x.water != null && x.water >= t.water).length / recent30.length },
-          { k: '蛋白質', w: '動能金核', r: recent30.filter(x => x.protein != null && x.protein >= t.protein).length / recent30.length },
-          { k: '充足睡眠', w: '午夜時計', r: recent30.filter(x => x.sleep != null && x.sleep >= t.sleep_min && x.sleep <= t.sleep_max).length / recent30.length },
-          { k: '深度工作', w: '真理手札', r: recent30.filter(x => (x.deep_work_hr || 0) >= (t.deep_work || 1.0)).length / recent30.length },
-          { k: '冥想', w: '真理手札', r: recent30.filter(x => (x.meditation_min || 0) >= (t.meditation_min || 10)).length / recent30.length }
-        ].forEach(item => {
-          const p = Math.round(item.r * 100);
-          if (p < 50) audits.push({ level: 'warn', text: `近 30 日「${item.k}」達標率為 ${p}%，建議裝備「${item.w}」集中提升。` });
-          else if (p >= 90) audits.push({ level: 'ok', text: `近 30 日「${item.k}」達標率達 ${p}%，可考慮於試算表《趨勢》調高目標。` });
+        const sportTargetDays = Math.max(1, recent30.length * ((t.sport_days || 4) / 7));
+        const habitStats = [
+          { id: 'conduit', k: '飲水', w: '冰川水脈', pct: Math.round((recent30.filter(x => x.water != null && x.water >= t.water).length / recent30.length) * 100) },
+          { id: 'forge', k: '蛋白質', w: '動能金核', pct: Math.round((recent30.filter(x => x.protein != null && x.protein >= t.protein).length / recent30.length) * 100) },
+          { id: 'hourglass', k: '充足睡眠', w: '午夜時計', pct: Math.round((recent30.filter(x => x.sleep != null && x.sleep >= t.sleep_min && x.sleep <= t.sleep_max).length / recent30.length) * 100) },
+          { id: 'barbell', k: '運動頻率', w: '競技重槓', pct: Math.min(100, Math.round((recent30.filter(x => (x.sport_hr || 0) > 0).length / sportTargetDays) * 100)) },
+          { id: 'codex', k: '深度工作', w: '真理手札', pct: Math.round((recent30.filter(x => (x.deep_work_hr || 0) >= (t.deep_work || 1.0)).length / recent30.length) * 100) }
+        ].sort((a, b) => a.pct - b.pct);
+
+        const lowestTwo = habitStats.slice(0, 2);
+        audits.push({
+          level: lowestTwo[0].pct < 50 ? 'warn' : 'ok',
+          html: `<strong>近 ${recent30.length} 日達標率最低項目</strong><br>` +
+            lowestTwo.map((x, idx) => `${idx + 1}. ${esc(x.k)}：<strong>${x.pct}%</strong>（對應「${esc(x.w)}」）`).join('<br>')
         });
+
+        const unlockedRanked = habitStats.filter(x => weaponStates[x.id]?.unlocked);
+        const recTwo = unlockedRanked.slice(0, 2);
+        const recIds = recTwo.map(x => x.id);
+        const alreadyOptimal = recIds.length > 0 && recIds.length === eq.length && recIds.every(id => eq.includes(id));
+
+        if (recTwo.length) {
+          const lines = recTwo.map(x => {
+            const buffPct = Math.round((weaponStates[x.id]?.buff || 0) * 100);
+            const tag = eq.includes(x.id) ? '已裝備' : '建議換上';
+            return `• <strong>${esc(x.w)}</strong>（+${buffPct}% XP · ${tag}）— 針對「${esc(x.k)}」${x.pct}%`;
+          });
+          if (recTwo.length < 2) {
+            const nextLocked = habitStats.find(x => !weaponStates[x.id]?.unlocked);
+            if (nextLocked) {
+              const ws = weaponStates[nextLocked.id];
+              const wObj = WEAPONS.find(w => w.id === nextLocked.id);
+              const need = ws?.nextThreshold ? Math.max(1, ws.nextThreshold - ws.val) : 0;
+              lines.push(`• 下一解鎖目標：<strong>${esc(nextLocked.w)}</strong>（針對「${esc(nextLocked.k)}」${nextLocked.pct}%，尚需 ${need} ${esc(wObj?.unit || '')}）`);
+            }
+          }
+          const applyBtn = !alreadyOptimal
+            ? `<div style="margin-top:8px;"><button type="button" class="btn-primary" style="padding:6px 12px;font-size:0.76rem;" onclick="applyRecommendedWeapons([${recIds.map(id => `'${id}'`).join(',')}])">一鍵套用推薦配置</button></div>`
+            : '<div style="margin-top:6px;font-size:0.75rem;color:var(--green);font-weight:700;">✓ 目前已處於最佳 2 件聖物配置</div>';
+          audits.push({
+            level: alreadyOptimal ? 'ok' : 'warn',
+            html: `<strong>目前推薦 2 件聖物配置</strong><br>${lines.join('<br>')}${applyBtn}`
+          });
+        } else {
+          const topTarget = habitStats[0];
+          audits.push({
+            level: 'warn',
+            html: `<strong>目前尚未解鎖聖物</strong><br>最弱項為「${esc(topTarget.k)}」（${topTarget.pct}%），建議優先累積解鎖「${esc(topTarget.w)}」。`
+          });
+        }
       }
-      if (!audits.length) audits.push({ level: 'ok', text: '近期各項數據格式與進度平衡正常，無異常紀錄。' });
-      document.getElementById('auditSummary').textContent = `掃描 ${logs.length} 日 · ${audits.length} 項診斷`;
-      document.getElementById('auditList').innerHTML = audits.map(a => `<div class="audit-item audit-${a.level}">${esc(a.text)}</div>`).join('');
+      if (!audits.length) audits.push({ level: 'ok', html: '近期各項數據格式與進度平衡正常，無異常紀錄。' });
+      document.getElementById('auditSummary').textContent = `近 ${recent30.length} 日分析 · ${audits.length} 項重點`;
+      document.getElementById('auditList').innerHTML = audits.map(a => `<div class="audit-item audit-${a.level}">${a.html}</div>`).join('');
     }
 
     function setSyncStatus(text) {
@@ -3531,11 +3581,12 @@
         const stageEl = hero.querySelector('#v7StageVisual');
         if (stageEl) {
           stageEl.addEventListener('pointermove', e => {
+            if (e.pointerType !== 'mouse') return;
             const rect = stageEl.getBoundingClientRect();
             const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
             const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
             const activeImg = stageEl.querySelector('.v7-stage-img.is-active');
-            if (activeImg) activeImg.style.transform = 'scale(1.04) translate3d(' + (nx * -8) + 'px,' + (ny * -5) + 'px,0)';
+            if (activeImg) activeImg.style.transform = 'scale(1.01) translate3d(' + (nx * -4) + 'px,' + (ny * -3) + 'px,0)';
           });
           stageEl.addEventListener('pointerleave', () => {
             stageEl.querySelectorAll('.v7-stage-img').forEach(im => { im.style.transform = ''; });
