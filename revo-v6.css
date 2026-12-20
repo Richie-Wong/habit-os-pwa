@@ -1,19 +1,7 @@
 /* =========================================================
- * R.EVO v8.0 — Apple / Material 3 Clean Dark Foundation
- * Pure OLED Canvas + Tonal Surface Hierarchy (Zero Neon Boxes)
+ * R.EVO v8.1 — Apple / Material 3 Clean Dark Foundation
+ * Pure OLED Canvas + Single-Layer Matte Surfaces
  * ========================================================= */
-
-:root {
-  --revo-void: #000000;
-  --revo-deep: #07090e;
-  --revo-surface: #11141c;
-  --revo-surface-2: #191d28;
-  --revo-hairline: rgba(255, 255, 255, 0.08);
-  --revo-cyan: #0a84ff;
-  --revo-sky: #38bdf8;
-  --revo-blue: #2563eb;
-  --revo-gold: #f5c451;
-}
 
 /* Global iOS / iPadOS Date & Time Input Overflow Fix */
 .field {
@@ -31,22 +19,22 @@ input[type="time"] {
   box-sizing: border-box;
 }
 
-/* Clean Matte OLED Dark Backdrop (No Sci-Fi Grid or Heavy Neon Glows) */
+/* Pure OLED Matte Dark Backdrop */
 html, body {
   overscroll-behavior-y: none;
-  background-color: var(--revo-void);
+  background-color: #000000;
 }
 body {
   background-image: none;
   padding-top: calc(10px + env(safe-area-inset-top, 0px));
 }
 
-/* Single-Layer Matte Tonal Surfaces (Zero Box-in-Box Neon Borders) */
+/* Single-Layer Matte Tonal Surface */
 .card,
 .sys-window {
   position: relative;
-  background: var(--revo-surface);
-  border: 1px solid var(--revo-hairline);
+  background: var(--card, #11141c);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
   border-radius: 20px;
   box-shadow: none;
   backdrop-filter: none;
@@ -64,7 +52,7 @@ body {
   text-transform: none;
 }
 
-/* Clean Apple-Style Section Heading Sitting Directly on Canvas */
+/* Apple-Style Section Heading Directly on Pure Black Canvas */
 .v8-section-head {
   display: flex;
   align-items: baseline;
@@ -76,7 +64,7 @@ body {
   margin-top: 6px;
 }
 .v8-section-title {
-  font-size: 16px;
+  font-size: 15.5px;
   font-weight: 700;
   letter-spacing: -0.01em;
   color: #f5f7fa;
@@ -89,12 +77,13 @@ body {
   color: #8e95a5;
   white-space: nowrap;
   flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Clean Grouped Surface with Hairline Dividers (No Nested Mini-Boxes) */
+/* Single-Layer Grouped Surface (Zero Box-in-Box) */
 .v8-group {
-  background: var(--revo-surface);
-  border: 1px solid var(--revo-hairline);
+  background: var(--card, #11141c);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
   border-radius: 20px;
   overflow: hidden;
   margin-bottom: 16px;
@@ -122,8 +111,7 @@ body {
   to { transform: rotate(360deg); }
 }
 
-#revoSaveBtn,
-#dailyBtn {
+#revoSaveBtn {
   position: relative;
   overflow: hidden;
   display: inline-flex;
@@ -132,33 +120,24 @@ body {
   gap: 6px;
   transition: transform 0.14s ease, background 0.2s ease, opacity 0.2s ease;
 }
-#revoSaveBtn:active:not(:disabled),
-#dailyBtn:active:not(:disabled) {
+#revoSaveBtn:active:not(:disabled) {
   transform: scale(0.98);
 }
-
-#revoSaveBtn.is-loading,
-#dailyBtn.is-loading {
+#revoSaveBtn.is-loading {
   cursor: wait;
   opacity: 0.9;
 }
-
-#revoSaveBtn.is-success,
-#dailyBtn.is-success {
+#revoSaveBtn.is-success {
   background: #10b981;
   border-color: transparent;
   color: #ffffff;
 }
-
-#revoSaveBtn.is-offline,
-#dailyBtn.is-offline {
+#revoSaveBtn.is-offline {
   background: #d97706;
   border-color: transparent;
   color: #ffffff;
 }
-
-#revoSaveBtn.is-error,
-#dailyBtn.is-error {
+#revoSaveBtn.is-error {
   background: #e11d48;
   border-color: transparent;
   color: #ffffff;

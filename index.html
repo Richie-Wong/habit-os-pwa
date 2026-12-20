@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-title" content="R.EVO" />
   <meta name="theme-color" content="#000000" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png?v=2" />
-  <link rel="icon" type="image/png" sizes="180x180" href="./icons/icon-180.png?v=2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
+  <link rel="icon" type="image/png" sizes="180x180" href="./icons/icon-180.png" />
   <title>R.EVO — R. Silver</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
@@ -66,92 +66,71 @@
       margin-top: 4px; font-size: 12px; color: var(--amber);
       font-variant-numeric: tabular-nums;
     }
-    .goal-box {
-      margin-top: 10px; padding: 10px 12px; border-radius: 12px;
-      background: rgba(255, 255, 255, 0.035); border-left: 3px solid var(--v7-role-accent, var(--accent)); font-size: 0.84rem;
-    }
-    .goal-box span { color: var(--muted); display: block; font-size: 11.5px; margin-bottom: 2px; }
-
-    /* Weekly Report Accordion Cards */
-    .rep-acc { background: var(--card); border: 1px solid var(--border); border-radius: 16px; margin-bottom: 14px; overflow: hidden; }
+    /* Weekly Report Flat Single-Layer Cards (Zero Box-in-Box) */
+    .rep-acc { background: var(--card); border: 1px solid var(--border); border-radius: 20px; margin-bottom: 14px; overflow: hidden; }
     .rep-acc summary {
-      cursor: pointer; list-style: none; padding: 14px 16px;
+      cursor: pointer; list-style: none; padding: 15px 16px;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
       font-weight: 700;
     }
     .rep-acc summary::-webkit-details-marker { display: none; }
-    .rep-head-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .rep-head-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .rep-title { color: var(--accent); font-size: 1rem; font-weight: 700; line-height: 1.25; }
     .rep-dates { font-size: 0.8rem; font-weight: 600; color: #cbd5e1; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .rep-meta { font-size: 0.75rem; color: var(--muted); font-weight: 500; white-space: nowrap; }
+    .rep-meta { font-size: 0.74rem; color: var(--muted); font-weight: 500; white-space: nowrap; }
     .rep-body {
       padding: 16px; border-top: 1px solid var(--border);
-      display: flex; flex-direction: column; gap: 18px;
+      display: flex; flex-direction: column; gap: 16px;
     }
     .rep-sec-hdr {
-      font-size: 0.75rem; font-weight: 700; color: var(--muted); letter-spacing: 0.04em;
-      margin-bottom: 10px;
+      font-size: 0.74rem; font-weight: 700; color: var(--muted); letter-spacing: 0.04em;
+      margin-bottom: 8px;
     }
     .rep-kpi-row {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px;
       padding-bottom: 14px; border-bottom: 1px solid var(--border);
     }
-    .rep-kpi-item { display: flex; flex-direction: column; gap: 3px; }
-    .rep-kpi-lbl { font-size: 0.75rem; color: var(--muted); }
-    .rep-kpi-val { font-size: 1.2rem; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
-    .rep-kpi-badge { font-size: 0.73rem; font-weight: 600; color: var(--muted); }
+    .rep-kpi-item { display: flex; flex-direction: column; gap: 2px; }
+    .rep-kpi-lbl { font-size: 0.74rem; color: var(--muted); }
+    .rep-kpi-val { font-size: 1.15rem; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+    .rep-kpi-badge { font-size: 0.72rem; font-weight: 600; color: var(--muted); }
     .rep-kpi-badge.ok { color: var(--green); }
     .rep-kpi-badge.warn { color: var(--amber); }
     .rep-kpi-badge.bad { color: var(--rose); }
-    .rep-focus-item { padding: 12px 14px; border-left: 3px solid var(--accent); background: rgba(255,255,255,0.03); border-radius: 0 10px 10px 0; }
-    .rep-focus-item.bad { border-left-color: var(--rose); background: rgba(251,113,133,0.06); }
-    .rep-focus-title { font-size: 0.78rem; font-weight: 700; color: var(--text); margin-bottom: 8px; }
-    .rep-focus-body { display: flex; flex-direction: column; gap: 8px; text-align: left; }
-    .rep-focus-lead { font-size: 0.88rem; font-weight: 700; color: #f8fafc; line-height: 1.6; }
-    .rep-focus-sub {
-      display: block; font-size: 0.82rem; color: #e2e8f0; line-height: 1.6;
-      padding: 6px 10px; border-radius: 0 8px 8px 0;
-      background: rgba(251,113,133,0.06); border-left: 2px solid rgba(251,113,133,0.45);
-    }
-    .rep-m-list { display: flex; flex-direction: column; gap: 10px; }
+    .rep-focus-item { padding: 0 0 14px; border-bottom: 1px solid var(--border); }
+    .rep-focus-title { font-size: 0.74rem; font-weight: 700; color: var(--accent); margin-bottom: 6px; letter-spacing: 0.03em; }
+    .rep-focus-item.bad .rep-focus-title { color: var(--rose); }
+    .rep-focus-body { display: flex; flex-direction: column; gap: 6px; text-align: left; }
+    .rep-focus-lead { font-size: 0.88rem; font-weight: 700; color: #f8fafc; line-height: 1.55; }
+    .rep-focus-sub { display: block; font-size: 0.82rem; color: #cbd5e1; line-height: 1.55; padding-left: 10px; border-left: 2px solid rgba(251,113,133,0.45); }
+    .rep-m-list { display: flex; flex-direction: column; }
     .rep-m-card {
-      padding: 12px 14px; border-radius: 12px;
-      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
-      display: flex; flex-direction: column; gap: 8px; text-align: left;
+      padding: 11px 0; border-bottom: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 6px; text-align: left;
     }
-    .rep-m-card.is-note { border-style: dashed; }
+    .rep-m-card:last-child { border-bottom: none; padding-bottom: 0; }
+    .rep-m-card:first-child { padding-top: 2px; }
     .rep-m-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-    .rep-m-lbl { font-size: 0.86rem; font-weight: 700; color: var(--text); flex-shrink: 0; }
-    .rep-m-val { font-size: 0.94rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
-    .rep-pt-list { display: flex; flex-direction: column; gap: 6px; }
-    .rep-pt {
-      display: block; font-size: 0.82rem; color: #cbd5e1; line-height: 1.58;
-      padding: 6px 10px; border-radius: 0 8px 8px 0;
-      background: rgba(56,189,248,0.06); border-left: 2px solid rgba(56,189,248,0.45);
-    }
-    .rep-mini-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 3px; }
-    .rep-mini-cell {
-      display: flex; align-items: baseline; justify-content: space-between; gap: 6px;
-      padding: 5px 8px; border-radius: 8px; background: rgba(255,255,255,0.04);
-    }
-    .rep-mini-k { font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
+    .rep-m-lbl { font-size: 0.85rem; font-weight: 700; color: var(--text); flex-shrink: 0; }
+    .rep-m-val { font-size: 0.92rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+    .rep-pt-list { display: flex; flex-direction: column; gap: 4px; }
+    .rep-pt { display: block; font-size: 0.82rem; color: #cbd5e1; line-height: 1.55; }
+    .rep-mini-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; margin-top: 2px; }
+    .rep-mini-cell { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding: 2px 0; }
+    .rep-mini-k { font-size: 0.76rem; color: var(--muted); white-space: nowrap; }
     .rep-mini-v { font-size: 0.8rem; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .rep-sec-hdr-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+    .rep-sec-hdr-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
     .rep-sec-sub { font-size: 0.74rem; color: var(--amber); font-weight: 600; }
     .rep-quest-list { display: flex; flex-direction: column; }
-    .rep-quest-item { display: flex; flex-direction: column; gap: 9px; padding: 14px 0; border-bottom: 1px solid var(--border); text-align: left; }
+    .rep-quest-item { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; border-bottom: 1px solid var(--border); text-align: left; }
     .rep-quest-item:last-child { border-bottom: none; padding-bottom: 0; }
-    .rep-q-points { display: flex; flex-direction: column; gap: 6px; }
-    .rep-q-pt, .rep-q-body {
-      display: block; font-size: 0.85rem; color: var(--text); line-height: 1.6;
-      padding: 6px 10px; border-radius: 0 8px 8px 0;
-      background: rgba(56,189,248,0.06); border-left: 2px solid rgba(56,189,248,0.45);
-    }
+    .rep-q-points { display: flex; flex-direction: column; gap: 4px; }
+    .rep-q-pt, .rep-q-body { display: block; font-size: 0.85rem; color: #e2e8f0; line-height: 1.55; }
     .rep-q-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .rep-q-left { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
     .rep-q-num {
-      min-width: 22px; height: 22px; border-radius: 999px; background: rgba(56,189,248,0.14);
-      color: var(--accent); font-weight: 700; font-size: 0.75rem;
+      min-width: 20px; height: 20px; border-radius: 999px; background: rgba(56,189,248,0.14);
+      color: var(--accent); font-weight: 700; font-size: 0.72rem;
       display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .rep-q-tag {
@@ -161,40 +140,33 @@
     .rep-q-tag.done { background: rgba(52,211,153,0.16); color: var(--green); }
     .rep-q-tag.top { background: rgba(245,196,81,0.16); color: var(--amber); }
     .rep-q-xp {
-      display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 6px;
-      background: rgba(255,255,255,0.06); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap;
+      display: inline-block; font-size: 0.72rem; font-weight: 700;
+      color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap;
     }
-    .rep-q-xp.earned { background: rgba(52,211,153,0.16); color: var(--green); }
-    .rep-q-tgts { display: flex; flex-direction: column; gap: 5px; margin-top: 2px; }
+    .rep-q-xp.earned { color: var(--green); }
+    .rep-q-tgts { display: flex; flex-direction: column; gap: 3px; margin-top: 2px; }
     .rep-q-tgt-lbl { font-size: 0.72rem; font-weight: 700; color: var(--muted); }
-    .rep-q-tgt-pt {
-      display: block; font-size: 0.78rem; font-weight: 600; color: var(--amber); line-height: 1.55;
-      padding: 5px 10px; border-radius: 0 8px 8px 0;
-      background: rgba(245,196,81,0.07); border-left: 2px solid rgba(245,196,81,0.5);
-    }
-    .rep-bounty-clear {
-      margin-top: 10px; padding: 9px 12px; border-radius: 10px;
-      background: rgba(245,196,81,0.12); color: var(--amber); font-size: 0.8rem; font-weight: 700;
-    }
-    .rep-drawer { border-top: 1px solid var(--border); padding-top: 12px; }
+    .rep-q-tgt-pt { display: block; font-size: 0.78rem; font-weight: 600; color: var(--amber); line-height: 1.5; }
+    .rep-bounty-clear { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); color: var(--amber); font-size: 0.8rem; font-weight: 700; }
+    .rep-drawer { border-top: 1px solid var(--border); padding-top: 10px; }
     .rep-drawer summary {
-      cursor: pointer; list-style: none; padding: 6px 0; background: none;
+      cursor: pointer; list-style: none; padding: 4px 0; background: none;
       font-size: 0.82rem; font-weight: 700; color: var(--accent);
       display: inline-flex; align-items: center; gap: 6px;
     }
     .rep-drawer summary::-webkit-details-marker { display: none; }
     .rep-drawer[open] summary .rep-arrow { transform: rotate(90deg); display: inline-block; }
     .rep-arrow { display: inline-block; transition: transform 0.16s ease; }
-    .rep-subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+    .rep-subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; }
     .rep-subtab {
       background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid var(--border);
       border-radius: 999px; padding: 5px 12px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
     }
     .rep-subtab.active { background: rgba(56,189,248,0.16); color: var(--accent); border-color: var(--accent); }
-    .rep-subpane { display: none; padding: 6px 2px 2px; }
+    .rep-subpane { display: none; padding: 4px 0 0; }
     .rep-subpane.active { display: block; }
-    .rep-cov-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .cov-pill { font-size: 0.76rem; padding: 4px 10px; border-radius: 8px; background: rgba(255,255,255,0.06); color: var(--text); }
+    .rep-cov-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .cov-pill { font-size: 0.75rem; padding: 3px 9px; border-radius: 8px; background: rgba(255,255,255,0.05); color: var(--text); }
     .cov-pill.full { background: rgba(52,211,153,0.14); color: var(--green); }
     .cov-pill.miss { background: rgba(245,196,81,0.12); color: var(--amber); }
 
@@ -229,15 +201,13 @@
     }
 
     .tier-drawer summary {
-      cursor: pointer; list-style: none; padding: 10px 12px;
-      font-size: 12.5px; font-weight: 600; color: #e2e8f0;
+      cursor: pointer; list-style: none; padding: 12px 0 4px;
+      font-size: 13px; font-weight: 600; color: #e2e8f0;
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
     .tier-drawer summary::-webkit-details-marker { display: none; }
-    .tier-drawer summary .tier-act { white-space: nowrap; flex-shrink: 0; font-size: 11px; color: var(--muted); }
-    .tier-list { padding: 6px 10px 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 5px; }
-    .tier-row.done { color: var(--text); border-left: 2px solid var(--green); background: rgba(52,211,153,0.08); }
-    .tier-row.cur { color: var(--text); border-left: 2px solid var(--v7-role-accent, var(--accent)); background: rgba(255,255,255,0.06); }
+    .tier-drawer summary .tier-act { white-space: nowrap; flex-shrink: 0; font-size: 11.5px; color: var(--muted); }
+    .tier-list { padding: 6px 0 2px; border-top: 1px solid var(--border); display: flex; flex-direction: column; }
 
     /* Setup & Mobile Navigation (4 Tabs) */
     .setup-wrap { max-width: 540px; margin: 28px auto; padding: 24px; }
@@ -377,7 +347,7 @@
   <div id="revoCover" onclick="revoEnterApp()" role="button" tabindex="0" aria-label="進入 R.EVO">
     <div class="revo-cover-halo"></div>
     <div class="revo-cover-emblem">
-      <img class="revo-cover-icon" src="./icons/icon-180.png?v=2" alt="R.EVO" onerror="this.onerror=null;var b=window.__REVO_ASSET_BASE__||'';if(b)this.src=b.replace(/assets\/v7\/$/,'icons/icon-180.png');" />
+      <img class="revo-cover-icon" src="./icons/icon-180.png" alt="R.EVO" onerror="this.onerror=null;var b=window.__REVO_ASSET_BASE__||'';if(b)this.src=b.replace(/assets\/v7\/$/,'icons/icon-180.png');" />
     </div>
     <div class="revo-cover-title">R.EVO</div>
     <div class="revo-cover-sub">CHIBO CEO · R. SILVER</div>
@@ -387,7 +357,7 @@
   <!-- Minimalist Shimmer Boot Loader -->
   <div id="revoBootLoader" aria-live="polite">
     <div class="revo-boot-logo">
-      <img class="revo-cover-icon" src="./icons/icon-180.png?v=2" alt="R.EVO" onerror="this.onerror=null;var b=window.__REVO_ASSET_BASE__||'';if(b)this.src=b.replace(/assets\/v7\/$/,'icons/icon-180.png');" />
+      <img class="revo-cover-icon" src="./icons/icon-180.png" alt="R.EVO" onerror="this.onerror=null;var b=window.__REVO_ASSET_BASE__||'';if(b)this.src=b.replace(/assets\/v7\/$/,'icons/icon-180.png');" />
     </div>
     <div class="revo-boot-brand">R.EVO</div>
     <div class="revo-boot-track"><div class="revo-boot-fill" id="revoBootFill"></div></div>
@@ -429,52 +399,65 @@
       <button type="button" data-sub="weekly" onclick="revoSwitchDataSub('weekly')">每週覆盤</button>
     </div>
 
-    <!-- Overview: Hero Stage + 8 Open Rings + 2 Clean Sub-Tabs -->
+    <!-- Overview: Hero Stage + 8 Open Rings + 2 Clean Sub-Tabs (Zero Box-in-Box) -->
     <section id="tab-overview" class="panel active">
-      <div class="card sys-window" data-v8-ov="stats">
-        <div class="sys-tag">
-          <span id="sysBannerLabel">全人 · HOLISTIC REALITY</span>
-          <span id="streakBadge">連勝 0 日</span>
-        </div>
-        <div class="hud-grid">
-          <div>
-            <div class="passive-bar" id="hudPassiveBar"></div>
-            <div class="goal-box" id="hudGoalBox"></div>
-            <details class="tier-drawer">
-              <summary><span>轉職階梯（Rank 0 → Rank 5）</span><span class="tier-act">展開</span></summary>
-              <div class="tier-list" id="rankLadderList"></div>
-            </details>
-          </div>
-          <div class="radar-wrap"><canvas id="radarChart"></canvas></div>
-        </div>
+      <div class="v8-section-head" data-v8-ov="stats">
+        <span class="v8-section-title" id="sysBannerLabel">全人 · HOLISTIC REALITY</span>
+        <span class="v8-section-hint" id="streakBadge">連勝 0 日</span>
+      </div>
+      <div class="v8-group v8-group-pad" data-v8-ov="stats">
+        <div class="passive-bar" id="hudPassiveBar" style="margin-top:0;margin-bottom:10px;"></div>
+        <div class="v8-goal-block" id="hudGoalBox"></div>
+        <details class="tier-drawer">
+          <summary><span>轉職階梯（Rank 0 → Rank 5）</span><span class="tier-act">展開</span></summary>
+          <div class="tier-list" id="rankLadderList"></div>
+        </details>
+      </div>
+
+      <div class="v8-section-head" data-v8-ov="stats">
+        <span class="v8-section-title">能力雷達與增速</span>
+        <span class="v8-section-hint">近 14 日表現</span>
+      </div>
+      <div class="v8-group v8-group-pad" data-v8-ov="stats">
+        <div class="radar-wrap"><canvas id="radarChart"></canvas></div>
         <div class="v8-delta-list" id="deltaStrip"></div>
       </div>
 
-      <div class="card" id="xpBreakdownCard" data-v8-ov="stats">
-        <div class="sys-tag">
-          <span>今日 XP 明細與計算規則</span>
-          <span id="xpBreakdownDate">—</span>
-        </div>
+      <div class="v8-section-head" data-v8-ov="stats">
+        <span class="v8-section-title">今日 XP 明細與規則</span>
+        <span class="v8-section-hint" id="xpBreakdownDate">—</span>
+      </div>
+      <div class="v8-group v8-group-pad" id="xpBreakdownCard" data-v8-ov="stats">
         <div id="xpBreakdownBox"></div>
       </div>
 
+      <div class="v8-section-head" data-v8-ov="trends">
+        <span class="v8-section-title">近 7 日核心平均</span>
+        <span class="v8-section-hint">對比日常目標</span>
+      </div>
       <div class="v8-kpi-group" id="kpiGrid" data-v8-ov="trends"></div>
 
-      <div class="card" data-v8-ov="trends">
-        <h2>近 14 日習慣趨勢</h2>
+      <div class="v8-section-head" data-v8-ov="trends">
+        <span class="v8-section-title">近 14 日習慣趨勢</span>
+        <span class="v8-section-hint">飲水 · 睡眠 · 蛋白質</span>
+      </div>
+      <div class="v8-group v8-group-pad" data-v8-ov="trends">
         <div class="chart-wrap"><canvas id="habitChart"></canvas></div>
       </div>
 
-      <div class="card" data-v8-ov="trends">
-        <div class="sys-tag">
-          <span>近 30 日弱項與異常偵測</span>
-          <span id="auditSummary">—</span>
-        </div>
+      <div class="v8-section-head" data-v8-ov="trends">
+        <span class="v8-section-title">近 30 日弱項與異常偵測</span>
+        <span class="v8-section-hint" id="auditSummary">—</span>
+      </div>
+      <div class="v8-group v8-group-pad" data-v8-ov="trends">
         <div id="auditList"></div>
       </div>
 
-      <div class="card" data-v8-ov="trends">
-        <h2>近期每日記錄（最新 14 筆）</h2>
+      <div class="v8-section-head" data-v8-ov="trends">
+        <span class="v8-section-title">近期每日記錄</span>
+        <span class="v8-section-hint">最新 14 筆</span>
+      </div>
+      <div class="v8-group v8-group-pad" data-v8-ov="trends">
         <div class="table-wrap">
           <table>
             <thead>
@@ -527,7 +510,7 @@
 
         <div class="v8-section-head">
           <span class="v8-section-title">核心習慣</span>
-          <span class="v8-section-hint">點擊達標或微調</span>
+          <span class="v8-section-hint">實時計算基礎 XP</span>
         </div>
         <div class="v8-group">
           <div class="revo-stepper-list">
@@ -584,7 +567,7 @@
 
         <div class="v8-section-head">
           <span class="v8-section-title">反思與洞察</span>
-          <span class="v8-section-hint">按智・心・體分類</span>
+          <span class="v8-inline-status" id="v8InsightXpHint">填寫 +25 XP</span>
         </div>
         <div class="v8-group v8-group-pad">
           <div class="revo-group-stack">
@@ -622,22 +605,28 @@
           <span class="v8-section-title">睡眠作息</span>
           <span class="v8-inline-status" id="v8SleepSummary">尚未填寫</span>
         </div>
-        <div class="v8-group v8-group-pad">
-          <div class="revo-group-stack">
-            <div class="revo-grid-3">
-              <button type="button" class="quick-chip preset" onclick="setVal('d_bed', '23:00');revoFeedback('plus')">23:00 入睡</button>
-              <button type="button" class="quick-chip preset" onclick="setVal('d_bed', '23:30');revoFeedback('plus')">23:30 入睡</button>
-              <button type="button" class="quick-chip preset" onclick="setVal('d_bed', '00:00');revoFeedback('plus')">00:00 入睡</button>
+        <div class="v8-group">
+          <div class="v8-sleep-row">
+            <div class="v8-sleep-top">
+              <label id="lbl_bed" for="d_bed">入睡時間（目標 00:00）</label>
+              <input type="time" id="d_bed" />
             </div>
-            <div class="revo-grid-3">
-              <button type="button" class="quick-chip" onclick="setVal('d_wake', '07:00');revoFeedback('plus')">07:00 起床</button>
-              <button type="button" class="quick-chip preset" onclick="setVal('d_wake', '07:30');revoFeedback('plus')">07:30 起床</button>
-              <button type="button" class="quick-chip" onclick="setVal('d_wake', '08:00');revoFeedback('plus')">08:00 起床</button>
+            <div class="v8-sleep-presets">
+              <button type="button" class="quick-chip preset" onclick="setVal('d_bed', '23:00');revoFeedback('plus')">23:00</button>
+              <button type="button" class="quick-chip preset" onclick="setVal('d_bed', '23:30');revoFeedback('plus')">23:30</button>
+              <button type="button" class="quick-chip preset" onclick="setVal('d_bed', '00:00');revoFeedback('plus')">00:00</button>
             </div>
           </div>
-          <div class="form-grid">
-            <div class="field"><label id="lbl_bed">入睡時間（目標 00:00）</label><input type="time" id="d_bed" /></div>
-            <div class="field"><label id="lbl_wake">起床時間（目標 07:30）</label><input type="time" id="d_wake" /></div>
+          <div class="v8-sleep-row">
+            <div class="v8-sleep-top">
+              <label id="lbl_wake" for="d_wake">起床時間（目標 07:30）</label>
+              <input type="time" id="d_wake" />
+            </div>
+            <div class="v8-sleep-presets">
+              <button type="button" class="quick-chip" onclick="setVal('d_wake', '07:00');revoFeedback('plus')">07:00</button>
+              <button type="button" class="quick-chip preset" onclick="setVal('d_wake', '07:30');revoFeedback('plus')">07:30</button>
+              <button type="button" class="quick-chip" onclick="setVal('d_wake', '08:00');revoFeedback('plus')">08:00</button>
+            </div>
           </div>
           <div style="display:none;" aria-hidden="true">
             <input type="number" step="0.01" id="d_water" />
@@ -675,13 +664,23 @@
 
     <!-- Gym Analytics -->
     <section id="tab-gym" class="panel">
-      <div class="v8-kpi-group" id="gymKpiGrid"></div>
-      <div class="card">
-        <h2>月度總訓練量 (Volume, kg) 與組數 (Sets)</h2>
+      <div class="v8-section-head">
+        <span class="v8-section-title">重訓總覽</span>
+        <span class="v8-section-hint">Strong 同步數據</span>
+      </div>
+      <div class="v8-kpi-group cols-3-mobile" id="gymKpiGrid"></div>
+      <div class="v8-section-head">
+        <span class="v8-section-title">月度訓練量與組數</span>
+        <span class="v8-section-hint">Volume (kg) · Sets</span>
+      </div>
+      <div class="v8-group v8-group-pad">
         <div class="chart-wrap"><canvas id="gymChart"></canvas></div>
       </div>
-      <div class="card">
-        <h2>肌群月度組數分佈</h2>
+      <div class="v8-section-head">
+        <span class="v8-section-title">肌群月度組數分佈</span>
+        <span class="v8-section-hint">按月統計</span>
+      </div>
+      <div class="v8-group v8-group-pad">
         <div class="legend-row">
           <span class="legend-item"><span class="legend-dot" style="background:rgba(52,211,153,0.45)"></span>≥ 30 組：高量</span>
           <span class="legend-item"><span class="legend-dot" style="background:rgba(56,189,248,0.38)"></span>15–29 組：常規</span>
@@ -694,8 +693,11 @@
 
     <!-- InBody -->
     <section id="tab-inbody" class="panel">
-      <div class="card">
-        <h2>新增每月 InBody 記錄</h2>
+      <div class="v8-section-head">
+        <span class="v8-section-title">新增每月 InBody 記錄</span>
+        <span class="v8-section-hint">每月底量測</span>
+      </div>
+      <div class="v8-group v8-group-pad">
         <form id="inbodyForm" onsubmit="submitInBody(event)">
           <div class="form-grid">
             <div class="field"><label>日期 *</label><input type="date" id="ib_date" required /></div>
@@ -712,8 +714,11 @@
           </div>
         </form>
       </div>
-      <div class="card">
-        <h2>歷史 InBody 記錄</h2>
+      <div class="v8-section-head">
+        <span class="v8-section-title">歷史 InBody 記錄</span>
+        <span class="v8-section-hint">由新到舊</span>
+      </div>
+      <div class="v8-group v8-group-pad">
         <div class="table-wrap">
           <table>
             <thead>
@@ -725,15 +730,16 @@
       </div>
     </section>
 
-    <!-- Weekly Reports -->
+    <!-- Weekly Reports (Direct on Canvas, Zero Outer Wrapper Box) -->
     <section id="tab-weekly" class="panel">
-      <div class="card">
-        <div class="sys-tag"><span>每週覆盤報告</span><span>最新一期預設展開</span></div>
-        <div id="weeklyList"></div>
+      <div class="v8-section-head">
+        <span class="v8-section-title">每週覆盤報告</span>
+        <span class="v8-section-hint">最新一期預設展開</span>
       </div>
+      <div id="weeklyList"></div>
     </section>
 
-    <!-- System Settings (Slim & Clean) -->
+    <!-- System Settings (Apple Settings Clean Layout) -->
     <section id="tab-config" class="panel">
       <div class="v8-section-head">
         <span class="v8-section-title">連線與同步</span>
@@ -744,21 +750,26 @@
           <span>網絡狀態：<strong id="pwaNetState">—</strong></span>
           <span>待同步佇列：<strong id="pwaQueueCnt">0</strong> 筆</span>
         </div>
-        <div class="form-grid" style="margin-bottom:14px;">
-          <div class="field">
-            <label for="pwa_cfg_url">API 連線網址</label>
-            <input id="pwa_cfg_url" type="url" placeholder="貼上 Web App 網址" autocomplete="off" />
-          </div>
-          <div class="field">
-            <label for="pwa_cfg_key">個人金鑰（API Key）</label>
-            <input id="pwa_cfg_key" type="password" placeholder="貼上個人金鑰" autocomplete="off" />
-          </div>
-        </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button type="button" class="btn-primary" onclick="updateConnectionFromSettings()">更新連線設定</button>
           <button type="button" class="btn-secondary" onclick="flushSyncQueue(true)">上傳待同步佇列</button>
           <button type="button" class="btn-secondary" onclick="clearLocalPwaCache()">清除本機快取</button>
         </div>
+        <details class="v8-cfg-drawer">
+          <summary><span>修改 API 連線設定</span><span style="font-size:11.5px;color:var(--muted);">展開</span></summary>
+          <div class="v8-cfg-body">
+            <div class="form-grid" style="margin-bottom:12px;">
+              <div class="field">
+                <label for="pwa_cfg_url">API 連線網址</label>
+                <input id="pwa_cfg_url" type="url" placeholder="貼上 Web App 網址" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="pwa_cfg_key">個人金鑰（API Key）</label>
+                <input id="pwa_cfg_key" type="password" placeholder="貼上個人金鑰" autocomplete="off" />
+              </div>
+            </div>
+            <button type="button" class="btn-primary" onclick="updateConnectionFromSettings()">儲存並驗證連線</button>
+          </div>
+        </details>
         <div id="pwaConnStatus" class="status-msg" style="margin-top:10px;"></div>
       </div>
 
@@ -784,6 +795,7 @@
   </main>
 
   <div id="revoSaveDock">
+    <div id="revoSaveMeta" class="v8-save-meta"></div>
     <button type="button" id="revoSaveBtn" onclick="revoTriggerDailySave()">儲存今日記錄</button>
   </div>
 
@@ -810,7 +822,7 @@
   <div id="revoRankModal">
     <div class="revo-rank-box">
       <div class="revo-rank-emblem">
-        <img class="revo-cover-icon" src="./icons/icon-180.png?v=2" alt="R.EVO" onerror="this.onerror=null;var b=window.__REVO_ASSET_BASE__||'';if(b)this.src=b.replace(/assets\/v7\/$/,'icons/icon-180.png');" />
+        <img class="revo-cover-icon" src="./icons/icon-180.png" alt="R.EVO" onerror="this.onerror=null;var b=window.__REVO_ASSET_BASE__||'';if(b)this.src=b.replace(/assets\/v7\/$/,'icons/icon-180.png');" />
       </div>
       <div class="revo-rank-portrait">
         <img id="revoRankPortrait" src="" alt="Rank Evolution" />
@@ -842,7 +854,7 @@
         goalText: '統合心、智、體三線終極目標',
         goalItems: ['深度著書影響者', 'HKGov Engineer 與 ChiBo Limited CEO', '體重 75 kg 且體脂率低於 15%'],
         accent: '#b4c2d4',
-        xp: { water: 20, protein: 35, sport: 35, sleep: 25, deep_work: 40, read: 25, german: 25, meditation: 30, insight: 25 },
+        xp: {},
         ranks: [
           { xpPerLv: 90, name: 'Rank 0 · 潛行者' },
           { xpPerLv: 160, name: 'Rank 1 · 啟程者' },
@@ -1164,14 +1176,14 @@
         const sp = evalPillarDay(r, 'spiritual', t);
         const intel = evalPillarDay(r, 'intellect', t);
         const bd = evalPillarDay(r, 'body', t);
-        const summarize = ev => ev.items.filter(x => x.xp > 0).map(x => `${x.label} +${x.xp}`).join(' · ') || '尚未達標';
         return {
           baseXp: sp.baseXp + intel.baseXp + bd.baseXp,
-          items: [
-            { label: '心 · Spiritual', detail: summarize(sp), xp: sp.baseXp, max: 100, status: sp.baseXp > 0 ? 'hit' : 'miss' },
-            { label: '智 · Intellect', detail: summarize(intel), xp: intel.baseXp, max: 135, status: intel.baseXp > 0 ? 'hit' : 'miss' },
-            { label: '體 · Body', detail: summarize(bd), xp: bd.baseXp, max: 135, status: bd.baseXp > 0 ? 'hit' : 'miss' }
-          ]
+          pillars: [
+            { label: '心 · Spiritual', baseXp: sp.baseXp, max: 100, items: sp.items },
+            { label: '智 · Intellect', baseXp: intel.baseXp, max: 135, items: intel.items },
+            { label: '體 · Body', baseXp: bd.baseXp, max: 135, items: bd.items }
+          ],
+          items: [...sp.items, ...intel.items, ...bd.items]
         };
       }
       return evalPillarDay(r, roleKey, t);
@@ -1250,16 +1262,18 @@
         level, curLvXp, xpPerLv, lvPct, xpToEvolve, evoPct,
         xp7, xpPrev7, weekPct, weekRatio,
         todayBreakdown: todayEval.items,
+        todayPillars: todayEval.pillars || null,
         todayBaseXp: todayEval.baseXp,
         todayFinalXp,
         rankMult
       };
     }
 
-    // Live Form XP Calculator (Matches CEO Transparent Formula 1:1)
-    window.computeFormDailyXp = function () {
+    // Live Form XP Calculator (Single Source of Truth matching CEO Transparent Formula 1:1)
+    window.computeFormDailyXpDetail = function () {
       const t = (STATE && STATE.targets) || { water: 3.0, protein: 110, activity: 1.0, deep_work: 1.0, meditation_min: 10, sleep_min: 7, sleep_max: 9, german_min: 10 };
       const n = id => { const v = parseFloat(document.getElementById(id)?.value); return isNaN(v) ? 0 : v; };
+      const dateStr = document.getElementById('d_date')?.value || todayISO();
       const bed = document.getElementById('d_bed')?.value || '';
       const wake = document.getElementById('d_wake')?.value || '';
       const mockRow = {
@@ -1275,10 +1289,44 @@
         insight: (document.getElementById('d_insight')?.value || '').trim(),
         category: (document.getElementById('d_category')?.value || '').trim()
       };
-      const ev = evalRoleDay(mockRow, 'ceo', t);
-      const ceoRank = (window.__V7_HUD__ && window.__V7_HUD__.allProgress && window.__V7_HUD__.allProgress.ceo)
-        ? window.__V7_HUD__.allProgress.ceo.rankIdx : 0;
-      return Math.round(ev.baseXp * (1 + ceoRank * 0.05));
+      const sp = evalPillarDay(mockRow, 'spiritual', t);
+      const intel = evalPillarDay(mockRow, 'intellect', t);
+      const bd = evalPillarDay(mockRow, 'body', t);
+      const baseXp = sp.baseXp + intel.baseXp + bd.baseXp;
+      const ceoProg = window.__V7_HUD__?.allProgress?.ceo || null;
+      const ceoRank = ceoProg ? ceoProg.rankIdx : 0;
+      const rankMult = 1 + ceoRank * 0.05;
+      const finalXp = Math.round(baseXp * rankMult);
+
+      const savedRow = ((STATE && STATE.daily_logs) || []).find(r => r.date === dateStr) || null;
+      const savedBase = savedRow ? evalRoleDay(savedRow, 'ceo', t).baseXp : 0;
+      const savedXp = Math.round(savedBase * rankMult);
+      const deltaFromSaved = finalXp - savedXp;
+      const nextLv = ceoProg ? Math.min(MAX_LV, ceoProg.level + 1) : 2;
+      const xpToNext = ceoProg ? Math.max(0, ceoProg.xpPerLv - ceoProg.curLvXp) : 0;
+
+      const findXp = (ev, lbl) => ev.items.find(x => x.label === lbl) || { xp: 0, max: 0, status: 'miss' };
+      const readSp = findXp(sp, '知識輸入'), readIn = findXp(intel, '知識輸入');
+      const sleepIn = findXp(intel, '充足睡眠'), sleepBd = findXp(bd, '充足睡眠'), earlySp = findXp(sp, '00:00 前入睡');
+      const insSp = findXp(sp, '心靈洞察'), insIn = findXp(intel, '智識洞察'), insBd = findXp(bd, '體態洞察');
+      const insEarned = insSp.xp + insIn.xp + insBd.xp;
+      const dwItem = findXp(intel, '深度工作');
+      const habitXp = {
+        water: { earned: findXp(bd, '飲水').xp, max: findXp(bd, '飲水').max, status: findXp(bd, '飲水').status },
+        protein: { earned: findXp(bd, '蛋白質').xp, max: findXp(bd, '蛋白質').max, status: findXp(bd, '蛋白質').status },
+        sport: { earned: findXp(bd, '運動（含重訓）').xp, max: findXp(bd, '運動（含重訓）').max, status: findXp(bd, '運動（含重訓）').status },
+        deep_work: { earned: dwItem.xp, max: dwItem.max, status: dwItem.status },
+        read: { earned: readSp.xp + readIn.xp, max: readSp.max + readIn.max, status: (readSp.xp + readIn.xp) > 0 ? 'hit' : 'miss' },
+        meditation: { earned: findXp(sp, '冥想靜修').xp, max: findXp(sp, '冥想靜修').max, status: findXp(sp, '冥想靜修').status },
+        german: { earned: findXp(intel, '德文練習').xp, max: findXp(intel, '德文練習').max, status: findXp(intel, '德文練習').status },
+        sleep: { earned: earlySp.xp + sleepIn.xp + sleepBd.xp, max: earlySp.max + sleepIn.max + sleepBd.max },
+        insight: { earned: insEarned, max: 25, status: insEarned > 0 ? 'hit' : 'miss' }
+      };
+      return { baseXp, finalXp, rankMult, savedXp, deltaFromSaved, nextLv, xpToNext, habitXp };
+    };
+
+    window.computeFormDailyXp = function () {
+      return window.computeFormDailyXpDetail().finalXp;
     };
 
     function computeRoleRadar(roleKey, data) {
@@ -1359,7 +1407,7 @@
       const goalSubHtml = (CONFIG.activeRole === 'body' && latestIB)
         ? `<div class="v7-goal-sub">最新 InBody：${esc(String(latestIB.weight ?? '—'))} kg · 體脂 ${esc(latestIB.pbf != null ? latestIB.pbf + '%' : '—')}</div>`
         : '';
-      document.getElementById('hudGoalBox').innerHTML = `<span>${esc(rc.goalTitle)}</span>${goalBodyHtml}${goalSubHtml}`;
+      document.getElementById('hudGoalBox').innerHTML = `<span class="v8-goal-kicker">${esc(rc.goalTitle)}</span>${goalBodyHtml}${goalSubHtml}`;
 
       // Rank Ladder
       const ladderHtml = rc.ranks.map((rk, i) => {
@@ -1393,12 +1441,13 @@
         <div class="v8-delta-row"><span class="v8-delta-k">月度重訓（${curGymM ? esc(curGymM.month) : 'Gym'}）</span><span class="v8-delta-v">${gmText}</span></div>
       `;
 
-      // Transparent XP Breakdown Box
+      // Transparent XP Breakdown Box (Full Itemized View for All Roles Including CEO)
       const todayStr = todayISO();
       const hasToday = logs.some(x => x.date === todayStr);
       document.getElementById('xpBreakdownDate').textContent = hasToday ? todayStr : `${todayStr} · 尚未打卡`;
       const multPct = Math.round(cur.evoBonus * 100);
-      const rowsHtml = cur.todayBreakdown.map(it => `
+      const xpGap = Math.max(0, cur.xpPerLv - cur.curLvXp);
+      const renderXpRow = it => `
         <div class="v8-xp-row ${it.status}">
           <div class="v8-xp-row-l">
             <span class="v8-xp-dot"></span>
@@ -1409,11 +1458,19 @@
           </div>
           <span class="v8-xp-val">${it.xp > 0 ? `+${it.xp} XP` : `0 / ${it.max}`}</span>
         </div>
-      `).join('');
+      `;
+      const rowsHtml = cur.todayPillars
+        ? cur.todayPillars.map(pl => `
+            <div class="v8-xp-pillar-hdr">
+              <span>${esc(pl.label)}</span>
+              <span class="v8-xp-pillar-sub">${pl.baseXp} / ${pl.max} XP</span>
+            </div>
+            ${pl.items.map(renderXpRow).join('')}
+          `).join('')
+        : cur.todayBreakdown.map(renderXpRow).join('');
       document.getElementById('xpBreakdownBox').innerHTML = `
         <div class="v8-xp-formula">
-          <strong>計算公式：</strong>每日基礎 XP × (1 + Rank × 5%) ＋ 每週賞金<br>
-          無隱藏疊加倍率，每項達標即時入帳。
+          <strong>公式：</strong>每日基礎 XP × (1 + Rank × 5%) ＋ 每週賞金（無隱藏疊加倍率）
         </div>
         <div class="v8-xp-rows">${rowsHtml}</div>
         <div class="v8-xp-total">
@@ -1421,7 +1478,11 @@
           <span class="${cur.todayFinalXp > 0 ? 'ok' : ''}">+${cur.todayFinalXp} XP</span>
         </div>
         <div class="v8-delta-row" style="margin-top:6px;font-size:12px;">
-          <span class="v8-delta-k">每週賞金累計（每完成 1 項 +150 XP，全清 +100 全人 XP）</span>
+          <span class="v8-delta-k">距離 Lv.${Math.min(MAX_LV, cur.level + 1)} 升級尚差</span>
+          <span class="v8-delta-v">${xpGap.toLocaleString()} XP</span>
+        </div>
+        <div class="v8-delta-row" style="margin-top:4px;font-size:12px;">
+          <span class="v8-delta-k">每週賞金累計（每項 +150 XP，全清 +100 全人 XP）</span>
           <span class="v8-delta-v">+${cur.bountyXP.toLocaleString()} XP</span>
         </div>
       `;
@@ -2130,15 +2191,16 @@
 
       const sleepEl = document.getElementById('v8SleepSummary');
       if (sleepEl) {
+        const hit = sleep != null && sleep >= (t.sleep_min || 7) && sleep <= (t.sleep_max || 9);
+        const sXp = (earlyHit ? 25 : 0) + (hit ? 45 : 0);
         if (sleep != null) {
-          const hit = sleep >= (t.sleep_min || 7) && sleep <= (t.sleep_max || 9);
-          sleepEl.textContent = `${sleep} hr${earlyHit ? ' · 早睡' : ''}`;
+          sleepEl.textContent = `${sleep} hr${earlyHit ? ' · 早睡' : ''}${sXp > 0 ? ` · +${sXp} XP` : ''}`;
           sleepEl.className = 'v8-inline-status ' + (hit ? 'ok' : 'warn');
         } else if (bed) {
-          sleepEl.textContent = earlyHit ? `入睡 ${bed} · 早睡` : `入睡 ${bed}`;
+          sleepEl.textContent = earlyHit ? `入睡 ${bed} · 早睡 +25 XP` : `入睡 ${bed}`;
           sleepEl.className = 'v8-inline-status ' + (earlyHit ? 'ok' : '');
         } else {
-          sleepEl.textContent = '尚未填寫';
+          sleepEl.textContent = '早睡 +25 · 7–9hr +45 XP';
           sleepEl.className = 'v8-inline-status';
         }
       }
@@ -2203,14 +2265,14 @@
         const deltaXp = (typeof prevCeoXp === 'number' && typeof afterCeoXp === 'number' && afterCeoXp > prevCeoXp)
           ? Math.round(afterCeoXp - prevCeoXp) : estLocalDelta;
         if (typeof revoSetSaveBtnState === 'function') revoSetSaveBtnState('success', deltaXp > 0 ? `+${deltaXp} XP` : '已更新');
-        if (typeof revoShowInjectResult === 'function') revoShowInjectResult(prevSnap, res.data, false);
+        if (typeof revoShowSaveResult === 'function') revoShowSaveResult(prevSnap, res.data, false);
       } catch (err) {
         if (typeof clearDailyDraft === 'function') clearDailyDraft(entry.date);
         if (STATE) renderAll(STATE);
         st.textContent = '已安全保存於本機，恢復連線後自動同步';
         st.className = 'status-msg ok';
         if (typeof revoSetSaveBtnState === 'function') revoSetSaveBtnState('offline', estLocalDelta > 0 ? `+${estLocalDelta} XP` : '已更新');
-        if (typeof revoShowInjectResult === 'function') revoShowInjectResult(prevSnap, STATE, true);
+        if (typeof revoShowSaveResult === 'function') revoShowSaveResult(prevSnap, STATE, true);
       }
     }
 
@@ -2411,20 +2473,19 @@
           }
           list.innerHTML = last14.map(r => {
             const sleepTxt = r.sleep != null ? ('睡眠 ' + r.sleep + 'h' + (r.bed ? ' (' + r.bed + ')' : '')) : (r.bed ? '入睡 ' + r.bed : '—');
-            const pills = [];
-            if (r.water != null) pills.push('飲水 ' + r.water + 'L');
-            if (r.protein != null) pills.push('蛋白 ' + r.protein + 'g');
-            if (r.deep_work_hr) pills.push('深度 ' + r.deep_work_hr + 'h');
-            if (r.sport_hr) pills.push('運動 ' + r.sport_hr + 'h');
-            if (r.read_hr) pills.push('知識 ' + r.read_hr + 'h');
-            if (r.meditation_min) pills.push('冥想 ' + r.meditation_min + 'm');
-            if (r.german) pills.push('德文 ' + r.german + 'm');
-            if (r.remarks) pills.push(r.remarks);
+            const items = [];
+            if (r.water != null) items.push('飲水 ' + r.water + 'L');
+            if (r.protein != null) items.push('蛋白 ' + r.protein + 'g');
+            if (r.deep_work_hr) items.push('深度 ' + r.deep_work_hr + 'h');
+            if (r.sport_hr) items.push('運動 ' + r.sport_hr + 'h');
+            if (r.read_hr) items.push('知識 ' + r.read_hr + 'h');
+            if (r.meditation_min) items.push('冥想 ' + r.meditation_min + 'm');
+            if (r.german) items.push('德文 ' + r.german + 'm');
             return '<div class="v7-log-row">' +
               '<div class="v7-log-head"><span>' + esc(r.date) + '</span><span style="color:#8e95a5;font-weight:600;">' + esc(sleepTxt) + '</span></div>' +
-              '<div class="v7-log-pills">' +
-                (pills.length ? pills.map(p => '<span class="v7-log-pill">' + esc(p) + '</span>').join('') : '<span class="v7-log-pill" style="color:#64748b;">無數值</span>') +
-              '</div></div>';
+              '<div class="v7-log-metrics">' + esc(items.length ? items.join(' · ') : '無數值') + '</div>' +
+              (r.remarks ? '<div class="v7-log-note">' + esc(r.remarks) + '</div>' : '') +
+              '</div>';
           }).join('');
         } catch (e) {}
       }
@@ -2765,7 +2826,7 @@
           const xpMeta = hero.querySelector('#v7XpMeta');
           const xpFill = hero.querySelector('#v7XpFill');
           if (xpLv) xpLv.textContent = 'LV. ' + (cur ? cur.level : 1) + ' / ' + MAX_LV;
-          if (xpMeta) xpMeta.textContent = cur ? (cur.curLvXp + ' / ' + cur.xpPerLv + ' XP · 轉職 ' + cur.evoPct + '%') : '';
+          if (xpMeta) xpMeta.textContent = cur ? (cur.curLvXp + ' / ' + cur.xpPerLv + ' XP · 距升級差 ' + Math.max(0, cur.xpPerLv - cur.curLvXp) + ' XP（轉職 ' + cur.evoPct + '%）') : '';
           if (xpFill) xpFill.style.width = (cur ? cur.lvPct : 0) + '%';
 
           const previewTray = hero.querySelector('#v7PreviewTray');

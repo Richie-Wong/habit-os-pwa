@@ -1,10 +1,10 @@
 /* =========================================================
- * R.EVO v8.0 UX & Audio Engine
+ * R.EVO v8.1 UX & Audio Engine
  * - Signature Cover Page ("TAP TO ENTER") -> Shimmer Loader
  * - Minimalist Instrument SFX & iOS Taptic Engine Haptics
  * - Clean 4-Tab Navigation + Overview-Only Top Identity Bar
- * - Transparent Daily XP Estimation & Non-Blocking Save Feedback
- * - Real Level-Up & Rank Evolution Ceremony Only
+ * - Transparent Real-Time Daily XP Feedback (Single Source of Truth)
+ * - Non-Blocking Save Toast + Real Level-Up / Rank Evolution Modal Only
  * ========================================================= */
 
 const REVO_PREFS_KEY = 'revo_ux_prefs_v2';
@@ -277,7 +277,7 @@ function revoSwitchDataSub(subId) {
   revoSwitchMain(subId);
 }
 
-/* ===== Clean Single-Row Steppers & Transparent XP Sync ===== */
+/* ===== Clean Single-Row Steppers & Real-Time Transparent XP Sync ===== */
 function _revoNum(id) {
   const el = document.getElementById(id);
   if (!el || el.value === '') return 0;
@@ -325,34 +325,20 @@ function revoGetTargets() {
   };
 }
 
-function revoEstimateDailyXp() {
-  if (typeof window.computeFormDailyXp === 'function') {
-    return window.computeFormDailyXp();
-  }
-  const t = revoGetTargets();
-  let xp = 0;
-  if (_revoNum('d_water') >= t.water) xp += 20;
-  const p = _revoNum('d_breakfast') + _revoNum('d_lunch') + _revoNum('d_dinner') + _revoNum('d_shake');
-  if (p >= t.protein) xp += 35;
-  if (_revoNum('d_sport') > 0) xp += 35;
-  const dw = _revoNum('d_deep_work');
-  if (dw >= t.deep_work) xp += 40; else if (dw >= 0.5) xp += 20;
-  if (_revoNum('d_read') > 0) xp += 45;
-  if (_revoNum('d_german') >= t.german_min) xp += 25;
-  if (_revoNum('d_meditation') >= t.meditation_min) xp += 30;
-  if ((document.getElementById('d_insight')?.value || '').trim().length > 0) xp += 25;
-  return xp;
-}
-
 function revoSyncStepperUI() {
   const t = revoGetTargets();
+  const xpInfo = (typeof window.computeFormDailyXpDetail === 'function')
+    ? window.computeFormDailyXpDetail()
+    : { baseXp: 0, finalXp: 0, rankMult: 1, savedXp: 0, deltaFromSaved: 0, nextLv: 2, xpToNext: 0, habitXp: {} };
+  const hx = xpInfo.habitXp || {};
+
   const rows = [
-    { id: 'd_water', row: 'rs-water', val: 'rv-water', goal: t.water, unit: 'L', dec: 2 },
-    { id: 'd_deep_work', row: 'rs-dw', val: 'rv-dw', goal: t.deep_work, unit: 'hr', dec: 2 },
-    { id: 'd_read', row: 'rs-read', val: 'rv-read', goal: 1.0, unit: 'hr', dec: 2 },
-    { id: 'd_sport', row: 'rs-sport', val: 'rv-sport', goal: t.activity, unit: 'hr', dec: 2 },
-    { id: 'd_meditation', row: 'rs-med', val: 'rv-med', goal: t.meditation_min, unit: 'm', dec: 0 },
-    { id: 'd_german', row: 'rs-de', val: 'rv-de', goal: t.german_min, unit: 'm', dec: 0 }
+    { id: 'd_water', row: 'rs-water', val: 'rv-water', goal: t.water, unit: 'L', dec: 2, xpKey: 'water' },
+    { id: 'd_deep_work', row: 'rs-dw', val: 'rv-dw', goal: t.deep_work, unit: 'hr', dec: 2, xpKey: 'deep_work' },
+    { id: 'd_read', row: 'rs-read', val: 'rv-read', goal: 1.0, unit: 'hr', dec: 2, xpKey: 'read' },
+    { id: 'd_sport', row: 'rs-sport', val: 'rv-sport', goal: t.activity, unit: 'hr', dec: 2, xpKey: 'sport' },
+    { id: 'd_meditation', row: 'rs-med', val: 'rv-med', goal: t.meditation_min, unit: 'm', dec: 0, xpKey: 'meditation' },
+    { id: 'd_german', row: 'rs-de', val: 'rv-de', goal: t.german_min, unit: 'm', dec: 0, xpKey: 'german' }
   ];
 
   rows.forEach(r => {
@@ -360,9 +346,13 @@ function revoSyncStepperUI() {
     const met = v >= r.goal;
     const rowEl = document.getElementById(r.row);
     const valEl = document.getElementById(r.val);
+    const itemXp = hx[r.xpKey] || { earned: 0, max: 0, status: 'miss' };
     if (valEl) {
       const disp = r.dec > 0 ? Number(v.toFixed(r.dec)) : Math.round(v);
-      valEl.innerHTML = `<strong>${disp}</strong> / ${r.goal}${r.unit}`;
+      const xpTag = itemXp.max > 0
+        ? ` <span class="revo-step-xp ${itemXp.status}">· ${itemXp.earned > 0 ? `+${itemXp.earned}` : `+0/${itemXp.max}`} XP</span>`
+        : '';
+      valEl.innerHTML = `<strong>${disp}</strong> / ${r.goal}${r.unit}${xpTag}`;
     }
     if (rowEl) {
       rowEl.classList.toggle('met', met);
@@ -375,17 +365,32 @@ function revoSyncStepperUI() {
   const pTot = Math.round(bf + ln + dn + sk);
   const pSum = document.getElementById('revoProtSummary');
   if (pSum) {
-    pSum.textContent = `${pTot} / ${t.protein}g（早${Math.round(bf)} · 午${Math.round(ln)} · 晚${Math.round(dn)} · 粉${Math.round(sk)}）`;
+    const pXp = hx.protein || { earned: 0, max: 35, status: 'miss' };
+    const pXpTxt = pXp.earned > 0 ? `+${pXp.earned} XP` : `達標 +${pXp.max} XP`;
+    pSum.textContent = `${pTot}/${t.protein}g（早${Math.round(bf)} 午${Math.round(ln)} 晚${Math.round(dn)} 粉${Math.round(sk)}）· ${pXpTxt}`;
     pSum.classList.toggle('ok', pTot >= t.protein);
   }
 
-  const estXp = revoEstimateDailyXp();
-  const label = `儲存今日記錄（+${estXp} XP）`;
+  const insXpEl = document.getElementById('v8InsightXpHint');
+  if (insXpEl) {
+    const iXp = hx.insight || { earned: 0, max: 25, status: 'miss' };
+    insXpEl.textContent = iXp.earned > 0 ? `已得 +${iXp.earned} XP` : `填寫 +${iXp.max} XP`;
+    insXpEl.className = 'v8-inline-status' + (iXp.earned > 0 ? ' ok' : '');
+  }
+
+  const saveMeta = document.getElementById('revoSaveMeta');
+  if (saveMeta) {
+    const multTxt = xpInfo.rankMult > 1 ? `基礎 ${xpInfo.baseXp} × ${xpInfo.rankMult.toFixed(2)}` : `基礎 ${xpInfo.baseXp}`;
+    const diff = xpInfo.deltaFromSaved;
+    const diffTxt = diff > 0 ? `較已存 +${diff}` : (diff < 0 ? `較已存 ${diff}` : '');
+    const gapTxt = xpInfo.xpToNext > 0 ? `距 Lv.${xpInfo.nextLv} 差 ${xpInfo.xpToNext} XP` : '';
+    saveMeta.textContent = [multTxt, diffTxt, gapTxt].filter(Boolean).join(' · ');
+  }
+
+  const label = `儲存今日記錄（+${xpInfo.finalXp} XP）`;
   if (_revoSaveState === 'idle') {
     const dockBtn = document.getElementById('revoSaveBtn');
-    const formBtn = document.getElementById('dailyBtn');
     if (dockBtn && !dockBtn.disabled) dockBtn.textContent = label;
-    if (formBtn && !formBtn.disabled) formBtn.textContent = label;
   }
 }
 
@@ -398,12 +403,8 @@ function revoSetSaveBtnState(state, detail) {
     clearTimeout(_revoSaveResetTimer);
     _revoSaveResetTimer = null;
   }
-  const btns = [
-    document.getElementById('revoSaveBtn'),
-    document.getElementById('dailyBtn')
-  ].filter(Boolean);
-
-  btns.forEach(btn => {
+  const btn = document.getElementById('revoSaveBtn');
+  if (btn) {
     btn.classList.remove('is-loading', 'is-success', 'is-offline', 'is-error');
     if (_revoSaveState === 'loading') {
       btn.disabled = true;
@@ -424,7 +425,7 @@ function revoSetSaveBtnState(state, detail) {
     } else {
       btn.disabled = false;
     }
-  });
+  }
 
   if (_revoSaveState === 'success') {
     _revoSaveResetTimer = setTimeout(() => {
@@ -445,9 +446,8 @@ function revoTriggerDailySave() {
   if (_revoSaveState === 'loading') return;
   revoFeedback('nav');
   const form = document.getElementById('dailyForm');
-  if (form) {
-    if (typeof form.requestSubmit === 'function') form.requestSubmit();
-    else document.getElementById('dailyBtn')?.click();
+  if (form && typeof form.requestSubmit === 'function') {
+    form.requestSubmit();
   }
 }
 
@@ -503,7 +503,7 @@ function revoCaptureSnapshot() {
   }
 }
 
-function revoShowInjectResult(prevSnap, newData, isOffline) {
+function revoShowSaveResult(prevSnap, newData, isOffline) {
   let xpGain = 0;
   let evolvedRole = null;
   let leveledUpRole = null;
@@ -516,7 +516,7 @@ function revoShowInjectResult(prevSnap, newData, isOffline) {
       if (prevSnap && ceo) {
         const prevCeo = prevSnap.ceo;
         if (prevCeo && typeof ceo.xp === 'number') {
-          xpGain = Math.max(0, Math.round(ceo.xp - prevCeo.xp));
+          xpGain = Math.round(ceo.xp - prevCeo.xp);
         }
         _REVO_ROLE_KEYS.forEach(k => {
           if (!cur[k] || !prevSnap[k]) return;
@@ -529,14 +529,14 @@ function revoShowInjectResult(prevSnap, newData, isOffline) {
         });
       }
       if (!isOffline && ceo && typeof ceo.xpToNext === 'number' && ceo.xpToNext > 0) {
-        gapText = ` · 距 Lv.${(ceo.level || 1) + 1} 尚需 ${Math.round(ceo.xpToNext)} XP`;
+        gapText = ` · 距 Lv.${(ceo.level || 1) + 1} 差 ${Math.round(ceo.xpToNext)} XP`;
       }
     }
   } catch (e) {}
 
   revoFeedback('save');
 
-  const xpTxt = xpGain > 0 ? ` +${xpGain} XP` : '';
+  const xpTxt = xpGain > 0 ? ` +${xpGain} XP` : (xpGain < 0 ? ` ${xpGain} XP` : '');
   const msg = isOffline
     ? `已離線保存${xpTxt}（恢復連線自動同步）`
     : `已同步${xpTxt}${gapText}`;
