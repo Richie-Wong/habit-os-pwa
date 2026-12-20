@@ -1,4 +1,4 @@
-const CACHE_NAME = 'r-evo-pwa-v7-5-23';
+const CACHE_NAME = 'r-evo-pwa-v8-0-0';
 const APP_SHELL = [
   './',
   './index.html',

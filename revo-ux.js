@@ -1,17 +1,15 @@
 /* =========================================================
- * R.EVO v7.4 UX & Audio Engine
- * - 3-Stage Boot Controller (Cover Page -> 0.6s Halo -> Shimmer Loader)
- * - 3-Tier Web Audio SFX + Optional Zero-File Deep-Space Ambient Drone
- * - iOS 17.4+ Taptic Engine Haptics
- * - 5-Tab Navigation + Overview-Only Top Identity Dock
- * - Single-Row Stepper Sync & Dynamic +XP Floating Save Bar
- * - Blue-Gold Energy Injection HUD & Full-Screen Rank-Up Modal
+ * R.EVO v8.0 UX & Audio Engine
+ * - Signature Cover Page ("TAP TO ENTER") -> Shimmer Loader
+ * - Minimalist Instrument SFX & iOS Taptic Engine Haptics
+ * - Clean 4-Tab Navigation + Overview-Only Top Identity Bar
+ * - Transparent Daily XP Estimation & Non-Blocking Save Feedback
+ * - Real Level-Up & Rank Evolution Ceremony Only
  * ========================================================= */
 
 const REVO_PREFS_KEY = 'revo_ux_prefs_v2';
-let REVO_PREFS = { sfx: true, haptic: true, cover: true, ambient: false };
+let REVO_PREFS = { sfx: true, haptic: true, cover: true };
 let _revoAudioCtx = null;
-let _revoAmbientNodes = null;
 let _revoLastDataTab = 'gym';
 let _revoActiveMainTab = 'overview';
 let _revoBootState = { entered: false, dataReady: false, loaderShown: false, done: false };
@@ -24,7 +22,6 @@ let _revoBootState = { entered: false, dataReady: false, loaderShown: false, don
       if (typeof parsed.sfx === 'boolean') REVO_PREFS.sfx = parsed.sfx;
       if (typeof parsed.haptic === 'boolean') REVO_PREFS.haptic = parsed.haptic;
       if (typeof parsed.cover === 'boolean') REVO_PREFS.cover = parsed.cover;
-      if (typeof parsed.ambient === 'boolean') REVO_PREFS.ambient = parsed.ambient;
     }
   } catch (e) {}
 })();
@@ -72,163 +69,6 @@ function _getRevoNoiseBuffer(ctx) {
   return buf;
 }
 
-/* ===== Optional Web Audio Deep-Space Ambient Drone (Harmonic Root: A1 / E2) ===== */
-function revoStartAmbient() {
-  if (!REVO_PREFS.ambient || _revoAmbientNodes || document.visibilityState !== 'visible') return;
-  try {
-    const ctx = _getRevoAudioCtx();
-    if (!ctx || !_revoMasterLP) return;
-    const now = ctx.currentTime;
-    const ambGain = ctx.createGain();
-    ambGain.gain.setValueAtTime(0.0001, now);
-    ambGain.gain.linearRampToValueAtTime(0.026, now + 1.5);
-
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(185, now);
-    filter.Q.setValueAtTime(1.1, now);
-
-    const osc1 = ctx.createOscillator();
-    osc1.type = 'sine';
-    osc1.frequency.setValueAtTime(55.0, now);
-
-    const osc2 = ctx.createOscillator();
-    osc2.type = 'sine';
-    osc2.frequency.setValueAtTime(82.41, now);
-    const g2 = ctx.createGain();
-    g2.gain.setValueAtTime(0.32, now);
-
-    const lfo = ctx.createOscillator();
-    lfo.type = 'sine';
-    lfo.frequency.setValueAtTime(0.13, now);
-    const lfoGain = ctx.createGain();
-    lfoGain.gain.setValueAtTime(32, now);
-    lfo.connect(lfoGain);
-    lfoGain.connect(filter.frequency);
-
-    osc1.connect(filter);
-    osc2.connect(g2);
-    g2.connect(filter);
-    filter.connect(ambGain);
-    ambGain.connect(_revoMasterLP);
-
-    osc1.start(now);
-    osc2.start(now);
-    lfo.start(now);
-
-    _revoAmbientNodes = { osc1, osc2, lfo, master: ambGain };
-  } catch (e) {}
-}
-
-function revoStopAmbient(immediate) {
-  if (!_revoAmbientNodes) return;
-  try {
-    const ctx = _revoAudioCtx;
-    const { osc1, osc2, lfo, master } = _revoAmbientNodes;
-    _revoAmbientNodes = null;
-    if (ctx) {
-      const now = ctx.currentTime;
-      const stopDelay = immediate ? 0.055 : 0.36;
-      master.gain.cancelScheduledValues(now);
-      master.gain.setTargetAtTime(0.00001, now, immediate ? 0.01 : 0.08);
-      osc1.stop(now + stopDelay);
-      osc2.stop(now + stopDelay);
-      lfo.stop(now + stopDelay);
-    } else {
-      osc1.stop(); osc2.stop(); lfo.stop();
-    }
-  } catch (e) {
-    _revoAmbientNodes = null;
-  }
-}
-
-/* ===== Bidirectional iOS Zero-Glitch Audio Lifecycle (Tear-Down on Leave, Clean Rebuild on Return) ===== */
-let _revoReturnTimer = null;
-
-function _revoMuteOnLeave() {
-  if (_revoReturnTimer) { clearTimeout(_revoReturnTimer); _revoReturnTimer = null; }
-  try {
-    if (_revoAmbientNodes) {
-      const { osc1, osc2, lfo, master } = _revoAmbientNodes;
-      _revoAmbientNodes = null;
-      try { master.gain.value = 0; master.disconnect(); } catch (e) {}
-      try { osc1.stop(); osc2.stop(); lfo.stop(); } catch (e) {}
-    }
-    if (_revoMasterGain) {
-      try { _revoMasterGain.gain.value = 0; _revoMasterGain.disconnect(); } catch (e) {}
-      _revoMasterGain = null;
-    }
-    _revoMasterLP = null;
-    _revoNoiseBuf = null;
-    if (_revoAudioCtx) {
-      const oldCtx = _revoAudioCtx;
-      _revoAudioCtx = null;
-      try { oldCtx.close().catch(() => {}); } catch (e) {}
-    }
-  } catch (e) {}
-}
-
-let _revoNeedTapResume = false;
-let _revoEdgePreMuted = false;
-
-function _revoEnsureAmbientOnGesture() {
-  if (!_revoNeedTapResume) return;
-  _revoNeedTapResume = false;
-  if (document.visibilityState === 'visible' && REVO_PREFS.ambient && _revoBootState.entered && !_revoAmbientNodes) {
-    revoStartAmbient();
-  }
-}
-
-function _revoRestoreOnReturn() {
-  if (_revoReturnTimer) { clearTimeout(_revoReturnTimer); _revoReturnTimer = null; }
-  _revoEdgePreMuted = false;
-  if (!REVO_PREFS.ambient || !_revoBootState.entered) return;
-  _revoNeedTapResume = true;
-  _revoReturnTimer = setTimeout(() => {
-    _revoReturnTimer = null;
-    if (document.visibilityState === 'visible' && REVO_PREFS.ambient && _revoBootState.entered && !_revoAmbientNodes) {
-      revoStartAmbient();
-      if (_revoAudioCtx && _revoAudioCtx.state === 'running') _revoNeedTapResume = false;
-    }
-  }, 480);
-}
-
-// iOS Home-Bar bottom-edge swipe pre-fade (cuts ambient 30ms before iOS fires visibilitychange)
-window.addEventListener('touchstart', (e) => {
-  if (_revoNeedTapResume) _revoEnsureAmbientOnGesture();
-  try {
-    const t = e.touches && e.touches[0];
-    if (t && t.clientY >= window.innerHeight - 40 && _revoAmbientNodes && _revoAudioCtx) {
-      _revoEdgePreMuted = true;
-      const now = _revoAudioCtx.currentTime;
-      _revoAmbientNodes.master.gain.cancelScheduledValues(now);
-      _revoAmbientNodes.master.gain.setTargetAtTime(0.00001, now, 0.008);
-    }
-  } catch (err) {}
-}, { capture: true, passive: true });
-
-window.addEventListener('touchend', () => {
-  if (_revoEdgePreMuted && document.visibilityState === 'visible') {
-    _revoEdgePreMuted = false;
-    setTimeout(() => {
-      if (document.visibilityState === 'visible' && _revoAmbientNodes && _revoAudioCtx && REVO_PREFS.ambient) {
-        const now = _revoAudioCtx.currentTime;
-        _revoAmbientNodes.master.gain.cancelScheduledValues(now);
-        _revoAmbientNodes.master.gain.linearRampToValueAtTime(0.026, now + 0.45);
-      }
-    }, 220);
-  }
-}, { capture: true, passive: true });
-
-window.addEventListener('pointerdown', _revoEnsureAmbientOnGesture, { capture: true, passive: true });
-
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') _revoMuteOnLeave();
-  else if (document.visibilityState === 'visible') _revoRestoreOnReturn();
-});
-window.addEventListener('pagehide', _revoMuteOnLeave);
-document.addEventListener('freeze', _revoMuteOnLeave);
-
 function revoHaptic(tier) {
   if (!REVO_PREFS.haptic) return;
   try {
@@ -243,7 +83,6 @@ function revoHaptic(tier) {
   } catch (e) {}
 }
 
-/* ===== Zero-Game Deep-Ocean Minimalist Instrument SFX (Key: A1/E2/A2/E3) ===== */
 function revoSfx(tier) {
   if (!REVO_PREFS.sfx || document.visibilityState !== 'visible') return;
   const ctx = _getRevoAudioCtx();
@@ -294,29 +133,23 @@ function revoSfx(tier) {
   };
 
   if (tier === 'awaken') {
-    // Calm deep-ocean harmonic breath (PS5 / luxury cabin reveal, same key as ambient)
     sine(55.0, 0.0, 1.35, 0.055, 0.36, null, 280);
     sine(82.41, 0.04, 1.30, 0.036, 0.38, null, 340);
     sine(110.0, 0.10, 1.25, 0.028, 0.40, null, 460);
     sine(164.81, 0.16, 1.15, 0.018, 0.42, null, 620);
   } else if (tier === 'nav' || tier === 'switch') {
-    // VisionOS frosted-glass micro-tactile
     glassTap(680, 0.022);
     sine(164.81, 0.0, 0.036, 0.024, 0.005, 110.0, 520);
   } else if (tier === 'plus') {
-    // Luxury watch damped detent (+)
     glassTap(780, 0.024);
     sine(196.0, 0.0, 0.032, 0.026, 0.004, 220.0, 620);
   } else if (tier === 'minus') {
-    // Luxury watch damped detent (-)
     glassTap(540, 0.020);
     sine(146.83, 0.0, 0.032, 0.024, 0.004, 123.47, 480);
   } else if (tier === 'goal' || tier === 'success' || tier === 'save') {
-    // Calm singing-bowl / Apple Pay crystal resonance (no game arpeggio)
     sine(220.0, 0.0, 0.62, 0.036, 0.03, null, 820);
     sine(329.63, 0.05, 0.72, 0.024, 0.04, null, 920);
   } else if (tier === 'rank' || tier === 'rankup') {
-    // Noble deep-ocean harmonic bloom
     sine(110.0, 0.0, 1.10, 0.042, 0.14, null, 480);
     sine(164.81, 0.08, 1.05, 0.030, 0.16, null, 660);
     sine(220.0, 0.16, 1.00, 0.026, 0.18, null, 840);
@@ -333,10 +166,6 @@ function toggleRevoPref(key, btn) {
   REVO_PREFS[key] = !REVO_PREFS[key];
   saveRevoPrefs();
   if (btn) btn.classList.toggle('on', REVO_PREFS[key]);
-  if (key === 'ambient') {
-    if (REVO_PREFS.ambient) revoStartAmbient();
-    else revoStopAmbient();
-  }
   revoFeedback('nav');
 }
 
@@ -344,14 +173,12 @@ function syncRevoPrefUI() {
   const sfxBtn = document.getElementById('swRevoSfx');
   const hapBtn = document.getElementById('swRevoHaptic');
   const covBtn = document.getElementById('swRevoCover');
-  const ambBtn = document.getElementById('swRevoAmbient');
   if (sfxBtn) sfxBtn.classList.toggle('on', REVO_PREFS.sfx);
   if (hapBtn) hapBtn.classList.toggle('on', REVO_PREFS.haptic);
   if (covBtn) covBtn.classList.toggle('on', REVO_PREFS.cover);
-  if (ambBtn) ambBtn.classList.toggle('on', REVO_PREFS.ambient);
 }
 
-/* ===== 3-Stage Boot Controller ===== */
+/* ===== Signature Cover Page -> Smooth Boot Loader ===== */
 function _revoFinishBootLoader() {
   if (_revoBootState.done) return;
   _revoBootState.done = true;
@@ -361,7 +188,7 @@ function _revoFinishBootLoader() {
   setTimeout(() => {
     if (loader) loader.classList.remove('active');
     document.body.classList.remove('revo-booting');
-  }, 420);
+  }, 360);
 }
 
 function _revoShowBootLoader() {
@@ -372,13 +199,13 @@ function _revoShowBootLoader() {
   loader.classList.add('active');
   if (fill) {
     fill.style.transition = 'none';
-    fill.style.width = '12%';
+    fill.style.width = '14%';
     void fill.offsetWidth;
-    fill.style.transition = 'width 0.72s cubic-bezier(0.22, 1, 0.36, 1)';
+    fill.style.transition = 'width 0.65s cubic-bezier(0.22, 1, 0.36, 1)';
     fill.style.width = _revoBootState.dataReady ? '100%' : '76%';
   }
   if (_revoBootState.dataReady) {
-    setTimeout(_revoFinishBootLoader, 680);
+    setTimeout(_revoFinishBootLoader, 560);
   }
   setTimeout(() => { if (!_revoBootState.done) _revoFinishBootLoader(); }, 6000);
 }
@@ -387,7 +214,6 @@ function revoEnterApp() {
   if (_revoBootState.entered) return;
   _revoBootState.entered = true;
   revoFeedback('awaken');
-  if (REVO_PREFS.ambient) revoStartAmbient();
 
   const cover = document.getElementById('revoCover');
   if (cover) {
@@ -395,7 +221,7 @@ function revoEnterApp() {
     setTimeout(() => {
       cover.classList.add('hidden');
       _revoShowBootLoader();
-    }, 520);
+    }, 480);
   } else {
     _revoShowBootLoader();
   }
@@ -404,24 +230,11 @@ function revoEnterApp() {
 function revoNotifyDataReady() {
   _revoBootState.dataReady = true;
   if (_revoBootState.loaderShown && !_revoBootState.done) {
-    setTimeout(_revoFinishBootLoader, 240);
+    setTimeout(_revoFinishBootLoader, 200);
   }
 }
 
-function revoReplayCover() {
-  const cover = document.getElementById('revoCover');
-  const loader = document.getElementById('revoBootLoader');
-  if (!cover) return;
-  document.body.classList.add('revo-booting');
-  _revoBootState.entered = false;
-  _revoBootState.loaderShown = false;
-  _revoBootState.done = false;
-  if (loader) loader.classList.remove('active');
-  cover.classList.remove('hidden', 'expanding');
-  revoFeedback('nav');
-}
-
-/* ===== 5-Tab Navigation + Top Identity Dock Visibility ===== */
+/* ===== 4-Tab Navigation + Top Identity Dock Visibility ===== */
 function revoUpdateTopDockVisibility(panelId) {
   _revoActiveMainTab = panelId || _revoActiveMainTab || 'overview';
   const dock = document.getElementById('v7TopDock');
@@ -464,7 +277,7 @@ function revoSwitchDataSub(subId) {
   revoSwitchMain(subId);
 }
 
-/* ===== Tidy Single-Row Steppers & Live XP Sync ===== */
+/* ===== Clean Single-Row Steppers & Transparent XP Sync ===== */
 function _revoNum(id) {
   const el = document.getElementById(id);
   if (!el || el.value === '') return 0;
@@ -494,7 +307,7 @@ function revoGoal(inputId, targetVal, rowId) {
   const row = document.getElementById(rowId);
   if (row) {
     row.classList.add('flash');
-    setTimeout(() => row.classList.remove('flash'), 500);
+    setTimeout(() => row.classList.remove('flash'), 450);
   }
 }
 
@@ -506,31 +319,29 @@ function revoGetTargets() {
     activity: st.activity || 1.0,
     deep_work: st.deep_work || 1.0,
     meditation_min: st.meditation_min || 10,
-    german_min: st.german_min || 10
+    german_min: st.german_min || 10,
+    sleep_min: st.sleep_min || 7,
+    sleep_max: st.sleep_max || 9
   };
 }
 
 function revoEstimateDailyXp() {
+  if (typeof window.computeFormDailyXp === 'function') {
+    return window.computeFormDailyXp();
+  }
   const t = revoGetTargets();
-  const w = _revoNum('d_water');
+  let xp = 0;
+  if (_revoNum('d_water') >= t.water) xp += 20;
   const p = _revoNum('d_breakfast') + _revoNum('d_lunch') + _revoNum('d_dinner') + _revoNum('d_shake');
+  if (p >= t.protein) xp += 35;
+  if (_revoNum('d_sport') > 0) xp += 35;
   const dw = _revoNum('d_deep_work');
-  const rd = _revoNum('d_read');
-  const sp = _revoNum('d_sport');
-  const md = _revoNum('d_meditation');
-  const de = _revoNum('d_german');
-  const ins = (document.getElementById('d_insight')?.value || '').trim().length > 0 ? 15 : 0;
-
-  return (
-    Math.round(Math.min(1.2, w / t.water) * 30) +
-    Math.round(Math.min(1.15, p / t.protein) * 35) +
-    Math.round(Math.min(1.5, dw / t.deep_work) * 35) +
-    Math.round(Math.min(1.5, rd / 1.0) * 25) +
-    Math.round(Math.min(1.5, sp / t.activity) * 35) +
-    Math.round(Math.min(1.2, md / t.meditation_min) * 20) +
-    Math.round(Math.min(1.2, de / t.german_min) * 20) +
-    ins
-  );
+  if (dw >= t.deep_work) xp += 40; else if (dw >= 0.5) xp += 20;
+  if (_revoNum('d_read') > 0) xp += 45;
+  if (_revoNum('d_german') >= t.german_min) xp += 25;
+  if (_revoNum('d_meditation') >= t.meditation_min) xp += 30;
+  if ((document.getElementById('d_insight')?.value || '').trim().length > 0) xp += 25;
+  return xp;
 }
 
 function revoSyncStepperUI() {
@@ -551,22 +362,25 @@ function revoSyncStepperUI() {
     const valEl = document.getElementById(r.val);
     if (valEl) {
       const disp = r.dec > 0 ? Number(v.toFixed(r.dec)) : Math.round(v);
-      valEl.innerHTML = `進度 <strong>${disp} / ${r.goal}${r.unit}</strong>`;
+      valEl.innerHTML = `<strong>${disp}</strong> / ${r.goal}${r.unit}`;
     }
     if (rowEl) {
       rowEl.classList.toggle('met', met);
       const gBtn = rowEl.querySelector('.revo-goal-btn');
-      if (gBtn) gBtn.textContent = met ? '已達標' : '一鍵達標';
+      if (gBtn) gBtn.textContent = met ? '已達標' : '達標';
     }
   });
 
   const bf = _revoNum('d_breakfast'), ln = _revoNum('d_lunch'), dn = _revoNum('d_dinner'), sk = _revoNum('d_shake');
   const pTot = Math.round(bf + ln + dn + sk);
   const pSum = document.getElementById('revoProtSummary');
-  if (pSum) pSum.textContent = `${pTot} / ${t.protein} g（早 ${Math.round(bf)} · 午 ${Math.round(ln)} · 晚 ${Math.round(dn)} · 粉 ${Math.round(sk)}）`;
+  if (pSum) {
+    pSum.textContent = `${pTot} / ${t.protein}g（早${Math.round(bf)} · 午${Math.round(ln)} · 晚${Math.round(dn)} · 粉${Math.round(sk)}）`;
+    pSum.classList.toggle('ok', pTot >= t.protein);
+  }
 
   const estXp = revoEstimateDailyXp();
-  const label = `注入今日進化數據（+${estXp} XP）`;
+  const label = `儲存今日記錄（+${estXp} XP）`;
   if (_revoSaveState === 'idle') {
     const dockBtn = document.getElementById('revoSaveBtn');
     const formBtn = document.getElementById('dailyBtn');
@@ -590,19 +404,19 @@ function revoSetSaveBtnState(state, detail) {
   ].filter(Boolean);
 
   btns.forEach(btn => {
-    btn.classList.remove('is-loading', 'is-success', 'is-offline', 'is-error', 'charging');
+    btn.classList.remove('is-loading', 'is-success', 'is-offline', 'is-error');
     if (_revoSaveState === 'loading') {
       btn.disabled = true;
       btn.classList.add('is-loading');
-      btn.innerHTML = '<span class="revo-spin"></span>正在同步至雲端...';
+      btn.innerHTML = '<span class="revo-spin"></span>正在同步...';
     } else if (_revoSaveState === 'success') {
       btn.disabled = true;
       btn.classList.add('is-success');
-      btn.textContent = detail ? `已同步成功（${detail}）` : '已同步成功';
+      btn.textContent = detail ? `已同步 · ${detail}` : '已同步';
     } else if (_revoSaveState === 'offline') {
       btn.disabled = true;
       btn.classList.add('is-offline');
-      btn.textContent = detail ? `已離線保存（${detail}）` : '已離線保存（待自動同步）';
+      btn.textContent = detail ? `已離線保存 · ${detail}` : '已離線保存';
     } else if (_revoSaveState === 'error') {
       btn.disabled = true;
       btn.classList.add('is-error');
@@ -616,12 +430,12 @@ function revoSetSaveBtnState(state, detail) {
     _revoSaveResetTimer = setTimeout(() => {
       revoSetSaveBtnState('idle');
       revoSyncStepperUI();
-    }, 1800);
+    }, 1600);
   } else if (_revoSaveState === 'offline' || _revoSaveState === 'error') {
     _revoSaveResetTimer = setTimeout(() => {
       revoSetSaveBtnState('idle');
       revoSyncStepperUI();
-    }, 2200);
+    }, 2000);
   } else if (_revoSaveState === 'idle') {
     revoSyncStepperUI();
   }
@@ -631,18 +445,13 @@ function revoTriggerDailySave() {
   if (_revoSaveState === 'loading') return;
   revoFeedback('nav');
   const form = document.getElementById('dailyForm');
-  const dockBtn = document.getElementById('revoSaveBtn');
-  if (dockBtn) {
-    dockBtn.classList.add('charging');
-    setTimeout(() => dockBtn.classList.remove('charging'), 680);
-  }
   if (form) {
     if (typeof form.requestSubmit === 'function') form.requestSubmit();
     else document.getElementById('dailyBtn')?.click();
   }
 }
 
-/* ===== Deep-Ocean Energy Injection Overlay & Rank-Up / Evolution Ceremony ===== */
+/* ===== Non-Blocking Save Toast + Real Level-Up / Rank Evolution Modal Only ===== */
 const _REVO_ROLE_KEYS = ['ceo', 'body', 'intellect', 'spiritual'];
 const _REVO_ROLE_LABELS = {
   ceo: '全人 CEO',
@@ -686,12 +495,7 @@ function revoCaptureSnapshot() {
     if (!cur) return null;
     const snap = {};
     Object.keys(cur).forEach(k => {
-      snap[k] = {
-        rank: cur[k].rank,
-        level: cur[k].level,
-        xp: cur[k].xp,
-        title: cur[k].title
-      };
+      snap[k] = { rank: cur[k].rank, level: cur[k].level, xp: cur[k].xp, title: cur[k].title };
     });
     return snap;
   } catch (e) {
@@ -700,17 +504,10 @@ function revoCaptureSnapshot() {
 }
 
 function revoShowInjectResult(prevSnap, newData, isOffline) {
-  const ov = document.getElementById('revoInjectOverlay');
-  if (!ov) return;
-
-  let xpGain = revoEstimateDailyXp();
+  let xpGain = 0;
   let evolvedRole = null;
   let leveledUpRole = null;
-  let gapText = isOffline
-    ? '已離線暫存 · 恢復連線後自動同步'
-    : '今日進化數據已同步';
-
-  const bars = { ceo: 0, body: 0, intellect: 0, spiritual: 0 };
+  let gapText = '';
 
   try {
     const cur = _revoReadAllProgress(newData);
@@ -718,78 +515,38 @@ function revoShowInjectResult(prevSnap, newData, isOffline) {
       const ceo = cur.ceo || Object.values(cur)[0];
       if (prevSnap && ceo) {
         const prevCeo = prevSnap.ceo;
-        if (prevCeo && typeof ceo.xp === 'number' && ceo.xp > prevCeo.xp) {
-          xpGain = Math.round(ceo.xp - prevCeo.xp);
+        if (prevCeo && typeof ceo.xp === 'number') {
+          xpGain = Math.max(0, Math.round(ceo.xp - prevCeo.xp));
         }
         _REVO_ROLE_KEYS.forEach(k => {
           if (!cur[k] || !prevSnap[k]) return;
           if (!evolvedRole && cur[k].rank > prevSnap[k].rank) {
-            evolvedRole = {
-              roleKey: k,
-              fromRank: prevSnap[k].rank,
-              toRank: cur[k].rank,
-              title: cur[k].title || ''
-            };
+            evolvedRole = { roleKey: k, fromRank: prevSnap[k].rank, toRank: cur[k].rank, title: cur[k].title || '' };
           }
           if (!leveledUpRole && cur[k].level > prevSnap[k].level) {
-            leveledUpRole = {
-              roleKey: k,
-              from: prevSnap[k].level,
-              to: cur[k].level,
-              title: cur[k].title || ''
-            };
+            leveledUpRole = { roleKey: k, from: prevSnap[k].level, to: cur[k].level, title: cur[k].title || '' };
           }
         });
       }
-      _REVO_ROLE_KEYS.forEach(k => {
-        if (cur[k] && typeof cur[k].lvPct === 'number') {
-          bars[k] = Math.round(cur[k].lvPct);
-        }
-      });
-
       if (!isOffline && ceo && typeof ceo.xpToNext === 'number' && ceo.xpToNext > 0) {
-        gapText = `距離 Lv.${(ceo.level || 1) + 1} 尚需 ${Math.round(ceo.xpToNext)} XP`;
+        gapText = ` · 距 Lv.${(ceo.level || 1) + 1} 尚需 ${Math.round(ceo.xpToNext)} XP`;
       }
     }
   } catch (e) {}
 
   revoFeedback('save');
 
-  const tagEl = document.getElementById('revoInjectTag');
-  const xpEl = document.getElementById('revoInjectXp');
-  const gapEl = document.getElementById('revoInjectGap');
-  if (tagEl) tagEl.textContent = isOffline ? '離線紀錄已暫存' : '進化紀錄已注入';
-  if (xpEl) xpEl.textContent = `+${xpGain} XP`;
-  if (gapEl) {
-    if (evolvedRole) gapEl.textContent = `能量滿溢 · 即將觸發 RANK ${evolvedRole.toRank} 階級進化`;
-    else if (leveledUpRole) gapEl.textContent = `能量滿溢 · 即將觸發 Lv.${leveledUpRole.to} 等級提升`;
-    else gapEl.textContent = gapText;
+  const xpTxt = xpGain > 0 ? ` +${xpGain} XP` : '';
+  const msg = isOffline
+    ? `已離線保存${xpTxt}（恢復連線自動同步）`
+    : `已同步${xpTxt}${gapText}`;
+  if (typeof showToast === 'function') showToast(msg);
+
+  if (evolvedRole) {
+    setTimeout(() => revoShowEvolution(evolvedRole.roleKey, evolvedRole.fromRank, evolvedRole.toRank, evolvedRole.title), 320);
+  } else if (leveledUpRole) {
+    setTimeout(() => revoShowRankUp(leveledUpRole.from, leveledUpRole.to, leveledUpRole.title), 320);
   }
-
-  ov.classList.add('show');
-  setTimeout(() => {
-    const map = [
-      ['revoMbCeo', 'revoMbCeoT', bars.ceo],
-      ['revoMbBody', 'revoMbBodyT', bars.body],
-      ['revoMbInt', 'revoMbIntT', bars.intellect],
-      ['revoMbSpi', 'revoMbSpiT', bars.spiritual]
-    ];
-    map.forEach(([bId, tId, pct]) => {
-      const b = document.getElementById(bId), t = document.getElementById(tId);
-      const safePct = Math.min(100, Math.max(0, pct));
-      if (b) b.style.width = Math.max(6, safePct) + '%';
-      if (t) t.textContent = safePct + '%';
-    });
-  }, 80);
-
-  setTimeout(() => {
-    ov.classList.remove('show');
-    if (evolvedRole) {
-      revoShowEvolution(evolvedRole.roleKey, evolvedRole.fromRank, evolvedRole.toRank, evolvedRole.title);
-    } else if (leveledUpRole) {
-      revoShowRankUp(leveledUpRole.from, leveledUpRole.to, leveledUpRole.title);
-    }
-  }, 2050);
 }
 
 function revoShowRankUp(fromLv, toLv, newTitle) {
@@ -835,36 +592,6 @@ function revoCloseRankUp() {
   const modal = document.getElementById('revoRankModal');
   if (modal) modal.classList.remove('show', 'is-evolution');
   revoFeedback('nav');
-}
-
-function revoDemoLevelUp() {
-  const rk = (typeof CONFIG !== 'undefined' && CONFIG && CONFIG.activeRole && _REVO_ROLE_LABELS[CONFIG.activeRole])
-    ? CONFIG.activeRole
-    : 'ceo';
-  const curAll = _revoReadAllProgress(null);
-  const cur = (curAll && curAll[rk]) || null;
-  const curLv = (cur && typeof cur.level === 'number') ? cur.level : 11;
-  const title = (cur && cur.title) || '啟程者';
-  revoShowRankUp(curLv, curLv + 1, title);
-}
-
-function revoDemoRankUp() {
-  const rk = (typeof CONFIG !== 'undefined' && CONFIG && CONFIG.activeRole && _REVO_ROLE_LABELS[CONFIG.activeRole])
-    ? CONFIG.activeRole
-    : 'ceo';
-  const curAll = _revoReadAllProgress(null);
-  const realRank = (curAll && curAll[rk] && typeof curAll[rk].rank === 'number') ? curAll[rk].rank : 0;
-  const nextRank = Math.min(5, realRank + 1);
-  const fromRank = nextRank > realRank ? realRank : Math.max(0, nextRank - 1);
-  let nextTitle = '';
-  try {
-    if (typeof getRoleConfig === 'function') {
-      const cfg = getRoleConfig(rk);
-      const rObj = cfg && cfg.ranks && cfg.ranks[nextRank];
-      if (rObj) nextTitle = _revoCleanRankTitle(rObj.name || rObj.title || '');
-    }
-  } catch (e) {}
-  revoShowEvolution(rk, fromRank, nextRank, nextTitle || '進階形態');
 }
 
 /* ===== Auto-Hook into Existing Lifecycle ===== */

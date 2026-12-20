@@ -1,6 +1,6 @@
 /* =========================================================
- * R.EVO v6.0.3 — ON-DEMAND 60FPS CANVAS FX ENGINE (0% IDLE CPU)
- * Homing Energy Orbs, Shockwaves & Rank-Up Supernova Particles
+ * R.EVO v8.0 — ON-DEMAND 60FPS CANVAS FX ENGINE (0% IDLE CPU)
+ * Homing Energy Orbs (Goal Hit) & Level-Up / Rank Evolution Shockwaves
  * ========================================================= */
 
 const RevoFxV6 = (() => {
@@ -155,13 +155,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const btn = row ? row.querySelector('.revo-goal-btn') : null;
       RevoFxV6.fireOrbs(btn || row);
       return r;
-    };
-  }
-  if (typeof window.revoShowInjectResult === 'function') {
-    const origInject = window.revoShowInjectResult;
-    window.revoShowInjectResult = function () {
-      RevoFxV6.fireShockwave(false);
-      return origInject.apply(this, arguments);
     };
   }
   if (typeof window.revoShowRankUp === 'function') {
