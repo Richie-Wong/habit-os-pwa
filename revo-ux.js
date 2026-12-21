@@ -234,12 +234,16 @@ function revoNotifyDataReady() {
   }
 }
 
-/* ===== 4-Tab Navigation + Top Identity Dock Visibility ===== */
+/* ===== 4-Tab Navigation + Overview-Only Top Identity Dock ===== */
 function revoUpdateTopDockVisibility(panelId) {
   _revoActiveMainTab = panelId || _revoActiveMainTab || 'overview';
+  const isOverview = _revoActiveMainTab === 'overview';
+  const isDaily = _revoActiveMainTab === 'daily';
+  document.body.classList.toggle('tab-is-overview', isOverview);
+  document.body.classList.toggle('tab-is-daily', isDaily);
   const dock = document.getElementById('v7TopDock');
   if (dock) {
-    dock.classList.toggle('is-compact', _revoActiveMainTab !== 'overview');
+    dock.hidden = !isOverview;
   }
 }
 
@@ -333,12 +337,12 @@ function revoSyncStepperUI() {
   const hx = xpInfo.habitXp || {};
 
   const rows = [
-    { id: 'd_water', row: 'rs-water', val: 'rv-water', goal: t.water, unit: 'L', dec: 2, xpKey: 'water' },
-    { id: 'd_deep_work', row: 'rs-dw', val: 'rv-dw', goal: t.deep_work, unit: 'hr', dec: 2, xpKey: 'deep_work' },
-    { id: 'd_read', row: 'rs-read', val: 'rv-read', goal: 1.0, unit: 'hr', dec: 2, xpKey: 'read' },
-    { id: 'd_sport', row: 'rs-sport', val: 'rv-sport', goal: t.activity, unit: 'hr', dec: 2, xpKey: 'sport' },
-    { id: 'd_meditation', row: 'rs-med', val: 'rv-med', goal: t.meditation_min, unit: 'm', dec: 0, xpKey: 'meditation' },
-    { id: 'd_german', row: 'rs-de', val: 'rv-de', goal: t.german_min, unit: 'm', dec: 0, xpKey: 'german' }
+    { id: 'd_water', row: 'rs-water', val: 'rv-water', xpEl: 'rxp-water', goal: t.water, unit: 'L', dec: 2, xpKey: 'water' },
+    { id: 'd_deep_work', row: 'rs-dw', val: 'rv-dw', xpEl: 'rxp-dw', goal: t.deep_work, unit: 'hr', dec: 2, xpKey: 'deep_work' },
+    { id: 'd_read', row: 'rs-read', val: 'rv-read', xpEl: 'rxp-read', goal: 1.0, unit: 'hr', dec: 2, xpKey: 'read' },
+    { id: 'd_sport', row: 'rs-sport', val: 'rv-sport', xpEl: 'rxp-sport', goal: t.activity, unit: 'hr', dec: 2, xpKey: 'sport' },
+    { id: 'd_meditation', row: 'rs-med', val: 'rv-med', xpEl: 'rxp-med', goal: t.meditation_min, unit: 'm', dec: 0, xpKey: 'meditation' },
+    { id: 'd_german', row: 'rs-de', val: 'rv-de', xpEl: 'rxp-de', goal: t.german_min, unit: 'm', dec: 0, xpKey: 'german' }
   ];
 
   rows.forEach(r => {
@@ -346,13 +350,21 @@ function revoSyncStepperUI() {
     const met = v >= r.goal;
     const rowEl = document.getElementById(r.row);
     const valEl = document.getElementById(r.val);
+    const xpBadge = document.getElementById(r.xpEl);
     const itemXp = hx[r.xpKey] || { earned: 0, max: 0, status: 'miss' };
     if (valEl) {
       const disp = r.dec > 0 ? Number(v.toFixed(r.dec)) : Math.round(v);
-      const xpTag = itemXp.max > 0
-        ? `<span class="revo-step-xp ${itemXp.status}">+${itemXp.earned > 0 ? itemXp.earned : itemXp.max}</span>`
-        : '';
-      valEl.innerHTML = `<strong>${disp}</strong> / ${r.goal}${r.unit}${xpTag}`;
+      valEl.innerHTML = `<strong>${disp}</strong> / ${r.goal}${r.unit}`;
+    }
+    if (xpBadge) {
+      if (itemXp.max > 0) {
+        const xpNum = itemXp.earned > 0 ? itemXp.earned : itemXp.max;
+        xpBadge.textContent = `+${xpNum} XP`;
+        xpBadge.className = 'revo-xp-pill' + (itemXp.status === 'hit' ? ' hit' : (itemXp.status === 'part' ? ' part' : ''));
+        xpBadge.hidden = false;
+      } else {
+        xpBadge.hidden = true;
+      }
     }
     if (rowEl) {
       rowEl.classList.toggle('met', met);
@@ -368,6 +380,13 @@ function revoSyncStepperUI() {
     pSum.textContent = `${pTot} / ${t.protein}g`;
     pSum.classList.toggle('ok', pTot >= t.protein);
   }
+  const pXpBadge = document.getElementById('rxp-protein');
+  if (pXpBadge) {
+    const pXp = hx.protein || { earned: 0, max: 35, status: 'miss' };
+    const pNum = pXp.earned > 0 ? pXp.earned : pXp.max;
+    pXpBadge.textContent = `+${pNum} XP`;
+    pXpBadge.className = 'revo-xp-pill' + (pXp.status === 'hit' ? ' hit' : '');
+  }
   const mealMap = [
     ['d_breakfast', '早餐', Math.round(bf)],
     ['d_lunch', '午餐', Math.round(ln)],
@@ -376,14 +395,17 @@ function revoSyncStepperUI() {
   ];
   document.querySelectorAll('.meal-chip').forEach((chip, idx) => {
     const m = mealMap[idx];
-    if (m) chip.textContent = m[2] > 0 ? `${m[1]} ${m[2]}g` : m[1];
+    if (m) {
+      chip.classList.toggle('has-val', m[2] > 0);
+      chip.innerHTML = `<span class="meal-chip-name">${m[1]}</span><span class="meal-chip-val">${m[2]}g</span>`;
+    }
   });
 
   const insXpEl = document.getElementById('v8InsightXpHint');
   if (insXpEl) {
     const iXp = hx.insight || { earned: 0, max: 25, status: 'miss' };
     insXpEl.textContent = iXp.earned > 0 ? `+${iXp.earned} XP` : `+${iXp.max} XP`;
-    insXpEl.className = 'v8-inline-status' + (iXp.earned > 0 ? ' ok' : '');
+    insXpEl.className = 'revo-xp-pill' + (iXp.earned > 0 ? ' hit' : '');
   }
 
   const saveMeta = document.getElementById('revoSaveMeta');
@@ -458,10 +480,10 @@ function revoTriggerDailySave() {
 /* ===== Non-Blocking Save Toast + Real Level-Up / Rank Evolution Modal Only ===== */
 const _REVO_ROLE_KEYS = ['ceo', 'body', 'intellect', 'spiritual'];
 const _REVO_ROLE_LABELS = {
-  ceo: '全人 CEO',
-  body: '體 · BODY',
-  intellect: '智 · INTELLECT',
-  spiritual: '心 · SPIRITUAL'
+  ceo: '全人',
+  body: '體',
+  intellect: '智',
+  spiritual: '心'
 };
 
 function _revoCleanRankTitle(name) {

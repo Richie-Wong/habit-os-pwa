@@ -19,7 +19,7 @@
       --card-2: #182032;
       --border: rgba(255, 255, 255, 0.085);
       --text: #f5f7fa;
-      --muted: #8e95a5;
+      --muted: #8b95a8;
       --accent: #38bdf8;
       --green: #34d399;
       --amber: #f5c451;
@@ -32,42 +32,40 @@
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding: 14px;
-      padding-top: env(safe-area-inset-top, 0px);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 0;
       max-width: 1100px;
       margin: 0 auto;
       overflow-x: hidden;
       -webkit-tap-highlight-color: transparent;
     }
-    .tabs, main { position: relative; z-index: 1; }
+    main { position: relative; z-index: 1; }
     button {
       cursor: pointer; border: none; border-radius: 10px; font-weight: 600;
       font-size: 0.85rem; padding: 8px 14px; transition: all 0.16s ease;
     }
     button:active { transform: scale(0.97); }
-    .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 255, 255, 0.16);
+    }
 
-    .tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 16px; }
-    .tab { white-space: nowrap; }
     .panel { display: none; }
     .panel.active { display: block; animation: fadeIn 0.18s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
 
-    .card { padding: 16px; margin-bottom: 16px; }
-    .sys-tag {
-      font-size: 12px; color: var(--muted); font-weight: 700;
-      margin-bottom: 10px;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-    }
-    .hud-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; align-items: center; }
-    @media (max-width: 920px) { .hud-grid { grid-template-columns: 1fr; } }
     .passive-bar {
       margin-top: 4px; font-size: 12px; color: var(--amber);
       font-variant-numeric: tabular-nums;
     }
+
     /* Weekly Report Flat Single-Layer Cards (Zero Box-in-Box) */
-    .rep-acc { background: var(--card); border: 1px solid var(--border); border-radius: 20px; margin-bottom: 14px; overflow: hidden; }
+    .rep-acc {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      margin-bottom: 14px; overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
     .rep-acc summary {
       cursor: pointer; list-style: none; padding: 15px 16px;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
@@ -75,7 +73,7 @@
     }
     .rep-acc summary::-webkit-details-marker { display: none; }
     .rep-head-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-    .rep-title { color: var(--accent); font-size: 1rem; font-weight: 700; line-height: 1.25; }
+    .rep-title { color: var(--v7-role-accent, #38bdf8); font-size: 1rem; font-weight: 700; line-height: 1.25; }
     .rep-dates { font-size: 0.8rem; font-weight: 600; color: #cbd5e1; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .rep-meta { font-size: 0.74rem; color: var(--muted); font-weight: 500; white-space: nowrap; }
     .rep-body {
@@ -98,11 +96,11 @@
     .rep-kpi-badge.warn { color: var(--amber); }
     .rep-kpi-badge.bad { color: var(--rose); }
     .rep-focus-item { padding: 0 0 14px; border-bottom: 1px solid var(--border); }
-    .rep-focus-title { font-size: 0.74rem; font-weight: 700; color: var(--accent); margin-bottom: 6px; letter-spacing: 0.03em; }
+    .rep-focus-title { font-size: 0.74rem; font-weight: 700; color: var(--v7-role-accent, #38bdf8); margin-bottom: 6px; letter-spacing: 0.03em; }
     .rep-focus-item.bad .rep-focus-title { color: var(--rose); }
     .rep-focus-body { display: flex; flex-direction: column; gap: 6px; text-align: left; }
     .rep-focus-lead { font-size: 0.88rem; font-weight: 700; color: #f8fafc; line-height: 1.55; }
-    .rep-focus-sub { display: block; font-size: 0.82rem; color: #cbd5e1; line-height: 1.55; padding-left: 10px; border-left: 2px solid rgba(251,113,133,0.45); }
+    .rep-focus-sub { display: block; font-size: 0.82rem; color: #cbd5e1; line-height: 1.55; padding-left: 10px; border-left: 2px solid rgba(251, 113, 133, 0.45); }
     .rep-m-list { display: flex; flex-direction: column; }
     .rep-m-card {
       padding: 11px 0; border-bottom: 1px solid var(--border);
@@ -112,7 +110,7 @@
     .rep-m-card:first-child { padding-top: 2px; }
     .rep-m-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
     .rep-m-lbl { font-size: 0.85rem; font-weight: 700; color: var(--text); flex-shrink: 0; }
-    .rep-m-val { font-size: 0.92rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+    .rep-m-val { font-size: 0.92rem; font-weight: 700; color: var(--v7-role-accent, #38bdf8); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
     .rep-pt-list { display: flex; flex-direction: column; gap: 4px; }
     .rep-pt { display: block; font-size: 0.82rem; color: #cbd5e1; line-height: 1.55; }
     .rep-mini-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; margin-top: 2px; }
@@ -129,16 +127,18 @@
     .rep-q-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .rep-q-left { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
     .rep-q-num {
-      min-width: 20px; height: 20px; border-radius: 999px; background: rgba(56,189,248,0.14);
-      color: var(--accent); font-weight: 700; font-size: 0.72rem;
+      min-width: 20px; height: 20px; border-radius: 999px;
+      background: color-mix(in srgb, var(--v7-role-accent, #38bdf8) 18%, rgba(255, 255, 255, 0.04));
+      color: var(--v7-role-accent, #38bdf8); font-weight: 700; font-size: 0.72rem;
       display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .rep-q-tag {
       display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 6px;
-      background: rgba(56,189,248,0.14); color: var(--accent);
+      background: color-mix(in srgb, var(--v7-role-accent, #38bdf8) 16%, rgba(255, 255, 255, 0.04));
+      color: var(--v7-role-accent, #38bdf8);
     }
-    .rep-q-tag.done { background: rgba(52,211,153,0.16); color: var(--green); }
-    .rep-q-tag.top { background: rgba(245,196,81,0.16); color: var(--amber); }
+    .rep-q-tag.done { background: rgba(52, 211, 153, 0.16); color: var(--green); }
+    .rep-q-tag.top { background: rgba(245, 196, 81, 0.16); color: var(--amber); }
     .rep-q-xp {
       display: inline-block; font-size: 0.72rem; font-weight: 700;
       color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap;
@@ -151,7 +151,7 @@
     .rep-drawer { border-top: 1px solid var(--border); padding-top: 10px; }
     .rep-drawer summary {
       cursor: pointer; list-style: none; padding: 4px 0; background: none;
-      font-size: 0.82rem; font-weight: 700; color: var(--accent);
+      font-size: 0.82rem; font-weight: 700; color: var(--v7-role-accent, #38bdf8);
       display: inline-flex; align-items: center; gap: 6px;
     }
     .rep-drawer summary::-webkit-details-marker { display: none; }
@@ -159,16 +159,19 @@
     .rep-arrow { display: inline-block; transition: transform 0.16s ease; }
     .rep-subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; }
     .rep-subtab {
-      background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05); color: var(--muted); border: 1px solid var(--border);
       border-radius: 999px; padding: 5px 12px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
     }
-    .rep-subtab.active { background: rgba(56,189,248,0.16); color: var(--accent); border-color: var(--accent); }
+    .rep-subtab.active {
+      background: color-mix(in srgb, var(--v7-role-accent, #38bdf8) 18%, rgba(255, 255, 255, 0.05));
+      color: #f8fafc; border-color: color-mix(in srgb, var(--v7-role-accent, #38bdf8) 65%, transparent);
+    }
     .rep-subpane { display: none; padding: 4px 0 0; }
     .rep-subpane.active { display: block; }
     .rep-cov-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-    .cov-pill { font-size: 0.75rem; padding: 3px 9px; border-radius: 8px; background: rgba(255,255,255,0.05); color: var(--text); }
-    .cov-pill.full { background: rgba(52,211,153,0.14); color: var(--green); }
-    .cov-pill.miss { background: rgba(245,196,81,0.12); color: var(--amber); }
+    .cov-pill { font-size: 0.75rem; padding: 3px 9px; border-radius: 8px; background: rgba(255, 255, 255, 0.05); color: var(--text); }
+    .cov-pill.full { background: rgba(52, 211, 153, 0.14); color: var(--green); }
+    .cov-pill.miss { background: rgba(245, 196, 81, 0.12); color: var(--amber); }
 
     .legend-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; font-size: 0.76rem; color: var(--muted); }
     .legend-item { display: inline-flex; align-items: center; gap: 5px; }
@@ -186,74 +189,48 @@
       width: 100%; background: var(--card-2); color: var(--text);
       border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 0.9rem; font-family: inherit;
     }
+    .field input[type="date"] {
+      height: 40px; padding: 0 11px; justify-content: flex-start; text-align: left;
+    }
+    .field input[type="date"]::-webkit-date-and-time-value {
+      text-align: left; margin: 0;
+    }
     .field.full { grid-column: 1 / -1; }
     .form-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
     .status-msg { font-size: 0.84rem; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; font-variant-numeric: tabular-nums; }
     th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
     th { color: var(--muted); font-weight: 600; font-size: 0.78rem; }
     .table-wrap { overflow-x: auto; }
     .heat { display: inline-block; min-width: 30px; text-align: center; padding: 2px 6px; border-radius: 6px; font-weight: 600; }
 
-    .quick-chip {
-      border-radius: 10px; padding: 7px 10px; font-size: 0.78rem; font-weight: 600;
-      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-    }
-
-    .tier-drawer summary {
-      cursor: pointer; list-style: none; padding: 12px 0 4px;
-      font-size: 13px; font-weight: 600; color: #e2e8f0;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    }
-    .tier-drawer summary::-webkit-details-marker { display: none; }
-    .tier-drawer summary .tier-act { white-space: nowrap; flex-shrink: 0; font-size: 11.5px; color: var(--muted); }
-    .tier-list { padding: 6px 0 2px; border-top: 1px solid var(--border); display: flex; flex-direction: column; }
-
-    /* Setup & Mobile Navigation (4 Tabs) */
+    /* Setup Screen & Haptic Helper */
     .setup-wrap { max-width: 540px; margin: 28px auto; padding: 24px; }
     .setup-wrap h2 { margin: 0 0 8px; font-size: 18px; }
     .setup-wrap p { color: var(--muted); font-size: 13px; line-height: 1.65; margin: 0 0 16px; }
-    .mobile-nav {
-      display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 95;
-      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      grid-template-columns: repeat(4, 1fr); gap: 4px;
-    }
-    .mobile-nav button {
-      background: transparent; border: none; color: var(--muted);
-      font-size: 11px; font-weight: 600; padding: 7px 2px; border-radius: 16px;
-      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
-    }
-    .mobile-nav button .m-ico { display: inline-flex; align-items: center; justify-content: center; height: 20px; }
-
     #revoHapticWrap { position: fixed; left: -9999px; top: -9999px; opacity: 0; pointer-events: none; }
 
     /* 3-Pill Data Sub-Tab Switcher */
     .revo-seg-bar {
       display: none; grid-template-columns: repeat(3, 1fr); gap: 4px;
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 4px; margin-bottom: 14px;
+      border-radius: 14px; padding: 4px; margin-bottom: 16px;
     }
     .revo-seg-bar button {
       border: none; background: transparent; color: var(--muted);
       padding: 8px 4px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
-      white-space: nowrap;
+      white-space: nowrap; transition: background 0.16s ease, color 0.16s ease;
     }
     .revo-seg-bar button.active {
-      background: rgba(255, 255, 255, 0.12);
+      background: color-mix(in srgb, var(--v7-role-accent, #38bdf8) 20%, rgba(255, 255, 255, 0.07));
       color: #ffffff;
     }
 
-    .revo-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-    .revo-sec-title { font-size: 14px; font-weight: 700; color: var(--text); white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
-    .revo-sec-hint { font-size: 11.5px; color: var(--muted); white-space: nowrap; flex-shrink: 0; text-align: right; }
     #d_insight, #d_remarks, #tab-weekly p, #tab-weekly li {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang HK", "Noto Sans TC", sans-serif;
       text-align: left; word-break: normal; overflow-wrap: break-word; line-height: 1.65;
     }
 
-    .revo-meal-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
-    .revo-meal-grid .meal-chip { width: 100%; padding: 8px 4px; white-space: nowrap; }
-    .revo-prot-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
     .revo-group-stack { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
     .revo-group-block { display: flex; flex-direction: column; gap: 6px; }
     .revo-group-label { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: var(--muted); }
@@ -263,26 +240,12 @@
       width: 100%; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       line-height: 1.15; padding: 8px 4px; font-size: 12px;
     }
-    .revo-grid-5 .quick-chip { font-size: 11px; padding: 8px 2px; }
-
-    /* Floating Save Dock */
-    #revoSaveDock {
-      position: fixed; left: 0; right: 0; z-index: 88;
-      bottom: calc(64px + env(safe-area-inset-bottom, 0px));
-      padding: 8px 14px; display: none;
-      background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.9) 34%);
-    }
-    #revoSaveDock.show { display: block; }
-    #revoSaveBtn {
-      width: 100%; max-width: 720px; margin: 0 auto; height: 48px;
-      border-radius: 14px; cursor: pointer;
-      font-size: 15px; font-weight: 700; letter-spacing: 0.02em;
-    }
+    .revo-grid-5 .quick-chip { font-size: 11.5px; padding: 8px 2px; }
 
     /* Level-Up & Rank Evolution Ceremony Modal (Only for Real Milestones) */
     #revoRankModal {
       position: fixed; inset: 0; z-index: 980; display: flex; align-items: center; justify-content: center;
-      padding: 24px; background: rgba(0, 0, 0, 0.84);
+      padding: 24px; background: rgba(4, 7, 14, 0.84);
       backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
       opacity: 0; visibility: hidden; transition: all 0.28s ease;
     }
@@ -307,40 +270,28 @@
     }
     #revoRankModal.is-evolution .revo-rank-portrait { display: block; }
     .revo-rank-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
-    .revo-rank-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; color: #38bdf8; text-transform: uppercase; }
+    .revo-rank-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; color: var(--v7-role-accent, #38bdf8); text-transform: uppercase; }
     #revoRankModal.is-evolution .revo-rank-kicker { color: #f5c451; }
-    .revo-rank-jump { font-size: 30px; font-weight: 800; margin: 8px 0 6px; color: #ffffff; }
+    .revo-rank-jump { font-size: 30px; font-weight: 800; margin: 8px 0 6px; color: #ffffff; font-variant-numeric: tabular-nums; }
     .revo-rank-title { font-size: 14.5px; font-weight: 600; color: #cbd5e1; margin-bottom: 20px; line-height: 1.45; }
     .revo-rank-close {
       width: 100%; height: 44px; border-radius: 12px; cursor: pointer;
-      background: #0a84ff; border: none; color: #ffffff;
       font-weight: 700; font-size: 14px;
     }
 
     .revo-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
     .revo-toggle-row:last-of-type { border-bottom: none; padding-bottom: 2px; }
     .revo-toggle-row:first-of-type { padding-top: 2px; }
-    .revo-sw { width: 46px; height: 26px; flex-shrink: 0; border-radius: 999px; border: none; cursor: pointer; background: rgba(255,255,255,0.18); position: relative; transition: background 0.2s ease; }
+    .revo-sw { width: 46px; height: 26px; flex-shrink: 0; border-radius: 999px; border: none; cursor: pointer; background: rgba(255, 255, 255, 0.18); position: relative; transition: background 0.2s ease; }
     .revo-sw.on { background: #34d399; }
     .revo-sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform 0.2s ease; }
     .revo-sw.on::after { transform: translateX(20px); }
-
-    @media (min-width: 761px) {
-      #revoSaveDock { bottom: 16px; background: transparent; pointer-events: none; }
-      #revoSaveBtn { pointer-events: auto; }
-    }
-    @media (max-width: 760px) {
-      .tabs { display: none; }
-      .mobile-nav { display: grid; }
-      main { padding-bottom: calc(176px + env(safe-area-inset-bottom, 0px)); }
-      input, select, textarea { font-size: 16px; }
-      .field { min-width: 0; max-width: 100%; overflow: hidden; }
-    }
   </style>
   <link rel="stylesheet" href="./revo-v6.css" />
   <link rel="stylesheet" href="./revo-v7.css" />
 </head>
-<body class="revo-booting">
+<body class="revo-booting tab-is-overview">
+  <div id="revoTopScrim" aria-hidden="true"></div>
   <label id="revoHapticWrap" for="revoHapticSwitch"><input id="revoHapticSwitch" type="checkbox" switch /></label>
 
   <!-- Signature Cover Page ("TAP TO ENTER") -->
@@ -373,6 +324,10 @@
     <button class="tab" onclick="switchTab('inbody', this)">InBody</button>
     <button class="tab" onclick="switchTab('weekly', this)">每週覆盤</button>
     <button class="tab" onclick="switchTab('config', this)">設定</button>
+    <button type="button" class="desktop-sync-pill" id="desktopSyncBtn" onclick="loadData(true)" title="點擊強制同步">
+      <span class="v7-sync-dot" id="desktopSyncDot"></span>
+      <span id="desktopSyncText">同步中</span>
+    </button>
   </div>
 
   <div id="setupScreen" class="card sys-window setup-wrap" style="display:none;">
@@ -487,15 +442,15 @@
         </div>
 
         <div class="v8-section-head">
-          <span class="v8-section-title">蛋白質</span>
+          <span class="v8-section-title">蛋白質 <span class="revo-xp-pill" id="rxp-protein">+35 XP</span></span>
           <span class="v8-section-hint" id="revoProtSummary">0 / 110g</span>
         </div>
         <div class="v8-group v8-group-pad">
-          <div class="revo-meal-grid">
-            <button type="button" class="quick-chip meal-chip on" onclick="selectProteinMeal('d_breakfast', this)">早餐</button>
-            <button type="button" class="quick-chip meal-chip" onclick="selectProteinMeal('d_lunch', this)">午餐</button>
-            <button type="button" class="quick-chip meal-chip" onclick="selectProteinMeal('d_dinner', this)">晚餐</button>
-            <button type="button" class="quick-chip meal-chip" onclick="selectProteinMeal('d_shake', this)">蛋白粉</button>
+          <div class="revo-meal-seg" role="tablist" aria-label="蛋白質餐次">
+            <button type="button" class="meal-chip on" onclick="selectProteinMeal('d_breakfast', this)"><span class="meal-chip-name">早餐</span><span class="meal-chip-val">0g</span></button>
+            <button type="button" class="meal-chip" onclick="selectProteinMeal('d_lunch', this)"><span class="meal-chip-name">午餐</span><span class="meal-chip-val">0g</span></button>
+            <button type="button" class="meal-chip" onclick="selectProteinMeal('d_dinner', this)"><span class="meal-chip-name">晚餐</span><span class="meal-chip-val">0g</span></button>
+            <button type="button" class="meal-chip" onclick="selectProteinMeal('d_shake', this)"><span class="meal-chip-name">蛋白粉</span><span class="meal-chip-val">0g</span></button>
           </div>
           <div class="revo-prot-grid">
             <button type="button" class="revo-sbtn minus" onclick="addProtein(-5)">−5g</button>
@@ -511,7 +466,7 @@
         <div class="v8-group">
           <div class="revo-stepper-list">
             <div class="revo-step-row" id="rs-water">
-              <div class="revo-step-info"><div class="revo-step-name"><svg class="revo-ico" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity="0.22" d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>飲水</div><div class="revo-step-val" id="rv-water"><strong>0</strong> / 3.0L</div></div>
+              <div class="revo-step-info"><div class="revo-step-name"><svg class="revo-ico" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity="0.22" d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>飲水<span class="revo-xp-pill" id="rxp-water">+20 XP</span></div><div class="revo-step-val" id="rv-water"><strong>0</strong> / 3.0L</div></div>
               <div class="revo-step-btns">
                 <button type="button" class="revo-sbtn minus" onclick="revoStep('d_water', -0.25, 2)">−</button>
                 <button type="button" class="revo-sbtn plus" onclick="revoStep('d_water', 0.25, 2)">＋</button>
@@ -519,7 +474,7 @@
               </div>
             </div>
             <div class="revo-step-row" id="rs-dw">
-              <div class="revo-step-info"><div class="revo-step-name"><svg class="revo-ico" viewBox="0 0 24 24"><rect fill="currentColor" fill-opacity="0.2" x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>深度工作</div><div class="revo-step-val" id="rv-dw"><strong>0</strong> / 1hr</div></div>
+              <div class="revo-step-info"><div class="revo-step-name"><svg class="revo-ico" viewBox="0 0 24 24"><rect fill="currentColor" fill-opacity="0.2" x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>深度工作<span class="revo-xp-pill" id="rxp-dw">+40 XP</span></div><div class="revo-step-val" id="rv-dw"><strong>0</strong> / 1hr</div></div>
               <div class="revo-step-btns">
                 <button type="button" class="revo-sbtn minus" onclick="revoStep('d_deep_work', -0.25, 2)">−</button>
                 <button type="button" class="revo-sbtn plus" onclick="revoStep('d_deep_work', 0.25, 2)">＋</button>
@@ -527,7 +482,7 @@
               </div>
             </div>
             <div class="revo-step-row" id="rs-read">
-              <div class="revo-step-info"><div class="revo-step-name"><svg class="revo-ico" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity="0.2" d="M6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20v5H6.5A2.5 2.5 0 0 1 4 19.5z"/></svg>知識輸入</div><div class="revo-step-val" id="rv-read"><strong>0</strong> / 1.0hr</div></div>
+              <div class="revo-step-info"><div class="revo-step-name"><svg class="revo-ico" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity="0.2" d="M6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20v5H6.5A2.5 2.5 0 0 1 4 19.5z"/></svg>知識輸入<span class="revo-xp-pill" id="rxp-read">+45 XP</span></div><div class="revo-step-val" id="rv-read"><strong>0</strong> / 1.0hr</div></div>
               <div class="revo-step-btns">
                 <button type="button" class="revo-sbtn minus" onclick="revoStep('d_read', -0.25, 2)">−</button>
                 <button type="button" class="revo-sbtn plus" onclick="revoStep('d_read', 0.25, 2)">＋</button>
@@ -535,7 +490,7 @@
               </div>
             </div>
             <div class="revo-step-row" id="rs-sport">
-              <div class="revo-step-info"><div class="revo-step-name"><svg class="revo-ico" viewBox="0 0 24 24"><rect fill="currentColor" fill-opacity="0.22" x="2.5" y="8" width="3.5" height="8" rx="1"/><rect fill="currentColor" fill-opacity="0.22" x="18" y="8" width="3.5" height="8" rx="1"/><rect fill="currentColor" fill-opacity="0.22" x="6" y="6" width="2.5" height="12" rx="1"/><rect fill="currentColor" fill-opacity="0.22" x="15.5" y="6" width="2.5" height="12" rx="1"/><line x1="8.5" y1="12" x2="15.5" y2="12"/></svg>運動</div><div class="revo-step-val" id="rv-sport"><strong>0</strong> / 1.0hr</div></div>
+              <div class="revo-step-info"><div class="revo-step-name"><svg class="revo-ico" viewBox="0 0 24 24"><rect fill="currentColor" fill-opacity="0.22" x="2.5" y="8" width="3.5" height="8" rx="1"/><rect fill="currentColor" fill-opacity="0.22" x="18" y="8" width="3.5" height="8" rx="1"/><rect fill="currentColor" fill-opacity="0.22" x="6" y="6" width="2.5" height="12" rx="1"/><rect fill="currentColor" fill-opacity="0.22" x="15.5" y="6" width="2.5" height="12" rx="1"/><line x1="8.5" y1="12" x2="15.5" y2="12"/></svg>運動<span class="revo-xp-pill" id="rxp-sport">+35 XP</span></div><div class="revo-step-val" id="rv-sport"><strong>0</strong> / 1.0hr</div></div>
               <div class="revo-step-btns">
                 <button type="button" class="revo-sbtn minus" onclick="revoStep('d_sport', -0.25, 2)">−</button>
                 <button type="button" class="revo-sbtn plus" onclick="revoStep('d_sport', 0.25, 2)">＋</button>
@@ -543,7 +498,7 @@
               </div>
             </div>
             <div class="revo-step-row" id="rs-med">
-              <div class="revo-step-info"><div class="revo-step-name"><svg class="revo-ico" viewBox="0 0 24 24"><circle fill="currentColor" fill-opacity="0.2" cx="12" cy="6" r="2.5"/><path fill="currentColor" fill-opacity="0.2" d="M5 19c1.5-3.2 4-4.8 7-4.8s5.5 1.6 7 4.8H5z"/><path d="M7.5 12.5L12 10l4.5 2.5"/></svg>冥想</div><div class="revo-step-val" id="rv-med"><strong>0</strong> / 10m</div></div>
+              <div class="revo-step-info"><div class="revo-step-name"><svg class="revo-ico" viewBox="0 0 24 24"><circle fill="currentColor" fill-opacity="0.2" cx="12" cy="6" r="2.5"/><path fill="currentColor" fill-opacity="0.2" d="M5 19c1.5-3.2 4-4.8 7-4.8s5.5 1.6 7 4.8H5z"/><path d="M7.5 12.5L12 10l4.5 2.5"/></svg>冥想<span class="revo-xp-pill" id="rxp-med">+30 XP</span></div><div class="revo-step-val" id="rv-med"><strong>0</strong> / 10m</div></div>
               <div class="revo-step-btns">
                 <button type="button" class="revo-sbtn minus" onclick="revoStep('d_meditation', -5, 0)">−</button>
                 <button type="button" class="revo-sbtn plus" onclick="revoStep('d_meditation', 5, 0)">＋</button>
@@ -551,7 +506,7 @@
               </div>
             </div>
             <div class="revo-step-row" id="rs-de">
-              <div class="revo-step-info"><div class="revo-step-name"><svg class="revo-ico" viewBox="0 0 24 24"><circle fill="currentColor" fill-opacity="0.18" cx="12" cy="12" r="9.5"/><line x1="2.5" y1="12" x2="21.5" y2="12"/><path d="M12 2.5a14.5 14.5 0 0 1 4 9.5 14.5 14.5 0 0 1-4 9.5 14.5 14.5 0 0 1-4-9.5 14.5 14.5 0 0 1 4-9.5z"/></svg>德文</div><div class="revo-step-val" id="rv-de"><strong>0</strong> / 10m</div></div>
+              <div class="revo-step-info"><div class="revo-step-name"><svg class="revo-ico" viewBox="0 0 24 24"><circle fill="currentColor" fill-opacity="0.18" cx="12" cy="12" r="9.5"/><line x1="2.5" y1="12" x2="21.5" y2="12"/><path d="M12 2.5a14.5 14.5 0 0 1 4 9.5 14.5 14.5 0 0 1-4 9.5 14.5 14.5 0 0 1-4-9.5 14.5 14.5 0 0 1 4-9.5z"/></svg>德文<span class="revo-xp-pill" id="rxp-de">+25 XP</span></div><div class="revo-step-val" id="rv-de"><strong>0</strong> / 10m</div></div>
               <div class="revo-step-btns">
                 <button type="button" class="revo-sbtn minus" onclick="revoStep('d_german', -5, 0)">−</button>
                 <button type="button" class="revo-sbtn plus" onclick="revoStep('d_german', 5, 0)">＋</button>
@@ -562,13 +517,12 @@
         </div>
 
         <div class="v8-section-head">
-          <span class="v8-section-title">反思洞察</span>
-          <span class="v8-inline-status" id="v8InsightXpHint">填寫 +25 XP</span>
+          <span class="v8-section-title">反思洞察 <span class="revo-xp-pill" id="v8InsightXpHint">+25 XP</span></span>
         </div>
         <div class="v8-group v8-group-pad">
           <div class="revo-group-stack">
             <div class="revo-group-block">
-              <span class="revo-group-label">智 · INTELLECT</span>
+              <span class="revo-group-label">智</span>
               <div class="revo-grid-3">
                 <button type="button" class="quick-chip cat-chip" data-cat="AI" onclick="toggleCategory('AI')">AI</button>
                 <button type="button" class="quick-chip cat-chip" data-cat="Engineering" onclick="toggleCategory('Engineering')">Engineering</button>
@@ -578,7 +532,7 @@
               </div>
             </div>
             <div class="revo-group-block">
-              <span class="revo-group-label">心 · SPIRITUAL</span>
+              <span class="revo-group-label">心</span>
               <div class="revo-grid-3">
                 <button type="button" class="quick-chip cat-chip" data-cat="Self-Reflection" onclick="toggleCategory('Self-Reflection')">Self-Reflection</button>
                 <button type="button" class="quick-chip cat-chip" data-cat="Philosophy" onclick="toggleCategory('Philosophy')">Philosophy</button>
@@ -586,7 +540,7 @@
               </div>
             </div>
             <div class="revo-group-block">
-              <span class="revo-group-label">體 · BODY</span>
+              <span class="revo-group-label">體</span>
               <div class="revo-grid-3">
                 <button type="button" class="quick-chip cat-chip" data-cat="Health" onclick="toggleCategory('Health')">Health</button>
                 <button type="button" class="quick-chip cat-chip" data-cat="Sport" onclick="toggleCategory('Sport')">Sport</button>
@@ -735,12 +689,23 @@
         <span class="v8-section-title">連線與同步</span>
       </div>
       <div class="v8-group v8-group-pad">
-        <div style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px;font-size:13px;color:var(--muted);">
-          <span>網絡狀態：<strong id="pwaNetState">—</strong></span>
-          <span>待同步佇列：<strong id="pwaQueueCnt">0</strong> 筆</span>
+        <div class="v8-cfg-kv-list">
+          <div class="v8-cfg-kv">
+            <span class="v8-cfg-k">同步狀態</span>
+            <span class="v8-cfg-v"><span class="v7-sync-dot" id="cfgSyncDot"></span><span id="cfgSyncText">—</span></span>
+          </div>
+          <div class="v8-cfg-kv">
+            <span class="v8-cfg-k">網絡連線</span>
+            <span class="v8-cfg-v" id="pwaNetState">—</span>
+          </div>
+          <div class="v8-cfg-kv">
+            <span class="v8-cfg-k">待同步佇列</span>
+            <span class="v8-cfg-v"><span><strong id="pwaQueueCnt">0</strong> 筆</span></span>
+          </div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button type="button" class="btn-secondary" onclick="flushSyncQueue(true)">立即同步</button>
+          <button type="button" class="btn-primary" onclick="loadData(true)">立即同步</button>
+          <button type="button" class="btn-secondary" onclick="flushSyncQueue(true)">上傳離線佇列</button>
           <button type="button" class="btn-secondary" onclick="clearLocalPwaCache()">清除本機快取</button>
         </div>
         <details class="v8-cfg-drawer">
@@ -782,30 +747,32 @@
     </section>
   </main>
 
-  <div id="revoSaveDock">
-    <div id="revoSaveMeta" class="v8-save-meta"></div>
-    <button type="button" id="revoSaveBtn" onclick="revoTriggerDailySave()">儲存今日記錄</button>
-  </div>
+  <div id="revoBottomChrome">
+    <div id="revoSaveDock">
+      <div id="revoSaveMeta" class="v8-save-meta"></div>
+      <button type="button" id="revoSaveBtn" onclick="revoTriggerDailySave()">儲存今日記錄</button>
+    </div>
 
-  <!-- Clean 4-Tab Mobile Bottom Navigation -->
-  <nav class="mobile-nav" id="mobileNav" aria-label="主導覽">
-    <button type="button" class="active" data-tab="overview" onclick="revoSwitchMain('overview')">
-      <span class="m-ico"><svg class="revo-ico revo-ico-lg" viewBox="0 0 24 24"><polygon fill="currentColor" fill-opacity="0.2" points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/><circle fill="currentColor" fill-opacity="0.45" cx="12" cy="12" r="3"/></svg></span>
-      <span>總覽</span>
-    </button>
-    <button type="button" data-tab="daily" onclick="revoSwitchMain('daily')">
-      <span class="m-ico"><svg class="revo-ico revo-ico-lg" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
-      <span>每日</span>
-    </button>
-    <button type="button" data-tab="data" onclick="revoSwitchMain('data')">
-      <span class="m-ico"><svg class="revo-ico revo-ico-lg" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
-      <span>數據</span>
-    </button>
-    <button type="button" data-tab="config" onclick="revoSwitchMain('config')">
-      <span class="m-ico"><svg class="revo-ico revo-ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
-      <span>設定</span>
-    </button>
-  </nav>
+    <!-- Clean 4-Tab Mobile Bottom Navigation -->
+    <nav class="mobile-nav" id="mobileNav" aria-label="主導覽">
+      <button type="button" class="active" data-tab="overview" onclick="revoSwitchMain('overview')">
+        <span class="m-ico"><svg class="revo-ico revo-ico-lg" viewBox="0 0 24 24"><polygon fill="currentColor" fill-opacity="0.2" points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/><circle fill="currentColor" fill-opacity="0.45" cx="12" cy="12" r="3"/></svg></span>
+        <span>總覽</span>
+      </button>
+      <button type="button" data-tab="daily" onclick="revoSwitchMain('daily')">
+        <span class="m-ico"><svg class="revo-ico revo-ico-lg" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+        <span>每日</span>
+      </button>
+      <button type="button" data-tab="data" onclick="revoSwitchMain('data')">
+        <span class="m-ico"><svg class="revo-ico revo-ico-lg" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+        <span>數據</span>
+      </button>
+      <button type="button" data-tab="config" onclick="revoSwitchMain('config')">
+        <span class="m-ico"><svg class="revo-ico revo-ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+        <span>設定</span>
+      </button>
+    </nav>
+  </div>
 
   <div id="revoRankModal">
     <div class="revo-rank-box">
@@ -992,6 +959,8 @@
       const panel = document.getElementById('tab-' + id);
       if (panel) panel.classList.add('active');
       if (btn) btn.classList.add('active');
+      document.body.classList.toggle('tab-is-overview', id === 'overview');
+      document.body.classList.toggle('tab-is-daily', id === 'daily');
       if (typeof revoUpdateTopDockVisibility === 'function') revoUpdateTopDockVisibility(id);
       const saveDock = document.getElementById('revoSaveDock');
       if (saveDock) saveDock.classList.toggle('show', id === 'daily');
@@ -1099,7 +1068,7 @@
     }
 
     // Single Source of Truth for Transparent Daily Base XP
-    function evalPillarDay(r, pKey, t) {
+    function evalPillarDay(r, pKey, t, isHolistic) {
       const xpW = getRoleConfig(pKey).xp;
       const wOk = r && r.water != null && r.water >= (t.water || 3.0);
       const pOk = r && r.protein != null && r.protein >= (t.protein || 110);
@@ -1121,39 +1090,39 @@
 
       if (pKey === 'spiritual') {
         const mXp = medOk ? (xpW.meditation || 0) : 0;
-        items.push({ label: '冥想靜修', detail: `目標 ≥${t.meditation_min || 10}m`, xp: mXp, max: xpW.meditation || 0, status: medOk ? 'hit' : 'miss' });
+        items.push({ key: 'meditation', label: '冥想', detail: `目標 ≥${t.meditation_min || 10}m`, xp: mXp, max: xpW.meditation || 0, status: medOk ? 'hit' : 'miss' });
         const eXp = earlyOk ? (xpW.sleep || 0) : 0;
-        items.push({ label: '00:00 前入睡', detail: (r && r.bed) ? `入睡 ${r.bed}` : '未填寫', xp: eXp, max: xpW.sleep || 0, status: earlyOk ? 'hit' : 'miss' });
+        items.push({ key: 'sleep_early', label: '睡眠（早睡）', detail: (r && r.bed) ? `入睡 ${r.bed}（目標 00:00 前）` : '目標 00:00 前入睡', xp: eXp, max: xpW.sleep || 0, status: earlyOk ? 'hit' : 'miss' });
         const rXp = rdOk ? (xpW.read || 0) : 0;
-        items.push({ label: '知識輸入', detail: rdOk ? `${r.read_hr} hr` : '未達標', xp: rXp, max: xpW.read || 0, status: rdOk ? 'hit' : 'miss' });
+        items.push({ key: 'read', label: isHolistic ? '知識輸入（心）' : '知識輸入', detail: rdOk ? `${r.read_hr} hr` : '未達標', xp: rXp, max: xpW.read || 0, status: rdOk ? 'hit' : 'miss' });
         const iXp = insSet.spiritual ? Math.round((xpW.insight || 0) * insShare) : 0;
-        items.push({ label: '心靈洞察', detail: insSet.spiritual ? (insCnt > 1 ? `跨柱均分 (1/${insCnt})` : '已填寫') : '未填寫', xp: iXp, max: xpW.insight || 0, status: insSet.spiritual ? 'hit' : 'miss' });
+        items.push({ key: 'insight', label: isHolistic ? '反思洞察（心）' : '反思洞察', detail: insSet.spiritual ? (insCnt > 1 ? `跨柱均分 (1/${insCnt})` : '已填寫') : '未填寫', xp: iXp, max: xpW.insight || 0, status: insSet.spiritual ? 'hit' : 'miss' });
         baseXp = mXp + eXp + rXp + iXp;
       } else if (pKey === 'intellect') {
         let dXp = 0, dSt = 'miss';
         if (dwVal >= dwTarget) { dXp = xpW.deep_work || 0; dSt = 'hit'; }
         else if (dwVal >= 0.5) { dXp = Math.round((xpW.deep_work || 0) * 0.5); dSt = 'part'; }
-        items.push({ label: '深度工作', detail: `${dwVal} / ${dwTarget} hr（≥0.5hr 得半額）`, xp: dXp, max: xpW.deep_work || 0, status: dSt });
+        items.push({ key: 'deep_work', label: '深度工作', detail: `${dwVal} / ${dwTarget} hr（≥0.5hr 得半額）`, xp: dXp, max: xpW.deep_work || 0, status: dSt });
         const rXp = rdOk ? (xpW.read || 0) : 0;
-        items.push({ label: '知識輸入', detail: rdOk ? `${r.read_hr} hr` : '未達標', xp: rXp, max: xpW.read || 0, status: rdOk ? 'hit' : 'miss' });
+        items.push({ key: 'read', label: isHolistic ? '知識輸入（智）' : '知識輸入', detail: rdOk ? `${r.read_hr} hr` : '未達標', xp: rXp, max: xpW.read || 0, status: rdOk ? 'hit' : 'miss' });
         const gXp = gOk ? (xpW.german || 0) : 0;
-        items.push({ label: '德文練習', detail: `目標 ≥${t.german_min || 10}m`, xp: gXp, max: xpW.german || 0, status: gOk ? 'hit' : 'miss' });
+        items.push({ key: 'german', label: '德文', detail: `目標 ≥${t.german_min || 10}m`, xp: gXp, max: xpW.german || 0, status: gOk ? 'hit' : 'miss' });
         const sXp = sOk ? (xpW.sleep || 0) : 0;
-        items.push({ label: '充足睡眠', detail: `目標 ${sMin}–${sMax} hr`, xp: sXp, max: xpW.sleep || 0, status: sOk ? 'hit' : 'miss' });
+        items.push({ key: 'sleep_dur', label: isHolistic ? '睡眠（智）' : '睡眠', detail: `目標 ${sMin}–${sMax} hr`, xp: sXp, max: xpW.sleep || 0, status: sOk ? 'hit' : 'miss' });
         const iXp = insSet.intellect ? Math.round((xpW.insight || 0) * insShare) : 0;
-        items.push({ label: '智識洞察', detail: insSet.intellect ? (insCnt > 1 ? `跨柱均分 (1/${insCnt})` : '已填寫') : '未填寫', xp: iXp, max: xpW.insight || 0, status: insSet.intellect ? 'hit' : 'miss' });
+        items.push({ key: 'insight', label: isHolistic ? '反思洞察（智）' : '反思洞察', detail: insSet.intellect ? (insCnt > 1 ? `跨柱均分 (1/${insCnt})` : '已填寫') : '未填寫', xp: iXp, max: xpW.insight || 0, status: insSet.intellect ? 'hit' : 'miss' });
         baseXp = dXp + rXp + gXp + sXp + iXp;
       } else if (pKey === 'body') {
         const spXp = spOk ? (xpW.sport || 0) : 0;
-        items.push({ label: '運動（含重訓）', detail: spOk ? `${r.sport_hr} hr` : '未達標', xp: spXp, max: xpW.sport || 0, status: spOk ? 'hit' : 'miss' });
+        items.push({ key: 'sport', label: '運動', detail: spOk ? `${r.sport_hr} hr（含重訓）` : '未達標（含重訓）', xp: spXp, max: xpW.sport || 0, status: spOk ? 'hit' : 'miss' });
         const pXp = pOk ? (xpW.protein || 0) : 0;
-        items.push({ label: '蛋白質', detail: `目標 ≥${t.protein || 110}g`, xp: pXp, max: xpW.protein || 0, status: pOk ? 'hit' : 'miss' });
+        items.push({ key: 'protein', label: '蛋白質', detail: `目標 ≥${t.protein || 110}g`, xp: pXp, max: xpW.protein || 0, status: pOk ? 'hit' : 'miss' });
         const wXp = wOk ? (xpW.water || 0) : 0;
-        items.push({ label: '飲水', detail: `目標 ≥${t.water || 3.0}L`, xp: wXp, max: xpW.water || 0, status: wOk ? 'hit' : 'miss' });
+        items.push({ key: 'water', label: '飲水', detail: `目標 ≥${t.water || 3.0}L`, xp: wXp, max: xpW.water || 0, status: wOk ? 'hit' : 'miss' });
         const sXp = sOk ? (xpW.sleep || 0) : 0;
-        items.push({ label: '充足睡眠', detail: `目標 ${sMin}–${sMax} hr`, xp: sXp, max: xpW.sleep || 0, status: sOk ? 'hit' : 'miss' });
+        items.push({ key: 'sleep_dur', label: isHolistic ? '睡眠（體）' : '睡眠', detail: `目標 ${sMin}–${sMax} hr`, xp: sXp, max: xpW.sleep || 0, status: sOk ? 'hit' : 'miss' });
         const iXp = insSet.body ? Math.round((xpW.insight || 0) * insShare) : 0;
-        items.push({ label: '體態洞察', detail: insSet.body ? (insCnt > 1 ? `跨柱均分 (1/${insCnt})` : '已填寫') : '未填寫', xp: iXp, max: xpW.insight || 0, status: insSet.body ? 'hit' : 'miss' });
+        items.push({ key: 'insight', label: isHolistic ? '反思洞察（體）' : '反思洞察', detail: insSet.body ? (insCnt > 1 ? `跨柱均分 (1/${insCnt})` : '已填寫') : '未填寫', xp: iXp, max: xpW.insight || 0, status: insSet.body ? 'hit' : 'miss' });
         baseXp = spXp + pXp + wXp + sXp + iXp;
       }
       return { baseXp, items };
@@ -1161,20 +1130,20 @@
 
     function evalRoleDay(r, roleKey, t) {
       if (roleKey === 'ceo') {
-        const sp = evalPillarDay(r, 'spiritual', t);
-        const intel = evalPillarDay(r, 'intellect', t);
-        const bd = evalPillarDay(r, 'body', t);
+        const sp = evalPillarDay(r, 'spiritual', t, true);
+        const intel = evalPillarDay(r, 'intellect', t, true);
+        const bd = evalPillarDay(r, 'body', t, true);
         return {
           baseXp: sp.baseXp + intel.baseXp + bd.baseXp,
           pillars: [
-            { label: '心 · Spiritual', baseXp: sp.baseXp, max: 100, items: sp.items },
-            { label: '智 · Intellect', baseXp: intel.baseXp, max: 135, items: intel.items },
-            { label: '體 · Body', baseXp: bd.baseXp, max: 135, items: bd.items }
+            { label: '心', baseXp: sp.baseXp, max: 100, items: sp.items },
+            { label: '智', baseXp: intel.baseXp, max: 135, items: intel.items },
+            { label: '體', baseXp: bd.baseXp, max: 135, items: bd.items }
           ],
           items: [...sp.items, ...intel.items, ...bd.items]
         };
       }
-      return evalPillarDay(r, roleKey, t);
+      return evalPillarDay(r, roleKey, t, false);
     }
 
     // Pure Transparent Formula: 每日基礎 XP × (1 + Rank × 5%) ＋ 每週賞金
@@ -1293,20 +1262,20 @@
       const nextLv = ceoProg ? Math.min(MAX_LV, ceoProg.level + 1) : 2;
       const xpToNext = ceoProg ? Math.max(0, ceoProg.xpPerLv - ceoProg.curLvXp) : 0;
 
-      const findXp = (ev, lbl) => ev.items.find(x => x.label === lbl) || { xp: 0, max: 0, status: 'miss' };
-      const readSp = findXp(sp, '知識輸入'), readIn = findXp(intel, '知識輸入');
-      const sleepIn = findXp(intel, '充足睡眠'), sleepBd = findXp(bd, '充足睡眠'), earlySp = findXp(sp, '00:00 前入睡');
-      const insSp = findXp(sp, '心靈洞察'), insIn = findXp(intel, '智識洞察'), insBd = findXp(bd, '體態洞察');
+      const findXp = (ev, key) => ev.items.find(x => x.key === key) || { xp: 0, max: 0, status: 'miss' };
+      const readSp = findXp(sp, 'read'), readIn = findXp(intel, 'read');
+      const sleepIn = findXp(intel, 'sleep_dur'), sleepBd = findXp(bd, 'sleep_dur'), earlySp = findXp(sp, 'sleep_early');
+      const insSp = findXp(sp, 'insight'), insIn = findXp(intel, 'insight'), insBd = findXp(bd, 'insight');
       const insEarned = insSp.xp + insIn.xp + insBd.xp;
-      const dwItem = findXp(intel, '深度工作');
+      const dwItem = findXp(intel, 'deep_work');
       const habitXp = {
-        water: { earned: findXp(bd, '飲水').xp, max: findXp(bd, '飲水').max, status: findXp(bd, '飲水').status },
-        protein: { earned: findXp(bd, '蛋白質').xp, max: findXp(bd, '蛋白質').max, status: findXp(bd, '蛋白質').status },
-        sport: { earned: findXp(bd, '運動（含重訓）').xp, max: findXp(bd, '運動（含重訓）').max, status: findXp(bd, '運動（含重訓）').status },
+        water: { earned: findXp(bd, 'water').xp, max: findXp(bd, 'water').max, status: findXp(bd, 'water').status },
+        protein: { earned: findXp(bd, 'protein').xp, max: findXp(bd, 'protein').max, status: findXp(bd, 'protein').status },
+        sport: { earned: findXp(bd, 'sport').xp, max: findXp(bd, 'sport').max, status: findXp(bd, 'sport').status },
         deep_work: { earned: dwItem.xp, max: dwItem.max, status: dwItem.status },
         read: { earned: readSp.xp + readIn.xp, max: readSp.max + readIn.max, status: (readSp.xp + readIn.xp) > 0 ? 'hit' : 'miss' },
-        meditation: { earned: findXp(sp, '冥想靜修').xp, max: findXp(sp, '冥想靜修').max, status: findXp(sp, '冥想靜修').status },
-        german: { earned: findXp(intel, '德文練習').xp, max: findXp(intel, '德文練習').max, status: findXp(intel, '德文練習').status },
+        meditation: { earned: findXp(sp, 'meditation').xp, max: findXp(sp, 'meditation').max, status: findXp(sp, 'meditation').status },
+        german: { earned: findXp(intel, 'german').xp, max: findXp(intel, 'german').max, status: findXp(intel, 'german').status },
         sleep: { earned: earlySp.xp + sleepIn.xp + sleepBd.xp, max: earlySp.max + sleepIn.max + sleepBd.max },
         insight: { earned: insEarned, max: 25, status: insEarned > 0 ? 'hit' : 'miss' }
       };
@@ -1328,7 +1297,7 @@
 
       if (roleKey === 'spiritual') {
         return {
-          labels: ['規律入睡', '冥想靜修', '心靈洞察', '知識輸入'],
+          labels: ['早睡', '冥想', '反思洞察', '知識輸入'],
           values: [
             pct14(r => isBeforeMidnight(r.bed)),
             pct14(r => (r.meditation_min || 0) >= (t.meditation_min || 10)),
@@ -1339,7 +1308,7 @@
       }
       if (roleKey === 'intellect') {
         return {
-          labels: ['深度工作', '知識輸入', '語言修煉', '充足睡眠'],
+          labels: ['深度工作', '知識輸入', '德文', '睡眠'],
           values: [
             pct14(r => (r.deep_work_hr || 0) >= (t.deep_work || 1.0)),
             pct14(r => (r.read_hr || 0) > 0),
@@ -1350,7 +1319,7 @@
       }
       if (roleKey === 'body') {
         return {
-          labels: ['運動頻率', '蛋白質', '飲水', '充足睡眠', '月度重訓'],
+          labels: ['運動', '蛋白質', '飲水', '睡眠', '月度重訓'],
           values: [
             Math.min(100, Math.round((last14.filter(r => (r.sport_hr || 0) > 0).length / 8) * 100)),
             pct14(r => r.protein != null && r.protein >= t.protein),
@@ -1365,7 +1334,7 @@
       const bdScore = pct14(r => checkPillarActive(r, t).bodyActive);
       const stScore = pct14(r => checkPillarActive(r, t).holisticOk);
       return {
-        labels: ['心 · Spiritual', '智 · Intellect', '體 · Body', '全人 · Holistic'],
+        labels: ['心', '智', '體', '全人'],
         values: [spScore, inScore, bdScore, stScore]
       };
     }
@@ -1444,7 +1413,7 @@
               <div class="v8-xp-sub">${esc(it.detail)}</div>
             </div>
           </div>
-          <span class="v8-xp-val">${it.xp > 0 ? `+${it.xp} XP` : `0 / ${it.max}`}</span>
+          <span class="v8-xp-val">${it.xp > 0 ? `+${it.xp} XP` : `0 / ${it.max} XP`}</span>
         </div>
       `;
       const rowsHtml = cur.todayPillars
@@ -1458,7 +1427,7 @@
         : cur.todayBreakdown.map(renderXpRow).join('');
       document.getElementById('xpBreakdownBox').innerHTML = `
         <div class="v8-xp-formula">
-          <strong>公式：</strong>每日基礎 XP × (1 + Rank × 5%) ＋ 每週賞金（無隱藏疊加倍率）
+          <strong>公式：</strong>每日基礎 XP × (1 + Rank × 5%) ＋ 每週賞金
         </div>
         <div class="v8-xp-rows">${rowsHtml}</div>
         <div class="v8-xp-total">
@@ -1521,8 +1490,8 @@
         const habitStats = [
           { k: '飲水', pct: Math.round((recent30.filter(x => x.water != null && x.water >= t.water).length / recent30.length) * 100) },
           { k: '蛋白質', pct: Math.round((recent30.filter(x => x.protein != null && x.protein >= t.protein).length / recent30.length) * 100) },
-          { k: '充足睡眠', pct: Math.round((recent30.filter(x => x.sleep != null && x.sleep >= t.sleep_min && x.sleep <= t.sleep_max).length / recent30.length) * 100) },
-          { k: '運動頻率', pct: Math.min(100, Math.round((recent30.filter(x => (x.sport_hr || 0) > 0).length / sportTargetDays) * 100)) },
+          { k: '睡眠', pct: Math.round((recent30.filter(x => x.sleep != null && x.sleep >= t.sleep_min && x.sleep <= t.sleep_max).length / recent30.length) * 100) },
+          { k: '運動', pct: Math.min(100, Math.round((recent30.filter(x => (x.sport_hr || 0) > 0).length / sportTargetDays) * 100)) },
           { k: '深度工作', pct: Math.round((recent30.filter(x => (x.deep_work_hr || 0) >= (t.deep_work || 1.0)).length / recent30.length) * 100) }
         ].sort((a, b) => a.pct - b.pct);
         const lowestTwo = habitStats.slice(0, 2);
@@ -1540,7 +1509,17 @@
     }
 
     function setSyncStatus(text) {
-      window.__V7_SYNC_TEXT__ = text || '';
+      const txt = String(text || '').trim();
+      window.__V7_SYNC_TEXT__ = txt;
+      const dotCls = !navigator.onLine ? 'offline' : (/同步中/.test(txt) ? 'syncing' : '');
+      const cfgDot = document.getElementById('cfgSyncDot');
+      const cfgTxt = document.getElementById('cfgSyncText');
+      if (cfgDot) cfgDot.className = 'v7-sync-dot' + (dotCls ? ' ' + dotCls : '');
+      if (cfgTxt) cfgTxt.textContent = txt || '已連線';
+      const dtDot = document.getElementById('desktopSyncDot');
+      const dtTxt = document.getElementById('desktopSyncText');
+      if (dtDot) dtDot.className = 'v7-sync-dot' + (dotCls ? ' ' + dotCls : '');
+      if (dtTxt) dtTxt.textContent = txt || '已同步';
       if (typeof window.__v7RefreshTopDock === 'function') window.__v7RefreshTopDock();
     }
 
@@ -1678,12 +1657,53 @@
       `).join('') || '<tr><td colspan="12">暫無每日記錄</td></tr>';
     }
 
+    function formatShortWorkoutDate(raw) {
+      const s = String(raw == null ? '' : raw).trim();
+      if (!s) return '—';
+      const dmy = s.match(/^(\d{1,2})\s+([A-Za-z]{3,})\s+\d{4}$/);
+      if (dmy) return `${dmy[1]} ${dmy[2].slice(0, 3)}`;
+      const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (iso) {
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const mIdx = parseInt(iso[2], 10) - 1;
+        const day = parseInt(iso[3], 10);
+        if (mIdx >= 0 && mIdx < 12 && day > 0) return `${day} ${months[mIdx]}`;
+      }
+      return s;
+    }
+
+    function parseValidBodyWeight(val) {
+      if (val === null || val === undefined || val === '') return null;
+      const s = String(val).trim();
+      const m = s.match(/^(\d+(?:\.\d+)?)\s*(?:kg)?$/i);
+      if (!m) return null;
+      const num = parseFloat(m[1]);
+      return (!isNaN(num) && num >= 20 && num <= 300) ? num : null;
+    }
+
+    function resolveCurrentBodyWeight(data) {
+      const metaBw = parseValidBodyWeight(data?.gym_meta?.actual_bw);
+      if (metaBw !== null) return metaBw;
+      const logs = (data && data.inbody_logs) || [];
+      for (let i = logs.length - 1; i >= 0; i--) {
+        const bw = parseValidBodyWeight(logs[i]?.weight);
+        if (bw !== null) return bw;
+      }
+      return null;
+    }
+
     function renderGym(data) {
       const m = data.gym_meta || {};
+      const shortDate = formatShortWorkoutDate(m.last_workout);
+      const setsNum = Number(m.recorded_sets);
+      const setsText = Number.isFinite(setsNum) && m.recorded_sets !== '' && m.recorded_sets != null ? setsNum.toLocaleString() : '—';
+      const targetBw = parseValidBodyWeight(m.target_bw);
+      const currentBw = resolveCurrentBodyWeight(data);
+      const curBwText = currentBw !== null ? `目前 ${currentBw} kg` : '目前 —';
       document.getElementById('gymKpiGrid').innerHTML = `
-        <div class="v8-kpi-cell"><div class="v8-kpi-label">最近訓練日</div><div class="v8-kpi-val">${esc(m.last_workout)}</div><div class="v8-kpi-sub">總次數 ${m.sessions}</div></div>
-        <div class="v8-kpi-cell"><div class="v8-kpi-label">已記錄組數</div><div class="v8-kpi-val">${m.recorded_sets}</div><div class="v8-kpi-sub">動作數 ${m.unique_exercises}</div></div>
-        <div class="v8-kpi-cell"><div class="v8-kpi-label">目標體重</div><div class="v8-kpi-val">${m.target_bw} kg</div><div class="v8-kpi-sub">目前 ${esc(m.actual_bw)}</div></div>
+        <div class="v8-kpi-cell"><div class="v8-kpi-label">最近訓練日</div><div class="v8-kpi-val" title="${esc(m.last_workout || '')}">${esc(shortDate)}</div><div class="v8-kpi-sub">總次數 ${esc(m.sessions ?? '—')}</div></div>
+        <div class="v8-kpi-cell"><div class="v8-kpi-label">已記錄組數</div><div class="v8-kpi-val">${esc(setsText)}</div><div class="v8-kpi-sub">動作數 ${esc(m.unique_exercises ?? '—')}</div></div>
+        <div class="v8-kpi-cell"><div class="v8-kpi-label">目標體重</div><div class="v8-kpi-val">${targetBw !== null ? `${targetBw} kg` : '—'}</div><div class="v8-kpi-sub">${esc(curBwText)}</div></div>
       `;
 
       const months = data.gym_months || [];
@@ -1999,9 +2019,9 @@
 
         const domainPanes = has3Pillars
           ? [
-              { key: 'body', label: '體 · Body', html: toBullets(bodyTxt) },
-              { key: 'intellect', label: '智 · Intellect', html: toBullets(intelTxt) },
-              { key: 'spiritual', label: '心 · Spiritual', html: toBullets(spiritTxt) }
+              { key: 'body', label: '體', html: toBullets(bodyTxt) },
+              { key: 'intellect', label: '智', html: toBullets(intelTxt) },
+              { key: 'spiritual', label: '心', html: toBullets(spiritTxt) }
             ]
           : [
               { key: 'nutrition', label: '營養', html: toBullets(getField(rep, ['Nutrition', 'nutrition'])) },
@@ -2188,7 +2208,7 @@
           sleepEl.textContent = earlyHit ? `入睡 ${bed} · 早睡 +25 XP` : `入睡 ${bed}`;
           sleepEl.className = 'v8-inline-status ' + (earlyHit ? 'ok' : '');
         } else {
-          sleepEl.textContent = '早睡 +25 · 7–9hr +45 XP';
+          sleepEl.textContent = '早睡 +25 XP · 7–9hr +45 XP';
           sleepEl.className = 'v8-inline-status';
         }
       }
@@ -2354,14 +2374,15 @@
             appMain.parentNode.insertBefore(dock, appMain);
           }
           if (appMain.style.display === 'none') {
-            dock.style.display = 'none';
+            dock.hidden = true;
             return;
           }
-          dock.style.display = 'flex';
           if (typeof revoUpdateTopDockVisibility === 'function') {
             const activePanel = document.querySelector('.panel.active');
             const pId = activePanel ? activePanel.id.replace('tab-', '') : 'overview';
             revoUpdateTopDockVisibility(pId);
+          } else {
+            dock.hidden = false;
           }
 
           const allProg = (window.__V7_HUD__ && window.__V7_HUD__.allProgress) || {};
@@ -2769,7 +2790,7 @@
             { name: '知識輸入', val: Number(today.read_hr || 0), goal: 1.0, unit: 'h', dec: 1 },
             { name: '德文', val: Number(today.german || 0), goal: Number(t.german_min || 10), unit: 'm', dec: 0 },
             { name: '冥想', val: Number(today.meditation_min || 0), goal: Number(t.meditation_min || 10), unit: 'm', dec: 0 },
-            { name: '規律睡眠', val: Number(today.sleep || 0), goal: Number(t.sleep_min || 7.0), unit: 'h', dec: 1 }
+            { name: '睡眠', val: Number(today.sleep || 0), goal: Number(t.sleep_min || 7.0), unit: 'h', dec: 1 }
           ];
           const rad = 19, circ = 2 * Math.PI * rad;
           let metCount = 0;

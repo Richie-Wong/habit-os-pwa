@@ -1,6 +1,6 @@
 /* =====================================================================
-   R.EVO v8.0 — Apple / Material 3 Clean Dark Visual System
-   Signature Cover + Focused Hero Stage + Zero-Box-in-Box Matte UI
+   R.EVO v8.3 — Apple Health × Material 3 Dark × Deep Space Visual System
+   Signature Cover + Focused Hero Stage + Zero-Leak Floating Chrome
    ===================================================================== */
 
 :root {
@@ -10,15 +10,23 @@
   --v7-hairline: rgba(255, 255, 255, 0.085);
   --v7-cyan: #38bdf8;
   --v7-sky: #38bdf8;
-  --v7-blue: #2563eb;
   --v7-gold: #f5c451;
   --v7-emerald: #34d399;
   --v7-violet: #a855f7;
   --v7-rose: #fb7185;
-  --v7-role-accent: var(--accent, #38bdf8);
+  --v7-role-accent: #b4c2d4;
 }
 
-button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role, .v7-date-btn, .mobile-nav button {
+button,
+.tab,
+.v7-rpill,
+.v7-ring-item,
+.v7-rank-pill,
+.v7-seg-btn,
+.v7-top-role,
+.v7-date-btn,
+.meal-chip,
+.mobile-nav button {
   user-select: none;
   -webkit-user-select: none;
 }
@@ -48,9 +56,6 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
 .revo-ico-fill {
   stroke: none;
   fill: currentColor;
-}
-.revo-ico-glow {
-  filter: none;
 }
 .nowrap {
   white-space: nowrap;
@@ -201,8 +206,8 @@ button, .tab, .v7-rpill, .v7-ring-item, .v7-rank-pill, .v7-seg-btn, .v7-top-role
 body.revo-booting #appMain,
 body.revo-booting #v7TopDock,
 body.revo-booting .tabs,
-body.revo-booting #mobileNav,
-body.revo-booting #revoSaveDock {
+body.revo-booting #revoBottomChrome,
+body.revo-booting #revoTopScrim {
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
@@ -239,12 +244,40 @@ body.revo-booting #revoSaveDock {
 .revo-boot-msg {
   font-size: 11px;
   letter-spacing: 0.08em;
-  color: #8e95a5;
+  color: #8b95a8;
 }
 
 /* =====================================================================
-   1. Clean Apple-Style Top Capsule Toast
+   1. Top Scrim (Zero Status-Bar & Top-Dock Scroll Bleed) + Capsule Toast
    ===================================================================== */
+#revoTopScrim {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(26px + env(safe-area-inset-top, 0px));
+  z-index: 55;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    #070a12 0%,
+    rgba(7, 10, 18, 0.96) 55%,
+    rgba(7, 10, 18, 0) 100%
+  );
+  transition: height 0.18s ease;
+}
+
+body.tab-is-overview #revoTopScrim {
+  height: calc(68px + env(safe-area-inset-top, 0px));
+  background: linear-gradient(
+    180deg,
+    #070a12 0%,
+    rgba(7, 10, 18, 0.97) 58%,
+    rgba(7, 10, 18, 0.78) 82%,
+    rgba(7, 10, 18, 0) 100%
+  );
+}
+
 .toast {
   position: fixed;
   top: calc(64px + env(safe-area-inset-top, 0px));
@@ -259,7 +292,7 @@ body.revo-booting #revoSaveDock {
   max-width: min(92vw, 380px);
   padding: 9px 18px;
   border-radius: 999px;
-  background: rgba(25, 29, 40, 0.94);
+  background: rgba(20, 25, 38, 0.95);
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(20px);
@@ -275,35 +308,67 @@ body.revo-booting #revoSaveDock {
 }
 
 /* =====================================================================
-   2. Clean Desktop Tabs & Top Identity Bar
+   2. Desktop Top Tabs (with Integrated Sync Pill) & Overview Role Dock
    ===================================================================== */
 .tabs {
+  position: relative;
+  z-index: 65;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  margin-bottom: 16px;
   background: var(--v7-surface);
   border: 1px solid var(--v7-hairline);
   border-radius: 999px;
-  padding: 4px;
-  box-shadow: none;
+  padding: 4px 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 .tab {
   background: transparent;
   border: none;
   border-radius: 999px;
-  color: #8e95a5;
+  color: #8b95a8;
   font-size: 13px;
   font-weight: 600;
   padding: 7px 15px;
+  white-space: nowrap;
   transition: background 0.18s ease, color 0.18s ease;
 }
-.tab:hover { color: #f5f7fa; }
+.tab:hover {
+  color: #f5f7fa;
+}
 .tab.active {
-  background: rgba(255, 255, 255, 0.12);
+  background: color-mix(in srgb, var(--v7-role-accent) 20%, rgba(255, 255, 255, 0.08));
   color: #ffffff;
-  box-shadow: none;
+}
+
+.desktop-sync-pill {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--v7-hairline);
+  color: #9aa3b5;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+.desktop-sync-pill:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f5f7fa;
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 #v7TopDock {
   position: sticky;
-  top: calc(6px + env(safe-area-inset-top, 0px));
+  top: calc(8px + env(safe-area-inset-top, 0px));
   z-index: 60;
   display: flex;
   align-items: center;
@@ -312,22 +377,16 @@ body.revo-booting #revoSaveDock {
   margin: 0 0 14px;
   padding: 4px 5px;
   border-radius: 999px;
-  background: rgba(17, 20, 28, 0.86);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  border: 1px solid var(--v7-hairline);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  background: rgba(15, 20, 32, 0.94);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
-#v7TopDock.is-compact {
-  width: fit-content;
-  margin-left: auto;
-  margin-right: 0;
-  margin-bottom: 8px;
-  padding: 4px;
-}
-#v7TopDock.is-compact .v7-top-roles {
+#v7TopDock[hidden] {
   display: none;
 }
+
 .v7-top-roles {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -343,7 +402,7 @@ body.revo-booting #revoSaveDock {
   border-radius: 999px;
   border: none;
   background: transparent;
-  color: #8e95a5;
+  color: #8b95a8;
   font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
@@ -357,7 +416,7 @@ body.revo-booting #revoSaveDock {
   font-variant-numeric: tabular-nums;
 }
 .v7-top-role.active {
-  background: rgba(255, 255, 255, 0.12);
+  background: color-mix(in srgb, var(--v7-role-accent) 18%, rgba(255, 255, 255, 0.08));
   color: #ffffff;
 }
 .v7-top-role.active .v7-tr-lv {
@@ -377,16 +436,26 @@ body.revo-booting #revoSaveDock {
   justify-content: center;
   padding: 0;
   cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+.v7-sync-dot-btn:hover {
+  background: rgba(255, 255, 255, 0.09);
 }
 .v7-sync-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.45);
+  flex-shrink: 0;
 }
-.v7-sync-dot.offline { background: #f5c451; }
+.v7-sync-dot.offline {
+  background: #f5c451;
+  box-shadow: 0 0 8px rgba(245, 196, 81, 0.45);
+}
 .v7-sync-dot.syncing {
   background: #38bdf8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.55);
   animation: v7SyncPulse 0.9s ease-in-out infinite;
 }
 @keyframes v7SyncPulse {
@@ -399,12 +468,12 @@ body.revo-booting #revoSaveDock {
    ===================================================================== */
 #revoV7Hero {
   position: relative;
-  margin: -4px -10px 16px;
-  border-radius: 26px;
+  margin: 0 0 18px;
+  border-radius: 24px;
   overflow: hidden;
   background: radial-gradient(circle at 50% 25%, color-mix(in srgb, var(--v7-role-accent) 14%, transparent), #080b12 76%);
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
-  border: 1px solid color-mix(in srgb, var(--v7-role-accent) 22%, rgba(255, 255, 255, 0.08));
+  border: 1px solid color-mix(in srgb, var(--v7-role-accent) 24%, rgba(255, 255, 255, 0.08));
   transition: box-shadow 0.45s ease, border-color 0.45s ease;
 }
 
@@ -476,7 +545,7 @@ body.revo-booting #revoSaveDock {
   inset: 9px;
   z-index: 4;
   pointer-events: none;
-  border-radius: 18px;
+  border-radius: 17px;
 }
 
 /* Role Atmosphere & Frame Accents */
@@ -497,8 +566,8 @@ body.revo-booting #revoSaveDock {
   50% { opacity: 0.88; background-position: 60% 0%, 50% 0%; }
 }
 #revoV7Hero.v7-role-ceo .v7-frame-corners {
-  border: 1.5px solid rgba(148, 163, 184, 0.56);
-  box-shadow: inset 0 0 12px rgba(148, 163, 184, 0.16), 0 0 12px rgba(148, 163, 184, 0.22);
+  border: 1.5px solid rgba(148, 163, 184, 0.52);
+  box-shadow: inset 0 0 12px rgba(148, 163, 184, 0.14), 0 0 12px rgba(148, 163, 184, 0.2);
 }
 #revoV7Hero.v7-role-ceo.v7-rank-r5 .v7-frame-corners {
   border: 2px solid rgba(226, 232, 240, 0.88);
@@ -550,7 +619,7 @@ body.revo-booting #revoSaveDock {
     radial-gradient(ellipse 85% 42% at 50% 92%, rgba(56, 189, 248, 0.24), transparent 74%);
 }
 #revoV7Hero.v7-role-spiritual .v7-frame-corners {
-  border-radius: 24px;
+  border-radius: 22px;
   border: 1.5px solid rgba(168, 85, 247, 0.56);
   box-shadow: inset 0 0 24px rgba(168, 85, 247, 0.24), 0 0 18px rgba(56, 189, 248, 0.2);
 }
@@ -573,7 +642,7 @@ body.revo-booting #revoSaveDock {
   gap: 8px;
   padding: 5px 12px 5px 8px;
   border-radius: 999px;
-  background: rgba(10, 14, 22, 0.82);
+  background: rgba(10, 14, 22, 0.84);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -635,7 +704,7 @@ body.revo-booting #revoSaveDock {
   text-transform: uppercase;
   padding: 5px 11px;
   border-radius: 999px;
-  background: rgba(8, 11, 18, 0.66);
+  background: rgba(8, 11, 18, 0.68);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -651,7 +720,7 @@ body.revo-booting #revoSaveDock {
   color: var(--v7-gold);
   padding: 5px 11px;
   border-radius: 999px;
-  background: rgba(8, 11, 18, 0.66);
+  background: rgba(8, 11, 18, 0.68);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(245, 196, 81, 0.35);
@@ -695,7 +764,7 @@ body.revo-booting #revoSaveDock {
   pointer-events: none;
   padding: 5px 6px;
   border-radius: 999px;
-  background: rgba(17, 20, 28, 0.92);
+  background: rgba(17, 22, 34, 0.94);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -713,7 +782,7 @@ body.revo-booting #revoSaveDock {
   height: 36px;
   padding: 0 12px 0 14px;
   border-radius: 999px;
-  background: rgba(12, 15, 22, 0.8);
+  background: rgba(12, 15, 22, 0.84);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -777,7 +846,7 @@ body.revo-booting #revoSaveDock {
 .v7-deck-title {
   font-size: 12px;
   font-weight: 700;
-  color: #8e95a5;
+  color: #8b95a8;
 }
 .v7-deck-pct {
   font-size: 12.5px;
@@ -835,7 +904,7 @@ body.revo-booting #revoSaveDock {
   color: #f8fafc;
 }
 .v7-ring-lbl {
-  font-size: 10.5px;
+  font-size: 11px;
   color: #9aa3b5;
   font-weight: 600;
   white-space: nowrap;
@@ -866,7 +935,7 @@ body.revo-booting #revoSaveDock {
 .v7-xp-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--v7-role-accent, #38bdf8) 58%, #0f172a) 0%, var(--v7-role-accent, #38bdf8) 78%, color-mix(in srgb, var(--v7-role-accent, #38bdf8) 45%, #ffffff) 100%);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--v7-role-accent) 58%, #0f172a) 0%, var(--v7-role-accent) 78%, color-mix(in srgb, var(--v7-role-accent) 45%, #ffffff) 100%);
   transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -878,14 +947,14 @@ body.revo-booting #revoSaveDock {
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   background: transparent;
-  color: #8e95a5;
+  color: #8b95a8;
   font-size: 10.5px;
   font-weight: 700;
   cursor: pointer;
 }
 .v7-rpill.unlocked { color: #e2e8f0; }
 .v7-rpill.active {
-  background: rgba(255, 255, 255, 0.14);
+  background: color-mix(in srgb, var(--v7-role-accent) 20%, rgba(255, 255, 255, 0.08));
   border-color: var(--v7-role-accent);
   color: #ffffff;
 }
@@ -893,9 +962,14 @@ body.revo-booting #revoSaveDock {
 .v7-rpill-reset { color: #e2e8f0; background: rgba(255, 255, 255, 0.08); }
 
 /* =====================================================================
-   5. Clean 2-Tab Segmented Switcher & Overview Content (Zero Box-in-Box)
+   5. Overview Sub-Tab Switcher & Content (Zero Box-in-Box)
    ===================================================================== */
-.hud-grid { grid-template-columns: 1.25fr 1fr; }
+.hud-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 16px;
+  align-items: center;
+}
 @media (max-width: 920px) { .hud-grid { grid-template-columns: 1fr; } }
 
 .v7-ov-seg {
@@ -903,7 +977,7 @@ body.revo-booting #revoSaveDock {
   grid-template-columns: repeat(2, 1fr);
   gap: 4px;
   padding: 4px;
-  margin: 0 0 16px;
+  margin: 0 0 18px;
   border-radius: 14px;
   background: var(--v7-surface);
   border: 1px solid var(--v7-hairline);
@@ -911,7 +985,7 @@ body.revo-booting #revoSaveDock {
 .v7-seg-btn {
   border: none;
   background: transparent;
-  color: #8e95a5;
+  color: #8b95a8;
   font-size: 13px;
   font-weight: 600;
   padding: 8px 6px;
@@ -921,7 +995,7 @@ body.revo-booting #revoSaveDock {
   transition: background 0.18s ease, color 0.18s ease;
 }
 .v7-seg-btn.active {
-  background: color-mix(in srgb, var(--v7-role-accent, #38bdf8) 18%, rgba(255, 255, 255, 0.06));
+  background: color-mix(in srgb, var(--v7-role-accent) 20%, rgba(255, 255, 255, 0.07));
   color: #f8fafc;
 }
 #tab-overview [data-v8-ov].v7-ov-hidden { display: none; }
@@ -932,9 +1006,9 @@ body.revo-booting #revoSaveDock {
 }
 .v8-goal-kicker {
   font-size: 11.5px;
-  color: #8e95a5;
+  color: #8b95a8;
   display: block;
-  margin-bottom: 4px;
+  margin-bottom: 5px;
 }
 .v7-goal-list {
   margin: 4px 0 0;
@@ -942,14 +1016,14 @@ body.revo-booting #revoSaveDock {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
 }
 .v7-goal-list li {
   position: relative;
   padding-left: 14px;
   font-size: 13.5px;
   font-weight: 600;
-  line-height: 1.45;
+  line-height: 1.48;
   color: #f1f5f9;
 }
 .v7-goal-list li::before {
@@ -960,19 +1034,20 @@ body.revo-booting #revoSaveDock {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--v7-role-accent, #38bdf8);
+  background: var(--v7-role-accent);
 }
 .v7-goal-single { display: block; margin-top: 4px; font-size: 13.5px; font-weight: 600; color: #f1f5f9; }
-.v7-goal-sub { margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--v7-hairline); font-size: 12px; color: #8e95a5; }
+.v7-goal-sub { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--v7-hairline); font-size: 12px; color: #8b95a8; font-variant-numeric: tabular-nums; }
 
 /* Transparent XP Breakdown (Flat Single-Layer Hairline List) */
 .v8-xp-formula {
   font-size: 12px;
-  color: #8e95a5;
-  padding: 0 0 10px;
+  color: #8b95a8;
+  padding: 0 0 11px;
   border-bottom: 1px solid var(--v7-hairline);
   line-height: 1.55;
   margin-bottom: 6px;
+  font-variant-numeric: tabular-nums;
 }
 .v8-xp-formula strong { color: #e2e8f0; }
 .v8-xp-rows {
@@ -983,11 +1058,11 @@ body.revo-booting #revoSaveDock {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  padding: 12px 2px 5px;
-  font-size: 11.5px;
+  padding: 13px 2px 6px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.03em;
-  color: #8e95a5;
+  color: #9aa3b5;
 }
 .v8-xp-pillar-hdr:first-child { padding-top: 4px; }
 .v8-xp-pillar-sub { font-variant-numeric: tabular-nums; color: #cbd5e1; }
@@ -1001,13 +1076,13 @@ body.revo-booting #revoSaveDock {
   font-size: 13px;
 }
 .v8-xp-row:last-child { border-bottom: none; padding-bottom: 2px; }
-.v8-xp-row-l { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.v8-xp-row-l { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .v8-xp-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: rgba(255, 255, 255, 0.18); }
 .v8-xp-row.hit .v8-xp-dot { background: #34d399; }
 .v8-xp-row.part .v8-xp-dot { background: #f5c451; }
 .v8-xp-name { font-weight: 600; color: #f1f5f9; }
-.v8-xp-sub { font-size: 11.5px; color: #8e95a5; }
-.v8-xp-val { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; color: #8e95a5; }
+.v8-xp-sub { font-size: 11.5px; color: #8b95a8; margin-top: 1px; }
+.v8-xp-val { font-weight: 700; font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; color: #8b95a8; }
 .v8-xp-row.hit .v8-xp-val { color: #34d399; }
 .v8-xp-row.part .v8-xp-val { color: #f5c451; }
 .v8-xp-total {
@@ -1024,10 +1099,10 @@ body.revo-booting #revoSaveDock {
   font-variant-numeric: tabular-nums;
 }
 
-/* Hairline-Divided Unified KPI Grid (Zero Double Outer Borders) */
+/* Hairline-Divided Unified KPI Grid (Zero Double Outer Borders, Zero Wrap) */
 .v8-kpi-group {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1px;
   background: var(--v7-hairline);
   border: 1px solid var(--v7-hairline);
@@ -1035,19 +1110,45 @@ body.revo-booting #revoSaveDock {
   overflow: hidden;
   margin-bottom: 16px;
 }
-@media (max-width: 640px) {
-  .v8-kpi-group { grid-template-columns: repeat(2, 1fr); }
-  .v8-kpi-group.cols-3-mobile { grid-template-columns: repeat(3, 1fr); }
-  .v8-kpi-group.cols-3-mobile .v8-kpi-cell { padding: 12px 10px; }
-  .v8-kpi-group.cols-3-mobile .v8-kpi-val { font-size: 16px; }
-}
 .v8-kpi-cell {
   background: var(--v7-surface);
   padding: 14px 16px;
+  min-width: 0;
 }
-.v8-kpi-label { font-size: 11.5px; color: #8e95a5; margin-bottom: 4px; }
-.v8-kpi-val { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; color: #f8fafc; }
-.v8-kpi-sub { font-size: 11px; color: #6e7687; margin-top: 2px; }
+.v8-kpi-label {
+  font-size: 11.5px;
+  color: #8b95a8;
+  margin-bottom: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v8-kpi-val {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v8-kpi-sub {
+  font-size: 11px;
+  color: #7c869a;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 640px) {
+  .v8-kpi-group { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v8-kpi-group.cols-3-mobile { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .v8-kpi-group.cols-3-mobile .v8-kpi-cell { padding: 13px 10px; }
+  .v8-kpi-group.cols-3-mobile .v8-kpi-val { font-size: clamp(14.5px, 4.1vw, 17px); }
+}
 
 /* Hairline-Divided Week/Month Delta List */
 .v8-delta-list {
@@ -1066,7 +1167,7 @@ body.revo-booting #revoSaveDock {
   gap: 4px 10px;
   font-size: 12.5px;
 }
-.v8-delta-k { color: #8e95a5; }
+.v8-delta-k { color: #8b95a8; }
 .v8-delta-v { font-weight: 700; color: #f1f5f9; font-variant-numeric: tabular-nums; }
 
 /* Hairline-Divided Audit Items */
@@ -1076,10 +1177,6 @@ body.revo-booting #revoSaveDock {
   font-size: 13px;
   line-height: 1.55;
   color: #e2e8f0;
-  background: transparent;
-  border-left: none;
-  border-radius: 0;
-  margin-bottom: 0;
 }
 .audit-item:last-child { border-bottom: none; padding-bottom: 2px; }
 .audit-item:first-child { padding-top: 2px; }
@@ -1106,30 +1203,41 @@ body.revo-booting #revoSaveDock {
   align-items: center;
 }
 .v7-date-btn {
-  height: 38px;
-  padding: 0 12px;
-  border-radius: 10px;
+  height: 40px;
+  padding: 0 13px;
+  border-radius: 11px;
   border: 1px solid var(--v7-hairline);
   background: var(--v7-surface-2);
   color: #cbd5e1;
   font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+.v7-date-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
 }
 .v7-date-btn.is-today {
-  background: color-mix(in srgb, var(--accent, #38bdf8) 20%, #0e1a2e);
-  border-color: color-mix(in srgb, var(--accent, #38bdf8) 65%, transparent);
+  background: color-mix(in srgb, var(--v7-role-accent) 18%, #131b2c);
+  border-color: color-mix(in srgb, var(--v7-role-accent) 55%, rgba(255, 255, 255, 0.12));
   color: #f8fafc;
 }
 .v7-date-bar input[type="date"] {
-  height: 38px;
-  text-align: center;
+  height: 40px;
+  padding: 0 10px;
+  font-size: 14px;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: #f5f7fa;
+  -webkit-text-fill-color: #f5f7fa;
   background: var(--v7-surface-2);
   border: 1px solid var(--v7-hairline);
-  border-radius: 10px;
+  border-radius: 11px;
 }
 .v7-date-wk {
   display: inline-flex;
@@ -1138,16 +1246,82 @@ body.revo-booting #revoSaveDock {
   border-radius: 999px;
   font-size: 11px;
   font-weight: 600;
-  color: #38bdf8;
-  background: rgba(56, 189, 248, 0.12);
+  color: var(--v7-role-accent);
+  background: color-mix(in srgb, var(--v7-role-accent) 15%, rgba(255, 255, 255, 0.04));
+}
+
+/* Protein: Clean Borderless Segmented Meal Tabs + Tactile +/- Action Row */
+.revo-meal-seg {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.045);
+  margin-bottom: 12px;
+}
+.revo-meal-seg .meal-chip {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #8b95a8;
+  padding: 7px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+.revo-meal-seg .meal-chip:hover {
+  color: #e2e8f0;
+}
+.revo-meal-seg .meal-chip.on {
+  background: color-mix(in srgb, var(--v7-role-accent) 18%, #1e273a);
+  color: #f8fafc;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.meal-chip-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.meal-chip-val {
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: #6f7a90;
+}
+.revo-meal-seg .meal-chip.has-val .meal-chip-val {
+  color: #34d399;
+}
+.revo-meal-seg .meal-chip.on .meal-chip-val {
+  color: var(--v7-role-accent);
+}
+.revo-meal-seg .meal-chip.on.has-val .meal-chip-val {
+  color: #34d399;
+}
+
+.revo-prot-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.revo-prot-grid .revo-sbtn {
+  height: 40px;
+  border-radius: 12px;
+  font-size: 13.5px;
 }
 
 /* Single Grouped List for All 6 Steppers (Hairline Dividers Only) */
 .revo-stepper-list {
   display: flex;
   flex-direction: column;
-  gap: 0;
-  margin-bottom: 0;
 }
 .revo-step-row {
   display: flex;
@@ -1155,32 +1329,67 @@ body.revo-booting #revoSaveDock {
   justify-content: space-between;
   gap: 10px;
   background: transparent;
-  border: none;
   border-bottom: 1px solid var(--v7-hairline);
-  border-radius: 0;
   padding: 13px 16px;
   transition: background 0.18s ease;
 }
 .revo-step-row:last-child { border-bottom: none; }
 .revo-step-row.met {
-  background: rgba(52, 211, 153, 0.06);
-  border-color: var(--v7-hairline);
+  background: rgba(52, 211, 153, 0.055);
 }
 .revo-step-row.flash {
   background: rgba(245, 196, 81, 0.12);
-  box-shadow: none;
 }
 .revo-step-info { flex: 1; min-width: 0; }
-.revo-step-name { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 7px; color: #f5f7fa; }
-.revo-step-val { font-size: 12px; color: #8e95a5; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.revo-step-name {
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #f5f7fa;
+  min-width: 0;
+}
+.revo-step-val {
+  font-size: 12px;
+  color: #8b95a8;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
 .revo-step-val strong { color: #38bdf8; font-weight: 700; }
 .revo-step-row.met .revo-step-val strong { color: #34d399; }
-.revo-step-xp { font-size: 11px; font-weight: 600; color: #64748b; margin-left: 5px; }
-.revo-step-xp.hit { color: #34d399; }
-.revo-step-xp.part { color: #f5c451; }
-.revo-step-btns { display: grid; grid-template-columns: 36px 36px 64px; gap: 6px; flex: 0 0 auto; }
+
+/* Subtle Low-Distraction XP Unit Micro-Pill */
+.revo-xp-pill {
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.055);
+  color: #8b95a8;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.revo-xp-pill.hit {
+  background: rgba(52, 211, 153, 0.14);
+  color: #34d399;
+}
+.revo-xp-pill.part {
+  background: rgba(245, 196, 81, 0.14);
+  color: #f5c451;
+}
+
+/* Daily Stepper Action Buttons — Preserved Blue + / Red - / Gold 達標 Language */
+.revo-step-btns {
+  display: grid;
+  grid-template-columns: 36px 36px 64px;
+  gap: 6px;
+  flex: 0 0 auto;
+}
 .revo-sbtn {
-  height: 34px;
+  height: 35px;
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   background: var(--v7-surface-2);
@@ -1193,6 +1402,7 @@ body.revo-booting #revoSaveDock {
   justify-content: center;
   white-space: nowrap;
   padding: 0 4px;
+  transition: transform 0.12s ease, background 0.16s ease, border-color 0.16s ease;
 }
 .revo-sbtn:active { transform: scale(0.92); }
 .revo-sbtn.minus {
@@ -1221,7 +1431,7 @@ body.revo-booting #revoSaveDock {
 .v8-sleep-row {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
   padding: 13px 16px;
   border-bottom: 1px solid var(--v7-hairline);
 }
@@ -1241,15 +1451,16 @@ body.revo-booting #revoSaveDock {
 }
 .v8-sleep-top input[type="time"] {
   width: 118px;
+  height: 36px;
   flex-shrink: 0;
   background: var(--v7-surface-2);
   color: #f8fafc;
+  -webkit-text-fill-color: #f8fafc;
   border: 1px solid var(--v7-hairline);
   border-radius: 10px;
-  padding: 6px 10px;
+  padding: 0 10px;
   font-size: 14px;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
   text-align: center;
 }
 .v8-sleep-presets {
@@ -1271,62 +1482,98 @@ body.revo-booting #revoSaveDock {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+#revoSaveMeta:empty { display: none; }
 
 .v8-inline-status {
   font-size: 12px;
   font-weight: 600;
-  color: #8e95a5;
+  color: #8b95a8;
   font-variant-numeric: tabular-nums;
 }
 .v8-inline-status.ok { color: #34d399; }
 .v8-inline-status.warn { color: #f5c451; }
 .v8-inline-status.freeze { color: #38bdf8; }
 
-/* Primary Action Buttons (Refined Dark-Glass Accent Gradient) */
+/* Primary Action Buttons (Role-Accent Obsidian Glass, Zero Flat System Blue) */
 #revoSaveBtn,
-.btn-primary {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent, #38bdf8) 26%, #10203a) 0%, rgba(10, 18, 34, 0.96) 100%);
-  border: 1px solid color-mix(in srgb, var(--accent, #38bdf8) 62%, rgba(255, 255, 255, 0.22));
+.btn-primary,
+.revo-rank-close {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--v7-role-accent) 26%, #141e33) 0%,
+    color-mix(in srgb, var(--v7-role-accent) 10%, #0b1120) 100%
+  );
+  border: 1px solid color-mix(in srgb, var(--v7-role-accent) 56%, rgba(255, 255, 255, 0.18));
   color: #f8fafc;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease;
 }
 #revoSaveBtn:hover,
-.btn-primary:hover {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent, #38bdf8) 34%, #13284a) 0%, rgba(12, 22, 42, 0.98) 100%);
-  border-color: color-mix(in srgb, var(--accent, #38bdf8) 80%, rgba(255, 255, 255, 0.3));
+.btn-primary:hover,
+.revo-rank-close:hover {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--v7-role-accent) 34%, #18253d) 0%,
+    color-mix(in srgb, var(--v7-role-accent) 14%, #0d1527) 100%
+  );
+  border-color: color-mix(in srgb, var(--v7-role-accent) 76%, rgba(255, 255, 255, 0.28));
 }
-#revoSaveMeta:empty { display: none; }
 #revoSaveBtn:active,
-.btn-primary:active { transform: scale(0.98); }
-#revoSaveBtn::after { display: none; }
+.btn-primary:active,
+.revo-rank-close:active { transform: scale(0.98); }
 
 /* Clean Matte Pill Chips */
-.quick-chip,
-.quick-chip.preset,
-.quick-chip.cat-chip,
-.quick-chip.freeze-chip {
+.quick-chip {
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   background: var(--v7-surface-2);
   border: 1px solid var(--v7-hairline);
   color: #cbd5e1;
-  box-shadow: none;
   transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
-.quick-chip:hover,
-.quick-chip.preset:hover,
-.quick-chip.freeze-chip:hover {
+.quick-chip:hover {
   background: rgba(255, 255, 255, 0.09);
   border-color: rgba(255, 255, 255, 0.16);
   color: #ffffff;
 }
-.quick-chip.on,
-.quick-chip.preset.on,
-.quick-chip.cat-chip.on,
-.quick-chip.freeze-chip.on {
-  background: color-mix(in srgb, var(--accent, #38bdf8) 18%, #0e1a2e);
-  border-color: color-mix(in srgb, var(--accent, #38bdf8) 72%, rgba(255, 255, 255, 0.18));
+.quick-chip.on {
+  background: color-mix(in srgb, var(--v7-role-accent) 20%, #121a2d);
+  border-color: color-mix(in srgb, var(--v7-role-accent) 68%, rgba(255, 255, 255, 0.16));
   color: #f8fafc;
-  box-shadow: none;
+}
+
+/* Settings Sync Status Rows */
+.v8-cfg-kv-list {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 14px;
+}
+.v8-cfg-kv {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--v7-hairline);
+  font-size: 13px;
+}
+.v8-cfg-kv:first-child { padding-top: 2px; }
+.v8-cfg-kv:last-child { border-bottom: none; padding-bottom: 2px; }
+.v8-cfg-k { color: #8b95a8; }
+.v8-cfg-v {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #f1f5f9;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 /* Flat Rank Ladder & Collapsible Settings Drawer (Zero Nested Box) */
@@ -1336,13 +1583,29 @@ body.revo-booting #revoSaveDock {
   border-top: 1px solid var(--v7-hairline);
 }
 .v8-cfg-drawer { margin-top: 14px; }
+.tier-drawer summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 12px 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.tier-drawer summary::-webkit-details-marker { display: none; }
+.tier-drawer summary .tier-act { white-space: nowrap; flex-shrink: 0; font-size: 11.5px; color: #8b95a8; }
+.tier-list { padding: 6px 0 2px; border-top: 1px solid var(--v7-hairline); display: flex; flex-direction: column; }
+
 .v8-cfg-drawer summary {
   cursor: pointer;
   list-style: none;
   padding: 12px 0 4px;
   font-size: 13px;
   font-weight: 600;
-  color: #38bdf8;
+  color: var(--v7-role-accent);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1358,57 +1621,146 @@ body.revo-booting #revoSaveDock {
   padding: 9px 2px;
   border-bottom: 1px solid var(--v7-hairline);
   font-size: 12px;
-  color: #8e95a5;
+  color: #8b95a8;
 }
 .tier-row:last-child { border-bottom: none; padding-bottom: 2px; }
 .tier-row.done { color: #e2e8f0; }
 .tier-row.cur { color: #ffffff; }
 .tier-row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .tier-row-name { font-weight: 700; color: inherit; }
-.tier-row.cur .tier-row-name { color: var(--v7-role-accent, #38bdf8); }
+.tier-row.cur .tier-row-name { color: var(--v7-role-accent); }
 .tier-row-bonus { font-size: 11.5px; font-weight: 700; color: var(--amber); white-space: nowrap; }
-.tier-row-sub { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; color: #8e95a5; }
+.tier-row-sub { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; color: #8b95a8; }
 
 /* =====================================================================
-   7. Responsive Stage + Clean 4-Tab Mobile Navigation
+   7. Unified Zero-Leak Bottom Chrome (Save Dock + 4-Tab Mobile Nav)
    ===================================================================== */
+#revoBottomChrome {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+#revoSaveDock {
+  display: none;
+  pointer-events: auto;
+}
+#revoSaveDock.show {
+  display: block;
+}
+
+.mobile-nav {
+  display: none;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  pointer-events: auto;
+}
+.mobile-nav button {
+  background: transparent;
+  border: none;
+  color: #8b95a8;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 7px 2px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+.mobile-nav button .m-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+}
+.mobile-nav button.active {
+  background: color-mix(in srgb, var(--v7-role-accent) 18%, rgba(255, 255, 255, 0.07));
+  color: #f8fafc;
+}
+
 @media (min-width: 430px) {
   .v7-stage-img {
     object-fit: contain;
     object-position: center top;
   }
 }
-@media (min-width: 760px) {
+
+@media (min-width: 761px) {
   .v7-stage-visual {
     aspect-ratio: auto;
     height: 540px;
     max-height: none;
   }
+  .v7-mobile-list { display: none; }
+  main { padding-bottom: 110px; }
+  body.tab-is-daily main { padding-bottom: 140px; }
+
+  #revoBottomChrome {
+    padding: 0 16px 16px;
+  }
+  #revoSaveDock.show {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 10px 12px;
+    border-radius: 18px;
+    background: rgba(13, 18, 30, 0.92);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  }
 }
 
 @media (max-width: 760px) {
-  .mobile-nav {
-    left: 14px;
-    right: 14px;
-    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-    border-radius: 26px;
-    padding: 6px 8px;
-    background: rgba(14, 19, 31, 0.86);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+  .tabs { display: none; }
+  main { padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px)); }
+  body.tab-is-daily main { padding-bottom: calc(196px + env(safe-area-inset-bottom, 0px)); }
+  input, select, textarea { font-size: 16px; }
+  .v7-date-bar input[type="date"] { font-size: 14px; }
+  .v8-sleep-top input[type="time"] { font-size: 14px; }
+  .field { min-width: 0; max-width: 100%; overflow: hidden; }
+
+  /* Solid-Backed Zero-Leak Bottom Scrim + Tightly Integrated Save Dock & Nav */
+  #revoBottomChrome {
+    padding: 18px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    gap: 8px;
+    background: linear-gradient(
+      180deg,
+      rgba(7, 10, 18, 0) 0%,
+      rgba(7, 10, 18, 0.94) 18px,
+      #070a12 34px,
+      #070a12 100%
+    );
+  }
+
+  #revoSaveDock.show {
+    background: rgba(17, 22, 34, 0.96);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    grid-template-columns: repeat(4, 1fr);
+    border-radius: 18px;
+    padding: 8px 10px 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   }
-  .mobile-nav button.active {
-    background: color-mix(in srgb, var(--v7-role-accent, #38bdf8) 18%, rgba(255, 255, 255, 0.06));
-    border: none;
-    color: #f8fafc;
-    box-shadow: none;
+
+  .mobile-nav {
+    display: grid;
+    border-radius: 22px;
+    padding: 6px 8px;
+    background: rgba(17, 22, 34, 0.96);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
-  #revoSaveDock {
-    bottom: calc(78px + env(safe-area-inset-bottom, 0px));
-  }
+
   .v7-mobile-list {
     display: flex;
     flex-direction: column;
@@ -1419,8 +1771,6 @@ body.revo-booting #revoSaveDock {
     gap: 4px;
     padding: 11px 2px;
     border-bottom: 1px solid var(--v7-hairline);
-    background: transparent;
-    border-radius: 0;
   }
   .v7-log-row:last-child { border-bottom: none; padding-bottom: 2px; }
   .v7-log-head {
@@ -1440,13 +1790,9 @@ body.revo-booting #revoSaveDock {
   }
   .v7-log-note {
     font-size: 11.5px;
-    color: #6e7687;
+    color: #7c869a;
   }
   #recentTableWrap { display: none; }
-}
-@media (min-width: 761px) {
-  .v7-mobile-list { display: none; }
-  main { padding-bottom: 120px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

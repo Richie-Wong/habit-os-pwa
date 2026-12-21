@@ -1,58 +1,85 @@
 /* =========================================================
- * R.EVO v8.1 — Apple / Material 3 Clean Dark Foundation
- * Pure OLED Canvas + Single-Layer Matte Surfaces
+ * R.EVO v8.3 — Single-Layer Surface Foundation & Input Reset
+ * Deep Obsidian Canvas (#070a12) + Frosted Matte Surfaces (#111622)
  * ========================================================= */
 
-/* Global iOS / iPadOS Date & Time Input Overflow Fix */
+/* Global iOS / iPadOS Date & Time Input Normalization */
 .field {
   min-width: 0;
   max-width: 100%;
 }
+
 input[type="date"],
 input[type="time"] {
   -webkit-appearance: none;
   appearance: none;
-  display: block;
+  color-scheme: dark;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
+  color: var(--text, #f5f7fa);
+  -webkit-text-fill-color: var(--text, #f5f7fa);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Pure OLED Matte Dark Backdrop */
-html, body {
-  overscroll-behavior-y: none;
-  background-color: #000000;
+input[type="date"]::-webkit-date-and-time-value,
+input[type="time"]::-webkit-date-and-time-value {
+  text-align: center;
+  margin: 0 auto;
+  color: var(--text, #f5f7fa);
+  -webkit-text-fill-color: var(--text, #f5f7fa);
 }
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  opacity: 0.65;
+  cursor: pointer;
+}
+
+/* Deep Obsidian Canvas */
+html {
+  background-color: var(--bg, #070a12);
+  color-scheme: dark;
+}
+
+html,
 body {
-  background-image: none;
-  padding-top: calc(10px + env(safe-area-inset-top, 0px));
+  overscroll-behavior-y: none;
+  background-color: var(--bg, #070a12);
 }
 
 /* Single-Layer Matte Tonal Surface */
 .card,
 .sys-window {
   position: relative;
-  background: var(--card, #11141c);
-  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  background: var(--card, #111622);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.085));
   border-radius: 20px;
-  box-shadow: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
   transition: border-color 0.2s ease, background 0.2s ease;
 }
 
 .sys-tag {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang HK", sans-serif;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.02em;
-  color: #8e95a5;
-  text-shadow: none;
-  text-transform: none;
+  color: var(--muted, #8b95a8);
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
-/* Apple-Style Section Heading Directly on Pure Black Canvas */
+/* Apple-Style Section Heading Directly on Deep Obsidian Canvas */
 .v8-section-head {
   display: flex;
   align-items: baseline;
@@ -60,34 +87,45 @@ body {
   gap: 8px;
   margin: 22px 4px 10px;
 }
+
 .v8-section-head:first-child {
-  margin-top: 6px;
+  margin-top: 4px;
 }
+
 .v8-section-title {
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: -0.01em;
-  color: #f5f7fa;
+  letter-spacing: -0.015em;
+  color: var(--text, #f5f7fa);
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
 }
+
 .v8-section-hint {
   font-size: 12px;
-  color: #8e95a5;
+  font-weight: 500;
+  color: var(--muted, #8b95a8);
   white-space: nowrap;
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
 }
 
+.v8-section-hint.ok {
+  color: var(--green, #34d399);
+  font-weight: 600;
+}
+
 /* Single-Layer Grouped Surface (Zero Box-in-Box) */
 .v8-group {
-  background: var(--card, #11141c);
-  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  background: var(--card, #111622);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.085));
   border-radius: 20px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
   overflow: hidden;
   margin-bottom: 16px;
 }
+
 .v8-group-pad {
   padding: 16px;
 }
@@ -107,6 +145,7 @@ body {
   margin-right: 7px;
   flex-shrink: 0;
 }
+
 @keyframes revoSpin {
   to { transform: rotate(360deg); }
 }
@@ -118,25 +157,39 @@ body {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  transition: transform 0.14s ease, background 0.2s ease, opacity 0.2s ease;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  height: 48px;
+  border-radius: 14px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
 }
+
 #revoSaveBtn:active:not(:disabled) {
   transform: scale(0.98);
 }
+
 #revoSaveBtn.is-loading {
   cursor: wait;
   opacity: 0.9;
 }
+
 #revoSaveBtn.is-success {
   background: #10b981;
   border-color: transparent;
   color: #ffffff;
 }
+
 #revoSaveBtn.is-offline {
   background: #d97706;
   border-color: transparent;
   color: #ffffff;
 }
+
 #revoSaveBtn.is-error {
   background: #e11d48;
   border-color: transparent;
