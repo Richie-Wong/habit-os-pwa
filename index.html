@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="R.EVO" />
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#070a12" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
   <link rel="icon" type="image/png" sizes="180x180" href="./icons/icon-180.png" />
@@ -14,10 +14,10 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #000000;
-      --card: #11141c;
-      --card-2: #191d28;
-      --border: rgba(255, 255, 255, 0.08);
+      --bg: #070a12;
+      --card: #111622;
+      --card-2: #182032;
+      --border: rgba(255, 255, 255, 0.085);
       --text: #f5f7fa;
       --muted: #8e95a5;
       --accent: #38bdf8;
@@ -368,7 +368,7 @@
 
   <div class="tabs">
     <button class="tab active" onclick="switchTab('overview', this)">總覽</button>
-    <button class="tab" onclick="switchTab('daily', this)">每日打卡</button>
+    <button class="tab" onclick="switchTab('daily', this)">每日</button>
     <button class="tab" onclick="switchTab('gym', this)">重訓</button>
     <button class="tab" onclick="switchTab('inbody', this)">InBody</button>
     <button class="tab" onclick="switchTab('weekly', this)">每週覆盤</button>
@@ -376,7 +376,7 @@
   </div>
 
   <div id="setupScreen" class="card sys-window setup-wrap" style="display:none;">
-    <h2>首次連線設定（僅存於本機）</h2>
+    <h2>連線設定</h2>
     <p>本應用程式不會將個人金鑰儲存於 GitHub。請貼上個人 R.EVO API 網址與 API Key，設定將安全保存於本機 <code>localStorage</code>，之後啟動會自動連線並支援離線紀錄。</p>
     <form onsubmit="saveConnectionSetup(event)">
       <div class="field" style="margin-bottom:12px;">
@@ -387,7 +387,7 @@
         <label for="setup_key">個人金鑰（API Key）</label>
         <input id="setup_key" type="password" required placeholder="貼上個人金鑰" autocomplete="off" />
       </div>
-      <button id="setupBtn" type="submit" class="btn-primary" style="width:100%;">驗證並啟動 R.EVO</button>
+      <button id="setupBtn" type="submit" class="btn-primary" style="width:100%;">連線並啟動</button>
       <div id="setupStatus" class="status-msg" style="margin-top:10px;"></div>
     </form>
   </div>
@@ -402,8 +402,8 @@
     <!-- Overview: Hero Stage + 8 Open Rings + 2 Clean Sub-Tabs (Zero Box-in-Box) -->
     <section id="tab-overview" class="panel active">
       <div class="v8-section-head" data-v8-ov="stats">
-        <span class="v8-section-title" id="sysBannerLabel">全人 · HOLISTIC REALITY</span>
-        <span class="v8-section-hint" id="streakBadge">連勝 0 日</span>
+        <span class="v8-section-title" id="sysBannerLabel">全人</span>
+        <span class="v8-section-hint" id="streakBadge"></span>
       </div>
       <div class="v8-group v8-group-pad" data-v8-ov="stats">
         <div class="passive-bar" id="hudPassiveBar" style="margin-top:0;margin-bottom:10px;"></div>
@@ -415,8 +415,8 @@
       </div>
 
       <div class="v8-section-head" data-v8-ov="stats">
-        <span class="v8-section-title">能力雷達與增速</span>
-        <span class="v8-section-hint">近 14 日表現</span>
+        <span class="v8-section-title">能力雷達</span>
+        <span class="v8-section-hint">近 14 日</span>
       </div>
       <div class="v8-group v8-group-pad" data-v8-ov="stats">
         <div class="radar-wrap"><canvas id="radarChart"></canvas></div>
@@ -424,7 +424,7 @@
       </div>
 
       <div class="v8-section-head" data-v8-ov="stats">
-        <span class="v8-section-title">今日 XP 明細與規則</span>
+        <span class="v8-section-title">今日 XP 明細</span>
         <span class="v8-section-hint" id="xpBreakdownDate">—</span>
       </div>
       <div class="v8-group v8-group-pad" id="xpBreakdownCard" data-v8-ov="stats">
@@ -432,21 +432,19 @@
       </div>
 
       <div class="v8-section-head" data-v8-ov="trends">
-        <span class="v8-section-title">近 7 日核心平均</span>
-        <span class="v8-section-hint">對比日常目標</span>
+        <span class="v8-section-title">近 7 日平均</span>
       </div>
       <div class="v8-kpi-group" id="kpiGrid" data-v8-ov="trends"></div>
 
       <div class="v8-section-head" data-v8-ov="trends">
-        <span class="v8-section-title">近 14 日習慣趨勢</span>
-        <span class="v8-section-hint">飲水 · 睡眠 · 蛋白質</span>
+        <span class="v8-section-title">近 14 日趨勢</span>
       </div>
       <div class="v8-group v8-group-pad" data-v8-ov="trends">
         <div class="chart-wrap"><canvas id="habitChart"></canvas></div>
       </div>
 
       <div class="v8-section-head" data-v8-ov="trends">
-        <span class="v8-section-title">近 30 日弱項與異常偵測</span>
+        <span class="v8-section-title">焦點提醒</span>
         <span class="v8-section-hint" id="auditSummary">—</span>
       </div>
       <div class="v8-group v8-group-pad" data-v8-ov="trends">
@@ -454,8 +452,7 @@
       </div>
 
       <div class="v8-section-head" data-v8-ov="trends">
-        <span class="v8-section-title">近期每日記錄</span>
-        <span class="v8-section-hint">最新 14 筆</span>
+        <span class="v8-section-title">近期記錄</span>
       </div>
       <div class="v8-group v8-group-pad" data-v8-ov="trends">
         <div class="table-wrap">
@@ -478,8 +475,8 @@
       <form id="dailyForm" onsubmit="submitDaily(event)" oninput="updateLiveDailyPreview();captureDailyFormDraft()" onchange="updateLiveDailyPreview();captureDailyFormDraft()">
 
         <div class="v8-section-head">
-          <span class="v8-section-title">記錄日期 <span class="v7-date-wk" id="v7DateWeekday"></span></span>
-          <span class="v8-section-hint" id="dailyLoadedHint">自動同步</span>
+          <span class="v8-section-title">日期 <span class="v7-date-wk" id="v7DateWeekday"></span></span>
+          <span class="v8-section-hint" id="dailyLoadedHint"></span>
         </div>
         <div class="v8-group v8-group-pad">
           <div class="v7-date-bar">
@@ -491,7 +488,7 @@
 
         <div class="v8-section-head">
           <span class="v8-section-title">蛋白質</span>
-          <span class="v8-section-hint" id="revoProtSummary">目標 110 g</span>
+          <span class="v8-section-hint" id="revoProtSummary">0 / 110g</span>
         </div>
         <div class="v8-group v8-group-pad">
           <div class="revo-meal-grid">
@@ -510,7 +507,6 @@
 
         <div class="v8-section-head">
           <span class="v8-section-title">核心習慣</span>
-          <span class="v8-section-hint">實時計算基礎 XP</span>
         </div>
         <div class="v8-group">
           <div class="revo-stepper-list">
@@ -566,7 +562,7 @@
         </div>
 
         <div class="v8-section-head">
-          <span class="v8-section-title">反思與洞察</span>
+          <span class="v8-section-title">反思洞察</span>
           <span class="v8-inline-status" id="v8InsightXpHint">填寫 +25 XP</span>
         </div>
         <div class="v8-group v8-group-pad">
@@ -602,7 +598,7 @@
         </div>
 
         <div class="v8-section-head">
-          <span class="v8-section-title">睡眠作息</span>
+          <span class="v8-section-title">睡眠</span>
           <span class="v8-inline-status" id="v8SleepSummary">尚未填寫</span>
         </div>
         <div class="v8-group">
@@ -643,7 +639,7 @@
         </div>
 
         <div class="v8-section-head">
-          <span class="v8-section-title">備註與保連勝</span>
+          <span class="v8-section-title">備註</span>
           <span class="v8-inline-status" id="v8FreezeBadge">未啟用</span>
         </div>
         <div class="v8-group v8-group-pad">
@@ -666,19 +662,16 @@
     <section id="tab-gym" class="panel">
       <div class="v8-section-head">
         <span class="v8-section-title">重訓總覽</span>
-        <span class="v8-section-hint">Strong 同步數據</span>
       </div>
       <div class="v8-kpi-group cols-3-mobile" id="gymKpiGrid"></div>
       <div class="v8-section-head">
-        <span class="v8-section-title">月度訓練量與組數</span>
-        <span class="v8-section-hint">Volume (kg) · Sets</span>
+        <span class="v8-section-title">月度訓練量</span>
       </div>
       <div class="v8-group v8-group-pad">
         <div class="chart-wrap"><canvas id="gymChart"></canvas></div>
       </div>
       <div class="v8-section-head">
-        <span class="v8-section-title">肌群月度組數分佈</span>
-        <span class="v8-section-hint">按月統計</span>
+        <span class="v8-section-title">肌群分佈</span>
       </div>
       <div class="v8-group v8-group-pad">
         <div class="legend-row">
@@ -694,8 +687,7 @@
     <!-- InBody -->
     <section id="tab-inbody" class="panel">
       <div class="v8-section-head">
-        <span class="v8-section-title">新增每月 InBody 記錄</span>
-        <span class="v8-section-hint">每月底量測</span>
+        <span class="v8-section-title">新增 InBody</span>
       </div>
       <div class="v8-group v8-group-pad">
         <form id="inbodyForm" onsubmit="submitInBody(event)">
@@ -715,8 +707,7 @@
         </form>
       </div>
       <div class="v8-section-head">
-        <span class="v8-section-title">歷史 InBody 記錄</span>
-        <span class="v8-section-hint">由新到舊</span>
+        <span class="v8-section-title">歷史記錄</span>
       </div>
       <div class="v8-group v8-group-pad">
         <div class="table-wrap">
@@ -733,8 +724,7 @@
     <!-- Weekly Reports (Direct on Canvas, Zero Outer Wrapper Box) -->
     <section id="tab-weekly" class="panel">
       <div class="v8-section-head">
-        <span class="v8-section-title">每週覆盤報告</span>
-        <span class="v8-section-hint">最新一期預設展開</span>
+        <span class="v8-section-title">每週覆盤</span>
       </div>
       <div id="weeklyList"></div>
     </section>
@@ -743,7 +733,6 @@
     <section id="tab-config" class="panel">
       <div class="v8-section-head">
         <span class="v8-section-title">連線與同步</span>
-        <span class="v8-section-hint">本機安全儲存</span>
       </div>
       <div class="v8-group v8-group-pad">
         <div style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px;font-size:13px;color:var(--muted);">
@@ -751,7 +740,7 @@
           <span>待同步佇列：<strong id="pwaQueueCnt">0</strong> 筆</span>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button type="button" class="btn-secondary" onclick="flushSyncQueue(true)">上傳待同步佇列</button>
+          <button type="button" class="btn-secondary" onclick="flushSyncQueue(true)">立即同步</button>
           <button type="button" class="btn-secondary" onclick="clearLocalPwaCache()">清除本機快取</button>
         </div>
         <details class="v8-cfg-drawer">
@@ -774,8 +763,7 @@
       </div>
 
       <div class="v8-section-head">
-        <span class="v8-section-title">體驗設定</span>
-        <span class="v8-section-hint">本機偏好</span>
+        <span class="v8-section-title">介面與回饋</span>
       </div>
       <div class="v8-group v8-group-pad">
         <div class="revo-toggle-row">
@@ -849,8 +837,8 @@
         short: '全人',
         desc: '全人 · 統合心智體三線（XP = 心 + 智 + 體）',
         playerName: 'R. Silver · Entrepreneur',
-        banner: '全人 · HOLISTIC REALITY',
-        goalTitle: '終極藍圖（全人 · Holistic Reality）',
+        banner: '全人',
+        goalTitle: '終極藍圖',
         goalText: '統合心、智、體三線終極目標',
         goalItems: ['深度著書影響者', 'HKGov Engineer 與 ChiBo Limited CEO', '體重 75 kg 且體脂率低於 15%'],
         accent: '#b4c2d4',
@@ -868,8 +856,8 @@
         short: '心',
         desc: 'Meditation × Self-Reflection × Stoic Discipline',
         playerName: 'R. Silver · Mentor',
-        banner: '心 · STOIC MENTOR',
-        goalTitle: '終極藍圖（心 · Spiritual Endgame）',
+        banner: '心',
+        goalTitle: '終極藍圖',
         goalText: '建立深度知識影響力（Book to System）並出版個人著作',
         goalItems: ['建立深度知識影響力（Book to System）並出版個人著作'],
         accent: '#a855f7',
@@ -887,8 +875,8 @@
         short: '智',
         desc: 'Deep Work × Knowledge Input × Language',
         playerName: 'R. Silver · Engineer',
-        banner: '智 · ARCHITECT & CAPITAL',
-        goalTitle: '終極藍圖（智 · Intellect Endgame）',
+        banner: '智',
+        goalTitle: '終極藍圖',
         goalText: '晉升 HKGov Engineer 與創立個人投資旗艦',
         goalItems: ['晉升 HKGov Engineer', '創立並出任個人投資旗艦「ChiBo Limited」CEO'],
         accent: '#38bdf8',
@@ -906,8 +894,8 @@
         short: '體',
         desc: 'Sport (Gym ⊂ Sport) × Nutrition × Recovery',
         playerName: 'R. Silver · Hunter',
-        banner: '體 · APEX HUNTER',
-        goalTitle: '終極藍圖（體 · Body Endgame）',
+        banner: '體',
+        goalTitle: '終極藍圖',
         goalText: '打造精壯力量體格',
         goalItems: ['體重 75 kg', '體脂率低於 15%（精壯力量體格）'],
         accent: '#34d399',
@@ -1394,10 +1382,10 @@
       window.__V7_HUD__ = { allProgress, cur, streakData };
 
       document.getElementById('sysBannerLabel').textContent = rc.banner;
-      document.getElementById('streakBadge').textContent = `連勝 ${streakData.curStreak} 日`;
+      document.getElementById('streakBadge').textContent = cur.evoBonus > 0 ? `+${Math.round(cur.evoBonus * 100)}% XP` : '';
       document.getElementById('hudPassiveBar').textContent = cur.evoBonus > 0
-        ? `轉職加成：+${Math.round(cur.evoBonus * 100)}% XP（${cur.curRankName}）`
-        : '轉職加成：+0%（晉升 Rank 1 起每階固定 +5% XP）';
+        ? `階級加成 +${Math.round(cur.evoBonus * 100)}% XP（${cur.curRankName}）`
+        : '階級加成 +0%（Rank 1 起每階 +5% XP）';
 
       const latestIB = (data.inbody_logs && data.inbody_logs.length) ? data.inbody_logs[data.inbody_logs.length - 1] : null;
       const gItems = Array.isArray(rc.goalItems) && rc.goalItems.length ? rc.goalItems : [rc.goalText];
@@ -1478,11 +1466,11 @@
           <span class="${cur.todayFinalXp > 0 ? 'ok' : ''}">+${cur.todayFinalXp} XP</span>
         </div>
         <div class="v8-delta-row" style="margin-top:6px;font-size:12px;">
-          <span class="v8-delta-k">距離 Lv.${Math.min(MAX_LV, cur.level + 1)} 升級尚差</span>
+          <span class="v8-delta-k">距離 Lv.${Math.min(MAX_LV, cur.level + 1)} 升級</span>
           <span class="v8-delta-v">${xpGap.toLocaleString()} XP</span>
         </div>
         <div class="v8-delta-row" style="margin-top:4px;font-size:12px;">
-          <span class="v8-delta-k">每週賞金累計（每項 +150 XP，全清 +100 全人 XP）</span>
+          <span class="v8-delta-k">每週賞金</span>
           <span class="v8-delta-v">+${cur.bountyXP.toLocaleString()} XP</span>
         </div>
       `;
@@ -2439,8 +2427,8 @@
           seg.id = 'v7OvSeg';
           seg.className = 'v7-ov-seg';
           seg.innerHTML =
-            '<button type="button" class="v7-seg-btn" data-ov-tab="stats">能力與藍圖</button>' +
-            '<button type="button" class="v7-seg-btn" data-ov-tab="trends">趨勢與診斷</button>';
+            '<button type="button" class="v7-seg-btn" data-ov-tab="stats">能力</button>' +
+            '<button type="button" class="v7-seg-btn" data-ov-tab="trends">趨勢</button>';
           hero.insertAdjacentElement('afterend', seg);
           seg.querySelectorAll('.v7-seg-btn').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -2826,7 +2814,7 @@
           const xpMeta = hero.querySelector('#v7XpMeta');
           const xpFill = hero.querySelector('#v7XpFill');
           if (xpLv) xpLv.textContent = 'LV. ' + (cur ? cur.level : 1) + ' / ' + MAX_LV;
-          if (xpMeta) xpMeta.textContent = cur ? (cur.curLvXp + ' / ' + cur.xpPerLv + ' XP · 距升級差 ' + Math.max(0, cur.xpPerLv - cur.curLvXp) + ' XP（轉職 ' + cur.evoPct + '%）') : '';
+          if (xpMeta) xpMeta.textContent = cur ? (cur.curLvXp + ' / ' + cur.xpPerLv + ' XP · 差 ' + Math.max(0, cur.xpPerLv - cur.curLvXp) + ' 升級') : '';
           if (xpFill) xpFill.style.width = (cur ? cur.lvPct : 0) + '%';
 
           const previewTray = hero.querySelector('#v7PreviewTray');

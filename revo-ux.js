@@ -350,7 +350,7 @@ function revoSyncStepperUI() {
     if (valEl) {
       const disp = r.dec > 0 ? Number(v.toFixed(r.dec)) : Math.round(v);
       const xpTag = itemXp.max > 0
-        ? ` <span class="revo-step-xp ${itemXp.status}">· ${itemXp.earned > 0 ? `+${itemXp.earned}` : `+0/${itemXp.max}`} XP</span>`
+        ? `<span class="revo-step-xp ${itemXp.status}">+${itemXp.earned > 0 ? itemXp.earned : itemXp.max}</span>`
         : '';
       valEl.innerHTML = `<strong>${disp}</strong> / ${r.goal}${r.unit}${xpTag}`;
     }
@@ -365,29 +365,33 @@ function revoSyncStepperUI() {
   const pTot = Math.round(bf + ln + dn + sk);
   const pSum = document.getElementById('revoProtSummary');
   if (pSum) {
-    const pXp = hx.protein || { earned: 0, max: 35, status: 'miss' };
-    const pXpTxt = pXp.earned > 0 ? `+${pXp.earned} XP` : `達標 +${pXp.max} XP`;
-    pSum.textContent = `${pTot}/${t.protein}g（早${Math.round(bf)} 午${Math.round(ln)} 晚${Math.round(dn)} 粉${Math.round(sk)}）· ${pXpTxt}`;
+    pSum.textContent = `${pTot} / ${t.protein}g`;
     pSum.classList.toggle('ok', pTot >= t.protein);
   }
+  const mealMap = [
+    ['d_breakfast', '早餐', Math.round(bf)],
+    ['d_lunch', '午餐', Math.round(ln)],
+    ['d_dinner', '晚餐', Math.round(dn)],
+    ['d_shake', '蛋白粉', Math.round(sk)]
+  ];
+  document.querySelectorAll('.meal-chip').forEach((chip, idx) => {
+    const m = mealMap[idx];
+    if (m) chip.textContent = m[2] > 0 ? `${m[1]} ${m[2]}g` : m[1];
+  });
 
   const insXpEl = document.getElementById('v8InsightXpHint');
   if (insXpEl) {
     const iXp = hx.insight || { earned: 0, max: 25, status: 'miss' };
-    insXpEl.textContent = iXp.earned > 0 ? `已得 +${iXp.earned} XP` : `填寫 +${iXp.max} XP`;
+    insXpEl.textContent = iXp.earned > 0 ? `+${iXp.earned} XP` : `+${iXp.max} XP`;
     insXpEl.className = 'v8-inline-status' + (iXp.earned > 0 ? ' ok' : '');
   }
 
   const saveMeta = document.getElementById('revoSaveMeta');
   if (saveMeta) {
-    const multTxt = xpInfo.rankMult > 1 ? `基礎 ${xpInfo.baseXp} × ${xpInfo.rankMult.toFixed(2)}` : `基礎 ${xpInfo.baseXp}`;
-    const diff = xpInfo.deltaFromSaved;
-    const diffTxt = diff > 0 ? `較已存 +${diff}` : (diff < 0 ? `較已存 ${diff}` : '');
-    const gapTxt = xpInfo.xpToNext > 0 ? `距 Lv.${xpInfo.nextLv} 差 ${xpInfo.xpToNext} XP` : '';
-    saveMeta.textContent = [multTxt, diffTxt, gapTxt].filter(Boolean).join(' · ');
+    saveMeta.textContent = xpInfo.xpToNext > 0 ? `距 Lv.${xpInfo.nextLv} 差 ${xpInfo.xpToNext} XP` : '';
   }
 
-  const label = `儲存今日記錄（+${xpInfo.finalXp} XP）`;
+  const label = `儲存今日記錄 · +${xpInfo.finalXp} XP`;
   if (_revoSaveState === 'idle') {
     const dockBtn = document.getElementById('revoSaveBtn');
     if (dockBtn && !dockBtn.disabled) dockBtn.textContent = label;
@@ -558,7 +562,7 @@ function revoShowRankUp(fromLv, toLv, newTitle) {
   const ttl = document.getElementById('revoRankTitle');
   if (kicker) kicker.textContent = '等級提升 · LEVEL UP';
   if (jump) jump.textContent = `Lv.${fromLv} → Lv.${toLv}`;
-  if (ttl) ttl.textContent = newTitle ? `稱號：${newTitle}` : '階段突破 · 持續進化';
+  if (ttl) ttl.textContent = newTitle ? newTitle : '階段突破 · 持續進化';
   modal.classList.add('show');
   revoFeedback('rank');
 }
